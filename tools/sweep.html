@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>bateri mock, every theme</title>
+<!-- Every embedded theme at a glance: open it, or tools/shot.sh's Chrome line with this file, for docs/compare/themes-sweep.png. -->
+<body style="margin:0;padding:12px;background:#3a3f47;display:grid;grid-template-columns:repeat(7,250px);gap:12px;width:1834px">
+<script src="../lib/themes.js"></script>
+<script src="../lib/theme.js"></script>
+<script src="../lib/dom.js"></script>
+<script src="../lib/tokens.js"></script>
+<script src="../lib/icons.js"></script>
+<script src="../lib/content.js"></script>
+<script src="../lib/search.js"></script>
+<script src="../lib/dockfx.js"></script>
+<script src="../lib/motion.js"></script>
+<script src="../lib/pane.js"></script>
+<script src="../lib/window.js"></script>
+<script src="../lib/move.js"></script>
+<script src="../lib/menus.js"></script>
+<script src="../lib/palette.js"></script>
+<script src="../lib/floating.js"></script>
+<script src="../lib/zoom.js"></script>
+<script src="../lib/apps-card.js"></script>
+<script src="../lib/server-setup.js"></script>
+<script src="../lib/upload-card.js"></script>
+<script src="../lib/mock.js"></script>
+<script src="../demos/windows.js"></script>
+<script src="../demos/recipes.js"></script>
+<script src="../demos/scenes.js"></script>
+<script src="../demos/containers-page.js"></script>
+<script>
+for (const t of BM.THEMES) {
+  const cell = BM.h('div', 'width:250px;height:155px;overflow:hidden');
+  const fit = BM.h('div', 'transform:scale(.25);transform-origin:0 0;width:1000px;height:620px');
+  cell.appendChild(fit);
+  document.body.appendChild(cell);
+  BM.create(fit, { data: 'demo', keys: false, bridge: false, live: false, theme: t.name, settings: { 'mock.w': 1000, 'mock.h': 620 } });
+}
+</script>

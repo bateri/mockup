@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>bateri mock harness</title>
+<!-- One window for a screenshot: tools/shot.sh opens this with `#<JSON>`, where the JSON is
+     { "opts": <BM.create options>, "run": "<JS with `mock` in scope>", "flat": true } -->
+<body style="margin:0;background:#3a3f47">
+<div id="a"></div>
+<script src="../lib/themes.js"></script>
+<script src="../lib/theme.js"></script>
+<script src="../lib/dom.js"></script>
+<script src="../lib/tokens.js"></script>
+<script src="../lib/icons.js"></script>
+<script src="../lib/content.js"></script>
+<script src="../lib/search.js"></script>
+<script src="../lib/dockfx.js"></script>
+<script src="../lib/motion.js"></script>
+<script src="../lib/pane.js"></script>
+<script src="../lib/window.js"></script>
+<script src="../lib/move.js"></script>
+<script src="../lib/menus.js"></script>
+<script src="../lib/card.js"></script>
+<script src="../lib/overview.js"></script>
+<script src="../lib/palette.js"></script>
+<script src="../lib/floating.js"></script>
+<script src="../lib/zoom.js"></script>
+<script src="../lib/apps-card.js"></script>
+<script src="../lib/server-setup.js"></script>
+<script src="../lib/upload-card.js"></script>
+<script src="../lib/mock.js"></script>
+<script src="../demos/windows.js"></script>
+<script src="../demos/recipes.js"></script>
+<script src="../demos/scenes.js"></script>
+<script src="../demos/containers-page.js"></script>
+<script>
+const q = JSON.parse(decodeURIComponent(location.hash.slice(1) || '{}'));
+const mock = BM.create(document.getElementById('a'), Object.assign({ data: 'demo', keys: false, bridge: false }, q.opts || {}));
+if (q.flat) { mock.win.root.style.borderRadius = '0'; mock.win.root.style.boxShadow = 'none'; }
+window.mock = mock; // lib/floating.js reads it
+(new Function('mock', q.run || ''))(mock);
+</script>

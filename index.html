@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bateri mockup</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #101114; --panel: #17181c; --panel-2: #1e2025; --line: #2a2d33; --fg: #e7e8eb; --dim: #9b9da3; --faint: #6c6f76;
+    --accent: #7a9cc6; --accent-ink: #a9c3e6; --warn: #d6b16a; --ok: #8bb58b; --bad: #d16d6a;
+    --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--fg); font: 13px/1.45 var(--sans); -webkit-font-smoothing: antialiased; display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+  [hidden] { display: none !important; }
+  body.settings-mode { grid-template-columns: minmax(0, 1fr); }
+  body.settings-mode #panel, body.settings-mode #frames, body.settings-mode #cmp, body.settings-mode #target, body.settings-mode #hint { display: none !important; }
+  #settingsFrame { border: 0; width: 100%; height: 100%; min-height: 0; display: block; background: transparent; }
+
+  /* the stage: one window, or two side by side */
+  #stage { position: relative; min-width: 0; display: grid; grid-template-rows: auto 1fr; background: radial-gradient(1200px 700px at 30% 20%, #2b3340 0%, #1a1d24 55%, #121418 100%); }
+  #stage.light { background: radial-gradient(1200px 700px at 30% 20%, #dfe6ef 0%, #c9d0da 60%, #b8bfca 100%); }
+  #bar { display: flex; gap: 10px; align-items: center; padding: 10px 14px; flex-wrap: wrap; }
+  #frames { display: grid; grid-template-columns: 1fr; min-height: 0; }
+  #frames.two { grid-template-columns: 1fr 1fr; }
+  .slot { position: relative; min-width: 0; min-height: 0; display: grid; grid-template-rows: auto 1fr; }
+  .slot .tag { padding: 0 16px; height: 26px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--dim); }
+  #stage.light .slot .tag { color: #4a4f57; }
+  .slot iframe { border: 0; width: 100%; height: 100%; min-height: 0; background: transparent; color-scheme: normal; }
+  .slot.on .tag b { color: var(--accent-ink); }
+  #stage.light .slot.on .tag b { color: #2e5a94; }
+
+  /* the panel */
+  #panel { border-left: 1px solid var(--line); background: var(--panel); overflow-y: auto; }
+  .tabs { position: sticky; top: 0; z-index: 2; display: flex; gap: 2px; padding: 8px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .tabs button { flex: 1 1 auto; font: 600 12px/1 var(--sans); color: var(--dim); background: transparent; border: 0; border-radius: 6px; padding: 8px 2px; cursor: pointer; white-space: nowrap; }
+  .tabs button[aria-pressed="true"] { background: var(--panel-2); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); }
+  section { padding: 12px 14px 18px; display: grid; gap: 12px; }
+  h3 { margin: 6px 0 0; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; min-height: 28px; }
+  .row .k { display: grid; gap: 1px; min-width: 0; }
+  .row .k span { color: var(--fg); }
+  .row .k code { font: 11px var(--mono); color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .k .new { font: 600 10px var(--sans); color: var(--accent-ink); margin-left: 6px; }
+  .seg { display: inline-flex; background: var(--panel-2); border-radius: 7px; padding: 2px; box-shadow: inset 0 0 0 1px var(--line); }
+  .seg button { font: 600 12px/1 var(--sans); color: var(--dim); background: transparent; border: 0; border-radius: 5px; padding: 6px 9px; cursor: pointer; white-space: nowrap; }
+  .seg button[aria-pressed="true"] { background: #2c3038; color: var(--fg); }
+  select, input[type=text] { font: 12.5px var(--sans); color: var(--fg); background: var(--panel-2); border: 0; box-shadow: inset 0 0 0 1px var(--line); border-radius: 7px; padding: 6px 8px; min-width: 0; }
+  select { max-width: 170px; }
+  input[type=range] { width: 120px; accent-color: var(--accent); }
+  .sw { position: relative; width: 34px; height: 20px; border-radius: 10px; background: #3a3d44; border: 0; cursor: pointer; transition: background-color 120ms; }
+  .sw::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 120ms; }
+  .sw[aria-checked="true"] { background: var(--accent); }
+  .sw[aria-checked="true"]::after { transform: translateX(14px); }
+  button.ctl { font: 500 12.5px/1 var(--sans); color: var(--fg); background: var(--panel-2); border: 0; box-shadow: inset 0 0 0 1px var(--line); border-radius: 7px; padding: 8px 10px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; justify-content: center; }
+  button.ctl:hover { background: #262930; }
+  button.ctl .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  button.ctl kbd { font: 500 11px var(--sans); color: var(--dim); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .note { color: var(--faint); font-size: 12px; }
+  .themes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .theme { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; padding: 6px; border-radius: 8px; background: var(--panel-2); border: 0; box-shadow: inset 0 0 0 1px var(--line); color: var(--fg); font: 12px var(--sans); text-align: left; cursor: pointer; min-width: 0; }
+  .theme[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .theme .chip { width: 44px; height: 26px; border-radius: 6px; display: flex; align-items: center; justify-content: center; gap: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+  .theme .chip i { width: 5px; height: 5px; border-radius: 50%; }
+  .theme span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  pre { margin: 0; padding: 10px; border-radius: 8px; background: #0c0d0f; color: #c9cbd0; font: 11.5px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .colors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .colors label { display: grid; gap: 3px; font-size: 11px; color: var(--dim); }
+  .colors input { width: 100%; height: 26px; border: 0; padding: 0; background: none; cursor: pointer; }
+</style>
+</head>
+<body>
+<main id="stage">
+  <div id="bar">
+    <div class="seg" id="mode" title="bateri's two windows: the terminal and Settings (⌘,)">
+      <button data-v="window">Terminal</button><button data-v="settings">Settings</button>
+    </div>
+    <div class="seg" id="chromeSeg" hidden title="The system's appearance: with the theme on Match System, the window follows it">
+      <button data-v="light">Light</button><button data-v="dark">Dark</button>
+    </div>
+    <div class="seg" id="cmp" title="Two windows side by side: B gets a variant or a different setting">
+      <button data-v="one">One window</button><button data-v="two">Compare</button>
+    </div>
+    <div class="seg" id="target" hidden title="Which window the panel's changes go to">
+      <button data-v="A">A</button><button data-v="B">B</button><button data-v="AB">Both</button>
+    </div>
+    <span class="note" id="hint">Click the window and bateri's keys work: ⇧⌘P, ⌘P, ⌘F, ⌃⌘S, ⇧⌘A, ⇧⌘\ (⇧⌘; on a Turkish keyboard), ⌘D, ⌘1–9, ⌘ held, ⌘, Settings, ⌥⌘↩ floating pane, ⌥⌘M minimize. Typing goes to the dock, right-click opens the menu.</span>
+  </div>
+  <div id="frames"></div>
+  <iframe id="settingsFrame" title="bateri Settings window" hidden></iframe>
+</main>
+
+<aside id="panel">
+  <div class="tabs" id="ptabs">
+    <button data-p="theme">Theme</button><button data-p="settings">Settings</button><button data-p="events">Events</button><button data-p="scenes">Scenario</button><button data-p="variants">Variant</button><button data-p="kit">Design kit</button>
+  </div>
+
+  <section data-p="theme">
+    <div class="row"><div class="k"><span>Theme</span><code>appearance.theme</code></div><select id="themeSel"></select></div>
+    <div class="row"><div class="k"><span>System appearance</span><code>when theme = "system"</code></div><div class="seg" id="appearance"><button data-v="dark">Dark</button><button data-v="light">Light</button></div></div>
+    <h3>bateri's own themes</h3><div class="themes" id="g0"></div>
+    <h3>Dark themes</h3><div class="themes" id="g1"></div>
+    <h3>Light themes</h3><div class="themes" id="g2"></div>
+    <h3>Change colors</h3>
+    <p class="note">The selected theme's roles; derived surfaces (dock plate, card ground, lines) are recomputed by bateri's rule.</p>
+    <div class="colors" id="roles"></div>
+    <button class="ctl" id="rolesReset">Back to the theme's colors</button>
+  </section>
+
+  <section data-p="settings" hidden>
+    <h3>Tabs and splits</h3>
+    <div id="setA"></div>
+    <h3>Text, cursor and scrolling</h3>
+    <div id="setB"></div>
+    <h3>Motion</h3>
+    <div id="setM"></div>
+    <h3>Dock</h3>
+    <div id="setS"></div>
+    <h3>The mockup's own switches <span style="text-transform:none;letter-spacing:0">(not app settings)</span></h3>
+    <div id="setC"></div>
+    <div class="grid2">
+      <button class="ctl" id="mine">My settings</button>
+      <button class="ctl" id="appdef">App defaults</button>
+    </div>
+  </section>
+
+  <section data-p="events" hidden>
+    <div class="row"><div class="k"><span>Tab</span><code>the tab the event goes to</code></div><select id="tabSel"></select></div>
+    <h3>Agent (OSC 7501)</h3>
+    <div class="grid2">
+      <button class="ctl" data-agent="working"><span class="dot" style="background:var(--accent)"></span>Working</button>
+      <button class="ctl" data-agent="waiting"><span class="dot" style="background:var(--warn)"></span>Asks permission</button>
+      <button class="ctl" data-agent="done"><span class="dot" style="background:var(--ok)"></span>Finished</button>
+      <button class="ctl" data-agent="failed"><span class="dot" style="background:var(--bad)"></span>Failed</button>
+      <button class="ctl" data-agent="idle"><span class="dot" style="background:var(--faint)"></span>Idle</button>
+      <input type="text" id="askMsg" value="approve Bash: npm test -- checkout" title="What it asks when it wants permission (msg)">
+    </div>
+    <h3>Dock states</h3>
+    <div class="grid2">
+      <button class="ctl" data-run="sleep 5">Command running: dock stays</button>
+      <button class="ctl" data-run="python3">python3: info line</button>
+      <button class="ctl" data-run="htop">htop: dock goes away (q)</button>
+      <button class="ctl" data-run="less README.md">less: dock goes away (q)</button>
+    </div>
+    <h3>Shell</h3>
+    <div class="row"><input type="text" id="cmd" value="cargo build" style="width:100%"><div class="seg" id="exit"><button data-v="0">exit 0</button><button data-v="1">exit 1</button></div></div>
+    <div class="grid2">
+      <button class="ctl" id="typeRun">Type and run</button>
+      <button class="ctl" id="typeOnly">Type only</button>
+      <button class="ctl" id="ssh">ssh prod-eu-1</button>
+      <button class="ctl" id="exitSsh">Leave ssh</button>
+      <button class="ctl" id="ports">Open port (:5173)</button>
+      <button class="ctl" id="clear">Clear <kbd>⌘K</kbd></button>
+    </div>
+    <h3>Window</h3>
+    <div class="grid3">
+      <button class="ctl" data-cmd="newTab">New tab</button>
+      <button class="ctl" data-cmd="splitRight">Split right</button>
+      <button class="ctl" data-cmd="splitDown">Split down</button>
+      <button class="ctl" data-cmd="closeTab">Close</button>
+      <button class="ctl" data-cmd="nextSplit">Next split</button>
+      <button class="ctl" data-cmd="goWaiting">Go to waiting</button>
+      <button class="ctl" data-cmd="toggleSidebar">Sidebar</button>
+      <button class="ctl" data-cmd="toggleActivity">Activity</button>
+      <button class="ctl" id="cmdHold">⌘ held</button>
+      <button class="ctl" data-cmd="showAllTabs">Show All Tabs</button>
+      <button class="ctl" data-cmd="zoomSplit">Zoom pane</button>
+      <button class="ctl" data-cmd="equalize">Equalize</button>
+      <button class="ctl" data-cmd="renameTab">Rename</button>
+      <button class="ctl" data-cmd="newGroup">New group</button>
+      <button class="ctl" data-cmd="find">Find <kbd>⌘F</kbd></button>
+    </div>
+    <h3>Command palette</h3>
+    <div class="grid2">
+      <button class="ctl" data-pal="root">Commands <kbd>⇧⌘P</kbd></button>
+      <button class="ctl" data-pal="tabs">Tabs <kbd>⌘P</kbd></button>
+      <button class="ctl" data-pal="themes">Themes</button>
+      <button class="ctl" data-pal="settings">All settings</button>
+    </div>
+  <h3>Floating pane</h3>
+    <div class="grid2">
+      <button class="ctl" data-cmd="newFloatingPane">New floating pane</button>
+      <button class="ctl" data-cmd="floatPane">Float / dock ⌥⌘↩</button>
+      <button class="ctl" data-cmd="minimizeFloatingPane">Minimize ⌥⌘M</button>
+      <button class="ctl" data-cmd="toggleFloatingPanes">All ⌥⇧⌘↩</button>
+      <button class="ctl" data-cmd="floatingScene">Sample scene</button>
+      <button class="ctl" data-cmd="floatingClear">Remove floating panes</button>
+    </div>
+    <h3>Programs missing on the server</h3>
+    <div class="grid2">
+      <button class="ctl" data-card="ask">Asking</button>
+      <button class="ctl" data-card="many">Long list</button>
+      <button class="ctl" data-card="none">None selected</button>
+      <button class="ctl" data-card="installing">Installing</button>
+      <button class="ctl" data-card="failed">Error</button>
+      <button class="ctl" data-card="done">Ready</button>
+    </div>
+    <h3>First connection to a server</h3>
+    <div class="grid2">
+      <button class="ctl" data-setup="login">Login: ssh's password prompt</button>
+      <button class="ctl" data-setup="ask">Asking</button>
+      <button class="ctl" data-setup="ask" data-mark="production">Asking, Production</button>
+      <button class="ctl" data-setup="putting">Setting up</button>
+      <button class="ctl" data-setup="done">Set up</button>
+      <button class="ctl" data-setup="plain">Plain ssh</button>
+    </div>
+    <h3>Upload card</h3>
+    <div class="grid2">
+      <button class="ctl" data-upload="screenshot">Screenshot ⌘V</button>
+      <button class="ctl" data-upload="files">Three files</button>
+      <button class="ctl" data-upload="failed">Interrupted: disk full</button>
+      <button class="ctl" data-upload="quick">Under a second</button>
+    </div>
+  </section>
+
+  <section data-p="scenes" hidden>
+    <p class="note">A scenario plays events in order; the same sequence goes to the landing page with <code>mock.play([...])</code> or to the iframe with postMessage.</p>
+    <div id="sceneList" style="display:grid;gap:6px"></div>
+    <button class="ctl" id="stop">Stop</button>
+    <h3>Selected scenario</h3>
+    <pre id="sceneCode"></pre>
+  </section>
+
+  <section data-p="variants" hidden>
+    <p class="note">A variant is a single file in the <code>variants/</code> folder: it changes the sizes (<code>BM.K</code>), the colors or how a component is drawn. While "Compare" is on it loads into window B; A is the base design.</p>
+    <div class="row"><div class="k"><span>B's variant</span><code>variants/&lt;name&gt;.js</code></div><select id="variantSel"><option value="">— none (base) —</option></select></div>
+    <div class="row"><div class="k"><span>Add variant</span><code>file name, no extension</code></div><input type="text" id="variantName" placeholder="example-variant" style="width:150px"></div>
+    <button class="ctl" id="variantAdd">Add to list and open in B</button>
+    <pre id="variantInfo"></pre>
+  </section>
+
+  <section data-p="kit" hidden>
+    <p class="note"><b>Settings</b> are what a person using bateri changes in <code>settings.toml</code>. The <b>design kit</b> is bateri's own sizes, color rules and icons: it is not offered to users; it is tried here and the result goes into the code.</p>
+    <button class="ctl" id="kitToggle">Open kit</button>
+    <p class="note">The kit opens beside the window and changes only that window. The choice is remembered in this browser; when the kit closes the window goes back to the default. Zoom works with the kit closed too.</p>
+  </section>
+</aside>
+
+<script src="lib/themes.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  // the variants this page knows; a new one is a file in variants/ and a line here (or "Add variant")
+  const VARIANTS = ['example-taller-rows', 'example-warm-ground', 'server-question'];
+  let known = VARIANTS.concat(JSON.parse(localStorageGet('bm.variants') || '[]'));
+  function localStorageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function localStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private window */ } }
+
+  // ── the frames ──
+  const frames = {};
+  const states = {};
+  let target = 'A', two = false;
+  function frameSrc(name, variant) {
+    const p = new URLSearchParams({ name, data: q.get('data') || 'demo' });
+    if (variant) p.set('variant', variant);
+    if (q.get('theme')) p.set('theme', q.get('theme'));
+    // a window drawn again keeps its kit open
+    if (states[name] && states[name].kit) p.set('kit', '1');
+    return 'stage.html?' + p.toString();
+  }
+  function makeSlot(name, variant) {
+    const slot = document.createElement('div');
+    slot.className = 'slot';
+    slot.innerHTML = `<div class="tag"><b>${name}</b><span class="what"></span></div>`;
+    const f = document.createElement('iframe');
+    f.src = frameSrc(name, variant);
+    f.title = 'bateri ' + name;
+    slot.appendChild(f);
+    slot.addEventListener('mousedown', () => { if (two && target !== 'AB') setTarget(name); });
+    $('frames').appendChild(slot);
+    frames[name] = { slot, f, variant };
+  }
+  function layout() {
+    $('frames').textContent = '';
+    for (const k in frames) delete frames[k];
+    makeSlot('A', null);
+    if (two) makeSlot('B', $('variantSel').value || null);
+    $('frames').classList.toggle('two', two);
+    $('target').hidden = !two;
+    paintTarget();
+  }
+  // ── the two windows of bateri: the terminal and Settings (settings.html, here in a frame) ──
+  let mode = 'window', settingsOpen = false;
+  const appearanceNow = () => (states.A && states.A.settings && states.A.settings['mock.appearance']) || 'dark';
+  function settingsLoad(extra) {
+    const f = $('settingsFrame');
+    if (!settingsOpen || !f.contentWindow) return;
+    f.contentWindow.postMessage({ bateriSettingsLoad: Object.assign({ settings: states.A && states.A.settings, chrome: appearanceNow() }, extra) }, '*');
+  }
+  function setMode(next, page) {
+    mode = next;
+    document.body.classList.toggle('settings-mode', mode === 'settings');
+    $('settingsFrame').hidden = mode !== 'settings';
+    $('chromeSeg').hidden = mode !== 'settings';
+    seg($('mode'), mode, setMode);
+    seg($('chromeSeg'), appearanceNow(), v => { send({ set: { 'mock.appearance': v } }, 'A'); setTimeout(() => settingsLoad({}), 60); });
+    if (mode !== 'settings') return;
+    const f = $('settingsFrame');
+    if (!f.getAttribute('src')) {
+      f.addEventListener('load', () => { settingsOpen = true; settingsLoad({ page }); }, { once: true });
+      f.src = `settings.html#embed=1&c=${appearanceNow()}`;
+    } else settingsLoad({ page });
+  }
+  const send = (msg, to) => {
+    const names = to ? [to] : (two ? (target === 'AB' ? ['A', 'B'] : [target]) : ['A']);
+    for (const n of names) if (frames[n]) frames[n].f.contentWindow.postMessage({ bateriMock: msg }, '*');
+  };
+  addEventListener('message', e => {
+    if (e.data && e.data.bateriSettingsSet) { send({ set: e.data.bateriSettingsSet }, target === 'B' ? 'B' : 'A'); return; }
+    if (e.data && e.data.bateriMockOpen === 'settings') { setMode('settings'); return; }
+    const s = e.data && e.data.bateriMockState;
+    if (!s) return;
+    states[e.data.from] = s;
+    const fr = frames[e.data.from];
+    if (fr) fr.slot.querySelector('.what').textContent = (s.variant ? s.variant + ' · ' : '') + s.theme;
+    sync();
+  });
+  const cur = () => states[two && target === 'B' ? 'B' : 'A'];
+
+  // ── a segmented control, a switch, a select bound to a settings key ──
+  function seg(el, value, on) {
+    el.querySelectorAll('button').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.v) === String(value) ? 'true' : 'false');
+      if (!b.bound) { b.bound = true; b.addEventListener('click', () => on(b.dataset.v)); }
+    });
+  }
+  const setKey = (k, v) => send({ set: { [k]: v } });
+  // the settings that name an effect; the panel knows them without the window's libraries
+  const EFFECT = name => ({
+    keypress: ['off', 'fade', 'rise', 'pop', 'extrude', 'heat', 'echo', 'drop', 'ink', 'squeeze'],
+    erase: ['off', 'iris', 'undertow', 'echo', 'bleed', 'unravel', 'recede', 'sublime', 'shatter'],
+    arrival: ['off', 'type', 'dust', 'ripple']
+  }[name].map(n => [n, n[0].toUpperCase() + n.slice(1)]));
+  const ROWS = {
+    setA: [
+      ['Tab Position', 'appearance.tab_position', [['top', 'Top'], ['side', 'Side']]],
+      ['Split Style', 'appearance.split_style', [['cards', 'Cards'], ['lines', 'Lines']]],
+      ['Dim Unfocused Splits', 'appearance.dim_unfocused_splits', 'bool'],
+      ['Tab Details', 'appearance.tab_details', [['off', 'Off'], ['smart', 'Smart'], ['always', 'Always']]],
+      ['Minimized Panes', 'appearance.minimized_panes', [['strip', 'Strip'], ['top_right', 'Top right']]],
+      ['Claude Code Integration', 'agents.claude_integration', 'bool'],
+      ['Running Tab', 'appearance.tab_running', [['tail', 'Tail'], ['tail_ring', 'Tail + Ring'], ['breathe', 'Breathe']]],
+      ['Focus Frame', 'appearance.focus_frame', 'bool'],
+      ['Tab Icons', 'appearance.tab_icons', 'bool'],
+      ['Tab Icon Colors', 'appearance.tab_icon_colors', [['theme', 'Theme'], ['brand', 'Brand']]],
+      ['Content Edge', 'appearance.content_edge', [['fade', 'Fade'], ['cut', 'Cut'], ['line', 'Line']]]
+    ],
+    setB: [
+      ['Font', 'font.family', [['', 'System Mono (Menlo)'], ['SF Mono', 'SF Mono'], ['Menlo', 'Menlo'], ['Monaco', 'Monaco'], ['Courier New', 'Courier New'], ['JetBrains Mono', 'JetBrains Mono'], ['Fira Code', 'Fira Code']], null, 'select'],
+      ['Font Size', 'font.size', [10, 11, 12, 13, 14, 15, 16, 18, 20].map(n => [n, n + ' pt']), null, 'select'],
+      ['Line Spacing', 'font.line_height', [1.0, 1.1, 1.2, 1.3, 1.4, 1.5].map(n => [n, n.toFixed(1)]), null, 'select'],
+      ['Cursor Shape', 'terminal.cursor', [['block', 'Block'], ['beam', 'Beam'], ['underline', 'Underline']]],
+      ['Cursor Radius', 'terminal.cursor_radius', [0, 0.5, 0.01]],
+      ['Cursor Glow', 'terminal.cursor_glow', [0, 3, 0.1]],
+      ['Cursor Blink', 'terminal.cursor_blink', [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']]],
+      ['Unfocused Cursor', 'terminal.cursor_unfocused', [['hollow', 'Hollow'], ['solid', 'Solid']]],
+      ['Scroll Bar', 'terminal.scrollbar', [['system', 'System'], ['auto', 'Auto'], ['always', 'Always'], ['never', 'Never']], null, 'select']
+    ],
+    setM: [
+      ['Typing Effect', 'motion.keypress', EFFECT('keypress'), null, 'select'],
+      ['Delete Effect', 'motion.erase', EFFECT('erase'), null, 'select'],
+      ['Dock Arrival', 'motion.dock_arrival', EFFECT('arrival'), null, 'select'],
+      ['Cursor Motion', 'motion.cursor_motion', [['spring', 'Spring'], ['ease', 'Ease'], ['snap', 'Snap']]],
+      ['Reduce Motion', 'motion.reduce_motion', 'bool']
+    ],
+    setS: [
+      ['Show Ports in the Dock', 'shell.ports', 'bool'],
+      ['Show Python Environment', 'shell.python_env', 'bool'],
+      ['Show Node Version', 'shell.node_version', 'bool']
+    ],
+    setC: [
+      ['Sidebar visible', 'mock.sidebar', 'bool'],
+      ['Show Activity', 'mock.activity', 'bool'],
+      ['Window focused', 'mock.focused', 'bool'],
+      ['Window size', 'mock.size', [['900x600', '900×600'], ['1000x620', '1000×620'], ['1280x760', '1280×760'], ['1512x864', '1512×864']], null, 'select']
+    ]
+  };
+  function buildRows() {
+    for (const id in ROWS) {
+      const host = $(id);
+      host.textContent = '';
+      for (const [title, key, kind, , as] of ROWS[id]) {
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.innerHTML = `<div class="k"><span>${title}</span><code>${key.startsWith('mock.') ? key : key.replace('.', ' · ')}</code></div>`;
+        let ctl;
+        if (kind === 'bool') {
+          ctl = document.createElement('button'); ctl.className = 'sw'; ctl.setAttribute('role', 'switch');
+          ctl.addEventListener('click', () => setKey(key, ctl.getAttribute('aria-checked') !== 'true'));
+          ctl.paint = v => ctl.setAttribute('aria-checked', v ? 'true' : 'false');
+        } else if (as === 'select') {
+          ctl = document.createElement('select');
+          for (const [v, label] of kind) { const o = document.createElement('option'); o.value = v; o.textContent = label; ctl.appendChild(o); }
+          ctl.addEventListener('change', () => {
+            if (key === 'mock.size') { const [w, h] = ctl.value.split('x').map(Number); send({ set: { 'mock.w': w, 'mock.h': h } }); }
+            else setKey(key, typeof kind[0][0] === 'number' ? +ctl.value : ctl.value);
+          });
+          ctl.paint = v => { ctl.value = String(v); };
+        } else if (typeof kind[0] === 'number') {
+          ctl = document.createElement('input'); ctl.type = 'range'; [ctl.min, ctl.max, ctl.step] = kind;
+          ctl.addEventListener('input', () => setKey(key, +ctl.value));
+          ctl.paint = v => { if (document.activeElement !== ctl) ctl.value = v; ctl.title = v; };
+        } else {
+          ctl = document.createElement('div'); ctl.className = 'seg';
+          ctl.innerHTML = kind.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('');
+          ctl.paint = v => seg(ctl, v, x => setKey(key, x));
+        }
+        ctl.dataset.key = key;
+        row.appendChild(ctl);
+        host.appendChild(row);
+      }
+    }
+  }
+
+  // ── themes ──
+  function buildThemes() {
+    const sel = $('themeSel');
+    const opt = (v, label, parent) => { const o = document.createElement('option'); o.value = v; o.textContent = label; parent.appendChild(o); };
+    opt('system', 'Match System', sel);
+    ['bateri', 'Dark', 'Light'].forEach((g, i) => {
+      const og = document.createElement('optgroup'); og.label = g;
+      BM.THEMES.filter(t => t.group === i).forEach(t => opt(t.name, t.title, og));
+      sel.appendChild(og);
+      const grid = $('g' + i);
+      BM.THEMES.filter(t => t.group === i).forEach(t => {
+        const b = document.createElement('button');
+        b.className = 'theme'; b.dataset.name = t.name;
+        b.innerHTML = `<span class="chip" style="background:${t.background}">${[1, 2, 3, 4, 5, 6].map(k => `<i style="background:${t.ansi[k]}"></i>`).join('')}</span><span>${t.title}</span>`;
+        b.addEventListener('click', () => setKey('appearance.theme', t.name));
+        grid.appendChild(b);
+      });
+    });
+    sel.addEventListener('change', () => setKey('appearance.theme', sel.value));
+  }
+  const ROLE_KEYS = ['background', 'foreground', 'dim', 'accent', 'cursor', 'selection', 'success', 'error', 'warning', 'info'];
+  function buildRoles() {
+    const host = $('roles');
+    for (const k of ROLE_KEYS) {
+      const l = document.createElement('label');
+      l.innerHTML = `${k}<input type="color" data-role="${k}">`;
+      l.querySelector('input').addEventListener('input', () => {
+        const roles = {};
+        host.querySelectorAll('input').forEach(i => { roles[i.dataset.role] = i.value; });
+        send({ type: 'theme-roles', roles });
+      });
+      host.appendChild(l);
+    }
+    $('rolesReset').addEventListener('click', () => send({ type: 'theme-roles', roles: null }));
+  }
+
+  // ── events ──
+  function buildEvents() {
+    document.querySelectorAll('[data-card]').forEach(b => b.addEventListener('click', () => send({ type: 'appsCard', scene: b.dataset.card })));
+    document.querySelectorAll('[data-setup]').forEach(b => b.addEventListener('click', () => send({ type: 'serverSetup', tab: $('tabSel').value, scene: b.dataset.setup, mark: b.dataset.mark || null })));
+    document.querySelectorAll('[data-upload]').forEach(b => b.addEventListener('click', () => send({ type: 'upload', tab: $('tabSel').value, scene: b.dataset.upload })));
+    document.querySelectorAll('[data-agent]').forEach(b => b.addEventListener('click', () => send({ type: 'agent', tab: $('tabSel').value, state: b.dataset.agent, msg: $('askMsg').value })));
+    document.querySelectorAll('[data-cmd]').forEach(b => b.addEventListener('click', () => send({ type: 'command', name: b.dataset.cmd })));
+    document.querySelectorAll('[data-pal]').forEach(b => b.addEventListener('click', () => send({ type: 'palette', page: b.dataset.pal, focus: true })));
+    let exit = 0; seg($('exit'), 0, v => { exit = +v; seg($('exit'), exit, () => {}); });
+    $('exit').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { exit = +b.dataset.v; seg($('exit'), exit, () => {}); }));
+    $('typeRun').addEventListener('click', () => send({ play: [{ type: 'select', tab: $('tabSel').value }, { type: 'type', text: $('cmd').value }, { wait: 350 }, { type: 'run', exit }] }));
+    $('typeOnly').addEventListener('click', () => send({ play: [{ type: 'select', tab: $('tabSel').value }, { type: 'type', text: $('cmd').value }] }));
+    $('ssh').addEventListener('click', () => send({ type: 'ssh', tab: $('tabSel').value, host: 'prod-eu-1', mark: 'production' }));
+    $('exitSsh').addEventListener('click', () => send({ type: 'exit', tab: $('tabSel').value }));
+    $('ports').addEventListener('click', () => send({ type: 'ports', tab: $('tabSel').value, ports: [5173] }));
+    $('clear').addEventListener('click', () => send({ type: 'command', name: 'clear' }));
+    document.querySelectorAll('[data-run]').forEach(b => b.addEventListener('click', () => send({ play: [{ type: 'select', tab: $('tabSel').value }, { type: 'run', cmd: b.dataset.run, ms: b.dataset.run === 'sleep 5' ? 5000 : undefined, out: b.dataset.run === 'sleep 5' ? [] : undefined }] })));
+    let held = false;
+    $('cmdHold').addEventListener('click', () => { held = !held; send({ type: 'cmd', on: held }); $('cmdHold').style.boxShadow = held ? 'inset 0 0 0 1.5px var(--accent)' : ''; });
+  }
+
+  // ── scenes ──
+  const SCENES = {
+    'Agent asks permission, gets an answer': [
+      { type: 'agent', tab: 'tests', state: 'working' }, { wait: 1500 },
+      { type: 'agent', tab: 'tests', state: 'waiting', msg: 'approve Bash: npm test -- checkout' }, { wait: 2200 },
+      { type: 'select', tab: 'tests' }, { wait: 1800 },
+      { type: 'agent', tab: 'tests', state: 'working' }, { wait: 2500 },
+      { type: 'agent', tab: 'tests', state: 'done' }
+    ],
+    'Build breaks, gets fixed': [
+      { type: 'select', tab: 'repo' }, { type: 'type', text: 'cargo test -p bt-core' }, { wait: 300 },
+      { type: 'run', exit: 1, ms: 2400 }, { wait: 900 },
+      { type: 'type', text: 'cargo build' }, { wait: 300 }, { type: 'run', exit: 0, ms: 1800 }
+    ],
+    'Floating pane': [
+      { type: 'command', name: 'floatingClear' }, { wait: 500 },
+      { type: 'command', name: 'newFloatingPane' }, { wait: 1400 },
+      { type: 'command', name: 'minimizeFloatingPane' }, { wait: 1300 },
+      { type: 'command', name: 'minimizeFloatingPane' }, { wait: 1200 },
+      { type: 'command', name: 'floatPane' }
+    ],
+    'Program card on a new server': [
+      { type: 'appsCard', scene: 'ask' }, { wait: 2800 },
+      { type: 'appsCard', scene: 'installing' }, { wait: 2200 },
+      { type: 'appsCard', scene: 'done' }
+    ],
+    'Screenshot to the agent': [
+      { type: 'upload', scene: 'screenshot' }
+    ],
+    'First connection to a server': [
+      { type: 'select', tab: 'repo' }, { type: 'type', text: 'ssh rasp' }, { wait: 250 },
+      { type: 'serverSetup', tab: 'repo', scene: 'login' }, { wait: 1800 },
+      { type: 'serverSetup', tab: 'repo', scene: 'ask' }, { wait: 2600 },
+      { type: 'serverSetup', tab: 'repo', scene: 'putting' }
+    ],
+    'Connect to a server': [
+      { type: 'select', tab: 'repo' }, { type: 'type', text: 'ssh prod-eu-1' }, { wait: 250 },
+      { type: 'ssh', host: 'prod-eu-1', mark: 'production' }, { wait: 2500 }, { type: 'exit' }
+    ],
+    'Landing tour (loop)': [
+      { type: 'set', patch: { 'appearance.theme': 'bateri' } },
+      { type: 'select', tab: 'api' }, { wait: 1600 },
+      { type: 'agent', tab: 'docs', state: 'done' }, { wait: 1200 },
+      { type: 'agent', tab: 'tests', state: 'waiting', msg: 'approve Bash: npm test -- checkout' }, { wait: 1600 },
+      { type: 'command', name: 'toggleActivity' }, { wait: 2600 }, { type: 'command', name: 'toggleActivity' }, { wait: 600 },
+      { type: 'palette', page: 'root' }, { wait: 2200 }, { type: 'closePalette' }, { wait: 500 },
+      { type: 'select', tab: 'repo' }, { type: 'type', text: 'git status -sb' }, { wait: 250 }, { type: 'run' }, { wait: 1800 },
+      { type: 'set', patch: { 'appearance.theme': 'catppuccin-latte' } }, { wait: 2200 },
+      { type: 'set', patch: { 'appearance.theme': 'bateri' } }, { wait: 800 }
+    ]
+  };
+  function buildScenes() {
+    const host = $('sceneList');
+    for (const name in SCENES) {
+      const b = document.createElement('button');
+      b.className = 'ctl'; b.style.justifyContent = 'flex-start'; b.textContent = '▶  ' + name;
+      b.addEventListener('click', () => {
+        send({ stop: true });
+        send({ play: SCENES[name], loop: /loop/.test(name) });
+        $('sceneCode').textContent = `mock.play(${JSON.stringify(SCENES[name], null, 1).replace(/\n\s*/g, ' ')})`;
+      });
+      host.appendChild(b);
+    }
+    $('stop').addEventListener('click', () => send({ stop: true }));
+  }
+
+  // ── variants ──
+  function buildVariants() {
+    const sel = $('variantSel');
+    const fill = () => {
+      sel.querySelectorAll('option[data-v]').forEach(o => o.remove());
+      for (const v of known) { const o = document.createElement('option'); o.value = v; o.textContent = v; o.dataset.v = '1'; sel.appendChild(o); }
+    };
+    fill();
+    if (q.get('variant')) { sel.value = q.get('variant'); two = true; }
+    sel.addEventListener('change', () => { two = true; seg($('cmp'), 'two', setCompare); layout(); });
+    $('variantAdd').addEventListener('click', () => {
+      const v = $('variantName').value.trim().replace(/\.js$/, '');
+      if (!v) return;
+      if (!known.includes(v)) { known.push(v); localStorageSet('bm.variants', JSON.stringify(known.filter(x => !VARIANTS.includes(x)))); fill(); }
+      sel.value = v; two = true; seg($('cmp'), 'two', setCompare); layout();
+    });
+  }
+
+  // ── the design kit: inside the window it belongs to, since its lens copies the window's rows ──
+  function buildKit() {
+    $('kitToggle').addEventListener('click', () => { const s = cur(); send({ kit: !(s && s.kit) }); });
+  }
+
+  // ── what the panel shows follows the window it edits ──
+  function sync() {
+    const s = cur();
+    if (!s) return;
+    const st = s.settings;
+    seg($('appearance'), st['mock.appearance'], v => send({ set: { 'mock.appearance': v } }));
+    seg($('chromeSeg'), st['mock.appearance'], v => { send({ set: { 'mock.appearance': v } }, 'A'); setTimeout(() => settingsLoad({}), 60); });
+    $('themeSel').value = st['appearance.theme'];
+    document.querySelectorAll('.theme').forEach(b => b.setAttribute('aria-pressed', b.dataset.name === st['appearance.theme'] ? 'true' : 'false'));
+    document.querySelectorAll('[data-key]').forEach(c => {
+      const k = c.dataset.key;
+      c.paint(k === 'mock.size' ? st['mock.w'] + 'x' + st['mock.h'] : st[k]);
+    });
+    const t = BM.THEMES.find(x => x.name === s.theme);
+    if (t) {
+      document.querySelectorAll('#roles input').forEach(i => { if (document.activeElement !== i && !i.dataset.touched) i.value = t[i.dataset.role]; });
+      $('stage').classList.toggle('light', !t.dark);
+    }
+    const tabSel = $('tabSel'), was = tabSel.value;
+    const opts = s.tabs.map(x => `<option value="${x.id}">${x.title.replace(/</g, '&lt;')}</option>`).join('');
+    if (tabSel.dataset.opts !== opts) { tabSel.innerHTML = opts; tabSel.dataset.opts = opts; }
+    tabSel.value = s.tabs.some(x => x.id === was) && was ? was : s.sel;
+    const where = !two ? '' : target === 'AB' ? ' (A and B)' : ` (${target})`;
+    $('kitToggle').textContent = (s.kit ? 'Close kit' : 'Open kit') + where;
+    $('kitToggle').setAttribute('aria-pressed', s.kit ? 'true' : 'false');
+    $('variantInfo').textContent = two ? `A: base design\nB: ${$('variantSel').value || 'base (no variant)'}` : 'Compare is off: one window, base design.';
+  }
+  function setTarget(v) { target = v; paintTarget(); sync(); }
+  function paintTarget() {
+    seg($('target'), target, setTarget);
+    for (const n in frames) frames[n].slot.classList.toggle('on', two && (target === n || target === 'AB'));
+  }
+  function setCompare(v) { two = v === 'two'; if (!two) target = 'A'; seg($('cmp'), v, setCompare); layout(); }
+
+  // the panel's tabs
+  document.querySelectorAll('#ptabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#ptabs button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    document.querySelectorAll('#panel section').forEach(s => { s.hidden = s.dataset.p !== b.dataset.p; });
+    localStorageSet('bm.panel', b.dataset.p);
+  }));
+  const startPanel = localStorageGet('bm.panel') || 'theme';
+  (document.querySelector(`#ptabs [data-p="${startPanel}"]`) || document.querySelector('#ptabs button')).click();
+
+  $('mine').addEventListener('click', () => send({ set: { 'font.size': 14, 'font.line_height': 1.2, 'terminal.cursor_radius': 0.05, 'terminal.cursor_glow': 0, 'appearance.tab_position': 'side', 'appearance.split_style': 'cards', 'appearance.tab_icon_colors': 'brand' } }));
+  $('appdef').addEventListener('click', () => send({ set: { 'font.size': 13, 'font.line_height': 1.0, 'terminal.cursor_radius': 0.10, 'terminal.cursor_glow': 1.0, 'appearance.tab_position': 'top', 'appearance.split_style': 'cards', 'appearance.tab_icon_colors': 'theme' } }));
+
+  seg($('mode'), mode, setMode);
+  if (q.get('mode') === 'settings') setTimeout(() => setMode('settings', q.get('page') || undefined), 200);
+  buildRows(); buildThemes(); buildRoles(); buildEvents(); buildScenes(); buildVariants(); buildKit();
+  seg($('cmp'), two ? 'two' : 'one', setCompare);
+  layout();
+})();
+</script>
+</body>
+</html>

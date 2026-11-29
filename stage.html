@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bateri mock</title>
+<style>
+  /* `normal` on both sides of an iframe keeps it see-through: a scheme that differs from the
+     embedding page's gets an opaque canvas */
+  :root { color-scheme: normal; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; -webkit-font-smoothing: antialiased; }
+  #fit { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<div id="fit"></div>
+<script src="lib/themes.js"></script>
+<script src="lib/theme.js"></script>
+<script src="lib/dom.js"></script>
+<script src="lib/tokens.js"></script>
+<script src="lib/icons.js"></script>
+<script src="lib/content.js"></script>
+<script src="lib/search.js"></script>
+<script src="lib/dockfx.js"></script>
+<script src="lib/motion.js"></script>
+<script src="lib/pane.js"></script>
+<script src="lib/window.js"></script>
+<script src="lib/move.js"></script>
+<script src="lib/menus.js"></script>
+<script src="lib/card.js"></script>
+<script src="lib/overview.js"></script>
+<script src="lib/palette.js"></script>
+<script src="lib/floating.js"></script>
+<script src="lib/zoom.js"></script>
+<script src="lib/apps-card.js"></script>
+<script src="lib/server-setup.js"></script>
+<script src="lib/upload-card.js"></script>
+<script src="lib/mock.js"></script>
+<script src="lib/view.js"></script>
+<script src="lib/kit.js"></script>
+<script src="demos/windows.js"></script>
+<script src="demos/recipes.js"></script>
+<script src="demos/scenes.js"></script>
+<script src="demos/containers-page.js"></script>
+<script>
+// One window filling the page, scaled down to fit (never up). The URL sets it up:
+//   ?data=demo|real  &theme=<name>  &variant=<file in variants/>  &settings=<JSON of settings.toml keys>
+//   &name=<what it calls itself in the messages it sends>  &pad=<px round the window>
+//   &kit=1  the design kit beside the window (?tune=1 too), which opens on the real window
+//   &radius=14  a measure of the kit's, by its URL name (lib/kit.js)
+// A page holding it in an iframe drives it with postMessage({ bateriMock: … }) (lib/mock.js) and
+// hears its state as { bateriMockState, from }. A pinch, ⌘+ and ⌘− zoom the window (lib/view.js).
+(function () {
+  const q = new URLSearchParams(location.search);
+  const name = q.get('name') || 'stage';
+  const pad = q.has('pad') ? +q.get('pad') : 48;
+  const wanted = key => q.has(key) && q.get(key) !== '0';
+  const kitOpen = wanted('kit') || wanted('tune');
+  function boot() {
+    const fit = document.getElementById('fit');
+    let settings = {};
+    try { settings = JSON.parse(q.get('settings') || '{}'); } catch (e) { /* a bad URL draws the defaults */ }
+    const variant = BM.variant || {};
+    BM.kit.prepare(q);
+    const mock = BM.create(fit, {
+      data: q.get('data') || variant.data || (kitOpen ? 'real' : 'demo'),
+      theme: q.get('theme') || undefined,
+      settings: Object.assign({}, variant.settings || {}, settings)
+    });
+    window.mock = mock;
+    const view = mock.view = BM.stageView(mock, fit, { pad, aside: variant.aside || 0 });
+    mock.fit = view.fit;
+    view.fit();
+    const tell = () => { if (parent !== window) parent.postMessage({ bateriMockState: Object.assign(mock.state(), { theme: mock.theme.name, variant: variant.title || null, kit: BM.kit.opened }), from: name }, '*'); };
+    BM.kit.attach(mock, view, tell);
+    mock.on('*', () => { view.fit(); tell(); });
+    if (kitOpen) BM.kit.set(true);
+    tell();
+  }
+  const v = q.get('variant');
+  if (!v) return boot();
+  const s = document.createElement('script');
+  s.src = 'variants/' + v.replace(/[^\w-]/g, '') + '.js';
+  s.onload = boot;
+  s.onerror = () => { console.warn('no variant ' + v); boot(); };
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
