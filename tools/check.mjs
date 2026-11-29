@@ -39,9 +39,9 @@ const PERSONAL = [
   [/~\/Projects\b/, 'a path under the author\'s projects folder'],
 ];
 // Generated data, where a Turkish letter may be part of a font's own name.
-const LETTERS_OK = new Set(['settings/font-features.js']);
+const LETTERS_OK = new Set(['bateri/settings/font-features.js']);
 const TEXT = /\.(js|mjs|html|css|md|txt|sh|json|py|rs|toml|yml|yaml)$|(^|\/)(Makefile|LICENSE|\.gitignore)$/;
-const SKIP_WORDS = new Set(['tools/check.mjs', 'LICENSE', 'settings/fonts.js', 'settings/font-features.js', 'lib/themes.js', 'settings/licenses/OFL.txt']);
+const SKIP_WORDS = new Set(['tools/check.mjs', 'LICENSE', 'bateri/settings/fonts.js', 'bateri/settings/font-features.js', 'bateri/themes.js', 'bateri/settings/licenses/OFL.txt']);
 
 function denylist() {
   let dir;
@@ -136,7 +136,7 @@ function checkSources(list) {
     if (v && !existsSync(join(root, variantFile(v[1])))) fail(`${name}: no variant file ${variantFile(v[1])}`);
   }
 }
-function variantFile(v) { return `variants/${v}.js`; }
+function variantFile(v) { const [project, name] = v.split('/'); return `${project}/variants/${name}.js`; }
 
 function chromePath() {
   if (process.env.CHROME) return process.env.CHROME;

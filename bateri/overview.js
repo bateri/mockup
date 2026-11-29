@@ -87,7 +87,7 @@
   const holds = (m, pane) => m.k === 'all' || (m.k === 'local' ? !pane.host : pane.host === m.host); // Machine::holds
   const tabsText = n => `${n} ${n === 1 ? 'tab' : 'tabs'}`;   // tabs_text
 
-  // The search's matching (palette/matching.rs, as lib/palette.js has it): a substring scores, a word
+  // The search's matching (palette/matching.rs, as bateri/palette.js has it): a substring scores, a word
   // start and the title's start more; letters in order score less; case and accents do not count.
   const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\u0131/g, 'i');
   function match(q, title, sub) {

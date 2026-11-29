@@ -274,7 +274,7 @@
     // a new shell's dock waits, empty, for its first prompt and then comes in (dock_arrival); the card's
     // picture of a pane (no `live`) stands at the scene's end
     const arriving = wholeDock && !!term.arrive && !!box.live;
-    // a trial of the first connection's question may ask for a taller plate (variants/); lib's row asks none
+    // a trial of the first connection's question may ask for a taller plate (bateri/variants/); the base row asks none
     const setupLift = remote && term.remote.setup && BM.serverSetup && BM.serverSetup.lift ? BM.serverSetup.lift(term, m, Math.floor((W - L - R) / m.ctxW), H, G) : 0;
     const dockH = noBand ? 0 : contextOnly ? m.h + 2 * G + setupLift : dockRows * m.h + m.h + 4 * G;
     const dockTop = H - dockH;
@@ -366,7 +366,7 @@
         if (bar.path) segs.push(['  ' + bar.path, 'quiet']);
         dock.appendChild(ctxRow(segs, bar.hint ? [[bar.hint, 'dim']] : [], m, ctxCols, L, G));
       } else if (remote && term.remote.setup && BM.serverSetup) {
-        // the first connection to a server bateri has not set up: its question, the setup and its end (lib/server-setup.js)
+        // the first connection to a server bateri has not set up: its question, the setup and its end (bateri/server-setup.js)
         edgeEl = BM.serverSetup.draw(dock, term, m, Math.floor((W - L - R) / m.ctxW), L, G);
       } else if (remote) {
         // ssh: the folder row alone, its edge the host's mark (info when the host is unmarked)

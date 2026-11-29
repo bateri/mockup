@@ -404,16 +404,16 @@ mark { background: color-mix(in srgb, var(--w-accent) 25%, transparent); color: 
   <div class="stage" id="stage"></div>
   <aside class="panel" id="panel"></aside>
 </div>
-<script src="lib/themes.js"></script>
-<script src="lib/icons.js"></script>
-<script src="settings/fonts.js"></script>
-<script src="settings/font-features.js"></script>
-<script src="settings/keyboard.js"></script>
-<script src="settings/apps.js"></script>
+<script src="bateri/themes.js"></script>
+<script src="bateri/icons.js"></script>
+<script src="bateri/settings/fonts.js"></script>
+<script src="bateri/settings/font-features.js"></script>
+<script src="bateri/settings/keyboard.js"></script>
+<script src="bateri/settings/apps.js"></script>
 <script>
-  // A design trial of this window: settings.html?variant=<file in variants/>, as stage.html takes one.
-  { const v = new URLSearchParams(location.search).get('variant'); if (v) document.write('<script src="variants/' + v.replace(/[^\w-]/g, '') + '.js"><\/script>'); }
+  // A design trial of this window: settings.html?variant=<project>/<name> (<project>/variants/<name>.js), as stage.html takes one.
+  { const vp = /^([\w-]+)\/([\w-]+)$/.exec(new URLSearchParams(location.search).get('variant') || ''); if (vp) document.write('<script src="' + vp[1] + '/variants/' + vp[2] + '.js"><\/script>'); }
 </script>
-<script src="settings/app.js"></script>
+<script src="bateri/settings/app.js"></script>
 </body>
 </html>

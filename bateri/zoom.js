@@ -1,5 +1,5 @@
 // Zoom Pane (Window ▸ Zoom Pane, ⌥⌘.): a tool on a pane's bar that makes the pane fill the room its kind
-// has; again, and the others are back. Over lib/window.js and lib/floating.js, which it wraps. In the app:
+// has; again, and the others are back. Over bateri/window.js and bateri/floating.js, which it wraps. In the app:
 // split_view.rs, zoom_motion.rs, and the rules in split.rs and floating.rs.
 //
 //   - A split pane fills the splits' area. The other split panes are pushed out past the area's edges,

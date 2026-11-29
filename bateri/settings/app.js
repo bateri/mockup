@@ -1,6 +1,6 @@
 // The Settings window: one data table of every key the window shows, drawn as settings_window.rs draws it
 // (pages.rs for the rows, look.rs for the colours). The Apps page is in apps.js, the Keyboard table in keyboard.js.
-// Comments in English like the rest of lib/.
+// Comments in English like the rest of bateri/.
 (() => {
   'use strict';
   const BS = globalThis.BS;
@@ -968,7 +968,7 @@
       h('h2', {}, 'Approximate in the mockup'),
       h('ul', {},
         h('li', {}, 'Italic faces are not embedded; the browser slants the text. Bolder text is imitated with the browser’s smoothing.'),
-        h('li', {}, 'The motion effects are approximated in CSS; their numbers are not the ones in lib/motion.js.'),
+        h('li', {}, 'The motion effects are approximated in CSS; their numbers are not the ones in bateri/motion.js.'),
         h('li', {}, 'The sidebar icons use bateri’s tab tile (22×18, corner 6, superellipse 1.5).'))
     );
   }

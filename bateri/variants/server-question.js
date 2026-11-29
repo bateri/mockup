@@ -1,4 +1,4 @@
-// The first connection's question on a plate of its own: a trial over lib/server-setup.js (set 099, Decision 13
+// The first connection's question on a plate of its own: a trial over bateri/server-setup.js (set 099, Decision 13
 // reopened). While bateri asks, the dock's row grows into a plate that says what bateri is, what it leaves on
 // the server and what each answer does; on the answer it goes back to one row, today's setup row.
 //
@@ -23,8 +23,8 @@
 //   light comes on as it settles. On the answer the plate's words fade (OUT_MS) while the plate goes down,
 //   clipped to it, and its bottom row is the setup's row at once. Reduce Motion and `snap`: no fades.
 //
-// Open: stage.html?variant=server-question (the moments beside the window), or
-// index.html?variant=server-question (A today's row, B this). &shot=1 leaves the moments out.
+// Open: stage.html?variant=bateri/server-question (the moments beside the window), or
+// index.html?variant=bateri/server-question (A today's row, B this). &shot=1 leaves the moments out.
 (function () {
   'use strict';
   const BM = globalThis.BM;
@@ -128,7 +128,7 @@
     return { height: y, gridCols, titleY, body: bodyAt, outcome: outcomeAt, buttons: { y: buttonsY, spans: buttons } };
   }
 
-  // The light the edge casts up into the content (lib/server-setup.js), here a child of the edge, so it rides
+  // The light the edge casts up into the content (bateri/server-setup.js), here a child of the edge, so it rides
   // with it while the plate moves.
   const glowOf = (color, width, extra) => h('div', `position:absolute;left:0;bottom:100%;height:12px;width:${width};pointer-events:none;${extra || ''}background:linear-gradient(to top,${[0, 0.25, 0.5, 0.75, 1].map(k => `color-mix(in srgb, ${color} calc(var(--bt-dock-glow) * ${+((1 - k) * (1 - k) * 100).toFixed(2)}%), transparent) ${k * 100}%`).join(',')})`);
 

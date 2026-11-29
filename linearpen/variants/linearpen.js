@@ -2,7 +2,7 @@
 // one you pick, in a split beside it. Not a program yet: this file draws the moments of the design
 // over the mock window, one per `?lp=` value, so they can be looked at and shot.
 //
-//   stage.html?variant=linearpen&lp=<moment>
+//   stage.html?variant=linearpen/linearpen&lp=<moment>
 //   the list:           big|big-select|big-issue|big-select-issue|big-work|big-select-menu|big-context|
 //                       all|empty|filter|started|started-idle|keys|connect|loading|error
 //   a new issue:        new|new-typed|new-menu|new-teams|new-error|created

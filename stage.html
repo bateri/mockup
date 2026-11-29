@@ -14,42 +14,42 @@
 </head>
 <body>
 <div id="fit"></div>
-<script src="lib/themes.js"></script>
-<script src="lib/theme.js"></script>
-<script src="lib/dom.js"></script>
-<script src="lib/tokens.js"></script>
-<script src="lib/icons.js"></script>
-<script src="lib/content.js"></script>
-<script src="lib/search.js"></script>
-<script src="lib/dockfx.js"></script>
-<script src="lib/motion.js"></script>
-<script src="lib/pane.js"></script>
-<script src="lib/window.js"></script>
-<script src="lib/move.js"></script>
-<script src="lib/menus.js"></script>
-<script src="lib/card.js"></script>
-<script src="lib/overview.js"></script>
-<script src="lib/palette.js"></script>
-<script src="lib/floating.js"></script>
-<script src="lib/zoom.js"></script>
-<script src="lib/apps-card.js"></script>
-<script src="lib/server-setup.js"></script>
-<script src="lib/upload-card.js"></script>
-<script src="lib/mock.js"></script>
-<script src="lib/view.js"></script>
-<script src="lib/kit.js"></script>
-<script src="demos/windows.js"></script>
-<script src="demos/recipes.js"></script>
-<script src="demos/scenes.js"></script>
-<script src="demos/containers-page.js"></script>
+<script src="bateri/themes.js"></script>
+<script src="bateri/theme.js"></script>
+<script src="bateri/dom.js"></script>
+<script src="bateri/tokens.js"></script>
+<script src="bateri/icons.js"></script>
+<script src="bateri/content.js"></script>
+<script src="bateri/search.js"></script>
+<script src="bateri/dockfx.js"></script>
+<script src="bateri/motion.js"></script>
+<script src="bateri/pane.js"></script>
+<script src="bateri/window.js"></script>
+<script src="bateri/move.js"></script>
+<script src="bateri/menus.js"></script>
+<script src="bateri/card.js"></script>
+<script src="bateri/overview.js"></script>
+<script src="bateri/palette.js"></script>
+<script src="bateri/floating.js"></script>
+<script src="bateri/zoom.js"></script>
+<script src="bateri/apps-card.js"></script>
+<script src="bateri/server-setup.js"></script>
+<script src="bateri/upload-card.js"></script>
+<script src="bateri/mock.js"></script>
+<script src="bateri/view.js"></script>
+<script src="bateri/kit.js"></script>
+<script src="bateri/demos/windows.js"></script>
+<script src="bateri/demos/recipes.js"></script>
+<script src="bateri/demos/scenes.js"></script>
+<script src="bateri/demos/containers-page.js"></script>
 <script>
 // One window filling the page, scaled down to fit (never up). The URL sets it up:
-//   ?data=demo|real  &theme=<name>  &variant=<file in variants/>  &settings=<JSON of settings.toml keys>
+//   ?data=demo|real  &theme=<name>  &variant=<project>/<name>, the file <project>/variants/<name>.js  &settings=<JSON of settings.toml keys>
 //   &name=<what it calls itself in the messages it sends>  &pad=<px round the window>
 //   &kit=1  the design kit beside the window (?tune=1 too), which opens on the real window
-//   &radius=14  a measure of the kit's, by its URL name (lib/kit.js)
-// A page holding it in an iframe drives it with postMessage({ bateriMock: … }) (lib/mock.js) and
-// hears its state as { bateriMockState, from }. A pinch, ⌘+ and ⌘− zoom the window (lib/view.js).
+//   &radius=14  a measure of the kit's, by its URL name (bateri/kit.js)
+// A page holding it in an iframe drives it with postMessage({ bateriMock: … }) (bateri/mock.js) and
+// hears its state as { bateriMockState, from }. A pinch, ⌘+ and ⌘− zoom the window (bateri/view.js).
 (function () {
   const q = new URLSearchParams(location.search);
   const name = q.get('name') || 'stage';
@@ -80,7 +80,8 @@
   const v = q.get('variant');
   if (!v) return boot();
   const s = document.createElement('script');
-  s.src = 'variants/' + v.replace(/[^\w-]/g, '') + '.js';
+  const vp = /^([\w-]+)\/([\w-]+)$/.exec(v);
+  s.src = vp ? vp[1] + '/variants/' + vp[2] + '.js' : 'variants/none.js';
   s.onload = boot;
   s.onerror = () => { console.warn('no variant ' + v); boot(); };
   document.head.appendChild(s);

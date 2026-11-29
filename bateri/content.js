@@ -27,7 +27,7 @@
     return Object.assign({ kind: 'shell', path: ID.home, branch: null, blocks: [], input: { text: '' } }, o || {});
   }
   function program(o) { return Object.assign({ kind: 'program', screen: [] }, o || {}); }
-  // A program's own view over the pane: `page` names what lib/page.js draws, `view` what the pane's
+  // A program's own view over the pane: `page` names what bateri/page.js draws, `view` what the pane's
   // header says of it ({ place, program, title, face, tip }).
   function view(o) { return Object.assign({ kind: 'view', page: 'containers' }, o || {}); }
 

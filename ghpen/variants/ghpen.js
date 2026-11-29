@@ -3,7 +3,7 @@
 // yet: this file draws the moments of the design over the mock window, one per `?gp=` value, so they
 // can be looked at and shot.
 //
-//   stage.html?variant=ghpen&gp=<moment>
+//   stage.html?variant=ghpen/ghpen&gp=<moment>
 //   review in the diff (set 003): rv-today | rv-thread | rv-comment | rv-split | rv-new-file | rv-narrow |
 //   rv-panel | rv-panel-talk | rv-form | rv-own;
 //   the writes and New issue: issue-close | issues-open | issue-closed | issue-reopen | pr-ready | pr-merge |

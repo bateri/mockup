@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds settings/fonts.js and settings/font-features.js for settings.html from
+# Builds bateri/settings/fonts.js and bateri/settings/font-features.js for settings.html from
 # a bateri checkout that has assets/fonts (set 091). Fonts go in as data: URLs,
 # so the page works from a double click (Chrome refuses file:// font loads).
 # The symbol font is cut down to the icons the specimen draws (MIT); the code
@@ -8,7 +8,7 @@
 set -eu
 SRC=${1:?usage: tools/settings-fonts.sh <bateri checkout>}/assets/fonts
 HERE=$(cd "$(dirname "$0")/.." && pwd)
-OUT=$HERE/settings
+OUT=$HERE/bateri/settings
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 pyftsubset "$SRC/SymbolsNerdFontMono/SymbolsNerdFontMono-Regular.ttf" \
   --unicodes=U+E0A0,U+E0B0,U+E0B4,U+F07B,U+E73C,U+E718,U+E7A8,U+F00C,U+F00D,U+F017,U+F0001 \

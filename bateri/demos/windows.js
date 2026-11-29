@@ -77,7 +77,7 @@
     return data;
   }
 
-  // The person these windows belong to: what a shell's prompt and a tab's title say (lib/content.js has the same made-up defaults).
+  // The person these windows belong to: what a shell's prompt and a tab's title say (bateri/content.js has the same made-up defaults).
   BM.term.identify({ user: 'you', host: 'mac', home: '/Users/you' });
   BM.demos = Object.assign(BM.demos || {}, { real: realTabs, demo: demoTabs });
 })();

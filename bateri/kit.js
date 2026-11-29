@@ -1,7 +1,7 @@
 // The design kit: a panel beside the window with bateri's own measures, colour rules and marks on sliders.
 // Settings (settings.toml, the playground's Settings window) are what a user of bateri changes. The kit is not on
 // offer to anyone: it is what a designer tries, and what comes of it goes into the code. Its "default" is
-// lib/'s value. Closed, the window wears lib/ again; open again, it wears what was remembered.
+// bateri/'s value. Closed, the window wears bateri/ again; open again, it wears what was remembered.
 //
 // stage.html?kit=1 opens it (?tune=1 too); a page with the window in an iframe sends { bateriMock: { kit: true } }.
 // A row's URL name sets its measure with the kit open or closed: ?radius=14. What the kit does not know is ignored.
@@ -156,7 +156,7 @@
     } catch (e) { /* the choice lasts as long as the page */ }
   }
 
-  // Before the window is made: what lib/ and a variant say is the default, then what the URL says over it.
+  // Before the window is made: what bateri/ and a variant say is the default, then what the URL says over it.
   function prepare(q) {
     sections = (BM.variant && BM.variant.kit || []).concat(BM.kitSections || [], SECTIONS).map(s => Object.assign({ id: s.title }, s));
     memoryOf = BM.variant ? BM.variant.title || 'variant' : 'base';

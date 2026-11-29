@@ -227,9 +227,9 @@
   </section>
 
   <section data-p="variants" hidden>
-    <p class="note">A variant is a single file in the <code>variants/</code> folder: it changes the sizes (<code>BM.K</code>), the colors or how a component is drawn. While "Compare" is on it loads into window B; A is the base design.</p>
-    <div class="row"><div class="k"><span>B's variant</span><code>variants/&lt;name&gt;.js</code></div><select id="variantSel"><option value="">— none (base) —</option></select></div>
-    <div class="row"><div class="k"><span>Add variant</span><code>file name, no extension</code></div><input type="text" id="variantName" placeholder="example-variant" style="width:150px"></div>
+    <p class="note">A variant is a single file in a <code>&lt;project&gt;/variants/</code> folder: it changes the sizes (<code>BM.K</code>), the colors or how a component is drawn. While "Compare" is on it loads into window B; A is the base design.</p>
+    <div class="row"><div class="k"><span>B's variant</span><code>&lt;project&gt;/variants/&lt;name&gt;.js</code></div><select id="variantSel"><option value="">— none (base) —</option></select></div>
+    <div class="row"><div class="k"><span>Add variant</span><code>&lt;project&gt;/&lt;name&gt;</code></div><input type="text" id="variantName" placeholder="bateri/example-variant" style="width:150px"></div>
     <button class="ctl" id="variantAdd">Add to list and open in B</button>
     <pre id="variantInfo"></pre>
   </section>
@@ -241,13 +241,13 @@
   </section>
 </aside>
 
-<script src="lib/themes.js"></script>
+<script src="bateri/themes.js"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
   const q = new URLSearchParams(location.search);
-  // the variants this page knows; a new one is a file in variants/ and a line here (or "Add variant")
-  const VARIANTS = ['example-taller-rows', 'example-warm-ground', 'server-question'];
+  // the variants this page knows; a new one is a file in <project>/variants/ and a line here (or "Add variant")
+  const VARIANTS = ['bateri/example-taller-rows', 'bateri/example-warm-ground', 'bateri/server-question'];
   let known = VARIANTS.concat(JSON.parse(localStorageGet('bm.variants') || '[]'));
   function localStorageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function localStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private window */ } }

@@ -1,6 +1,6 @@
 # bateri mockup
 
-bateri's two windows, the terminal and Settings, redrawn in a browser. It draws `main` at `ea67b02` (0.26.0 plus what is not released yet: an agent's last reply, followed programs). The measures are copied from bateri's code; a comment names the constant each one comes from. The themes are dumped from the app's own code (`lib/themes.js`).
+bateri's two windows, the terminal and Settings, redrawn in a browser. It draws `main` at `ea67b02` (0.26.0 plus what is not released yet: an agent's last reply, followed programs). The measures are copied from bateri's code; a comment names the constant each one comes from. The themes are dumped from the app's own code (`bateri/themes.js`).
 
 There is no build step. Open a page with a double click.
 
@@ -11,11 +11,11 @@ Everything in it is made up: the people, machines, projects and agents' words in
 - The tab column, or the tabs in the title row; the hidden column's title row; Activity; the counts at the end of the list.
 - A card on every tab, a header on every pane (a single and a zoomed pane too), the grid and command blocks, the dock.
 - A program's own view: the program's name and `Quit ⌃C` in the header, the page below it.
-- The floating pane: its card, the Float/Dock and Minimize buttons, capsules (`appearance.minimized_panes`), moving and resizing, finding free room, the edge arc and the corner magnet (`lib/floating.js`, the algorithms of `floating.rs`).
-- Pane zoom (Zoom Pane): the button left of Close in every pane's header and ⌥⌘.; fixed panes fill the splits' area, a floating pane fills the tab, the others are pushed out (`lib/zoom.js`).
-- The programs card for a new server (`lib/apps-card.js`).
-- The first connection to a server: the question in the dock after ssh's login (`Plain ssh` / `Set Up`), the setup's progress and its end (`lib/server-setup.js`).
-- Uploads: the card at the pane's lower right (what is going, how much has gone, Cancel ⌘.), the tab's fill, the end and the error; the dock's upload row is not drawn (`lib/upload-card.js`).
+- The floating pane: its card, the Float/Dock and Minimize buttons, capsules (`appearance.minimized_panes`), moving and resizing, finding free room, the edge arc and the corner magnet (`bateri/floating.js`, the algorithms of `floating.rs`).
+- Pane zoom (Zoom Pane): the button left of Close in every pane's header and ⌥⌘.; fixed panes fill the splits' area, a floating pane fills the tab, the others are pushed out (`bateri/zoom.js`).
+- The programs card for a new server (`bateri/apps-card.js`).
+- The first connection to a server: the question in the dock after ssh's login (`Plain ssh` / `Set Up`), the setup's progress and its end (`bateri/server-setup.js`).
+- Uploads: the card at the pane's lower right (what is going, how much has gone, Cancel ⌘.), the tab's fill, the end and the error; the dock's upload row is not drawn (`bateri/upload-card.js`).
 - The Settings window: eleven pages, the theme gallery, Keyboard and Apps (`settings.html`).
 - Show All Tabs, the tab card, the command palette, the search panel, selection, the scrollbar, the right-click menus.
 - 28 themes.
@@ -29,9 +29,9 @@ Everything in it is made up: the people, machines, projects and agents' words in
   - **Scenario**: timed flows.
   - **Variant**: opens a design trial next to the base design.
   - **Design kit**: opens and closes the kit in the active window (below).
-- **`settings.html`**: the Settings window on its own, with scenarios and font specimens in the real fonts (`settings/README.md`).
+- **`settings.html`**: the Settings window on its own, with scenarios and font specimens in the real fonts (`bateri/settings/README.md`).
 - **`stage.html`**: one window filling the page; other pages use it in an iframe. The URL sets it up:
-  `stage.html?data=demo&theme=nord&pad=0&settings={"appearance.tab_position":"top"}&variant=example-taller-rows`.
+  `stage.html?data=demo&theme=nord&pad=0&settings={"appearance.tab_position":"top"}&variant=bateri/example-taller-rows`.
 
 The window zooms everywhere, in `index.html`'s iframes too: a pinch, or ⌘+ and ⌘−; ⌘0 resets. Only the window grows; the page and the panel beside it stay. While zoomed, a two-finger scroll moves the window.
 
@@ -64,14 +64,14 @@ With the mouse and keyboard:
 
 - Open it with `stage.html?kit=1` (`?tune=1` too) or `index.html` → **Design kit**. With the kit open and no `data` given, `stage.html` draws the busier `real` window.
 - Sections: the tab row, the selected tab (dark and light apart), the top icons, the remote icon, the card shadow, the running line, the theme. At the top sit a 5x magnifier of the selected tab and the window's zoom; the "… go" buttons take the window to the place.
-- **Default** is `lib/`'s value. A slider changes the window live; the choice is remembered in this browser (`localStorage`, `bateri.kit`). When the kit closes the window goes back to the defaults; opening it brings the remembered choice back.
-- **Copy the choice** gives `Label: value unit` lines. A settled value goes into `lib/`, and the kit shows it as the default.
-- A measure can be given in the URL, with the kit closed too: `stage.html?radius=10&height=32`. The name is the row's `url` field in `lib/kit.js`. An unknown key is ignored. With the kit open, the remembered choice wins over the URL.
-- A new trial adds its own section with `BM.variant.kit` (`variants/README.md`).
+- **Default** is `bateri/`'s value. A slider changes the window live; the choice is remembered in this browser (`localStorage`, `bateri.kit`). When the kit closes the window goes back to the defaults; opening it brings the remembered choice back.
+- **Copy the choice** gives `Label: value unit` lines. A settled value goes into `bateri/`, and the kit shows it as the default.
+- A measure can be given in the URL, with the kit closed too: `stage.html?radius=10&height=32`. The name is the row's `url` field in `bateri/kit.js`. An unknown key is ignored. With the kit open, the remembered choice wins over the URL.
+- A new trial adds its own section with `BM.variant.kit` (`bateri/variants/README.md`).
 
 ## How exact is it?
 
-Compared with screenshots of the real app at the same size (1000 × 620, 2x, the `bateri` theme). The app was built from `1ea47e4`, opened with its own identity and home directory, and its menus were driven by process id. Those screenshots show a real session, and so do the mockup's pictures of the measured pairs below (they were shot with a real path in the status bar): none of them is in this repository, they sit in the ignored `private/compare/`. `docs/compare/` holds the mockup's pictures that need no real data (`card`, `containers`, `dock-alt`, `dock-raw`, `menu`, `palette`), and `themes-sweep.png` shows the 28 themes (`tools/sweep.html`). A new pair is shot with the made-up identity; see `tools/shot.sh`.
+Compared with screenshots of the real app at the same size (1000 × 620, 2x, the `bateri` theme). The app was built from `1ea47e4`, opened with its own identity and home directory, and its menus were driven by process id. Those screenshots show a real session, and so do the mockup's pictures of the measured pairs below (they were shot with a real path in the status bar): none of them is in this repository, they sit in the ignored `private/compare/`. `compare/bateri/` holds the mockup's pictures that need no real data (`card`, `containers`, `dock-alt`, `dock-raw`, `menu`, `palette`), and `themes-sweep.png` shows the 28 themes (`tools/sweep.html`). A new pair is shot with the made-up identity; see `tools/shot.sh`.
 
 | pair | mean difference (0–255) | what is left to the eye |
 |---|---|---|
@@ -107,7 +107,7 @@ The difference at the corners comes from the mockup's picture being shot on a gr
 
 `sleep 5`, `python3`, `node`, `less README.md`, `vim` and `htop` can be typed into the dock. An unknown command says `command not found`.
 
-**How the content flows** (`lib/motion.js`, the numbers of `motion.rs`):
+**How the content flows** (`bateri/motion.js`, the numbers of `motion.rs`):
 
 | moment | what happens |
 |---|---|
@@ -139,7 +139,8 @@ The difference at the corners comes from the mockup's picture being shot on a gr
 ## Layout
 
 ```
-lib/            the library
+index.html, stage.html, settings.html   the pages: the playground, one window, the Settings window
+bateri/         bateri's window (everything shares `globalThis.BM`)
   themes.js       GENERATED by tools/dump-themes.sh: 28 themes + derived colours, from the app's own code
   theme.js        theme → CSS variables; a port of the colour rules, bit for bit (toward, step, dim_toward)
   dom.js          h()/svg(), colour names (T, P), text measuring
@@ -164,22 +165,23 @@ lib/            the library
   mock.js         BM.create: settings, events, keys, scenario, the postMessage bridge
   view.js         the window's zoom: pinch, ⌘+ ⌘− ⌘0, fitting (stage.html)
   kit.js          the design kit: section table, sliders, magnifier, remembering, copying the choice (stage.html)
-settings/       the Settings window (settings/README.md)
-demos/          examples the library shows; the library does not know them
-  windows.js      sample windows: demo, real (a busy everyday window), and the identity
-  recipes.js      what commands print, the words of an agent's screen
-  scenes.js       floating pane and server card scenes
-  containers-page.js  a program's view: the container list
-variants/       design trials, each one file (variants/README.md)
+  settings/       the Settings window (bateri/settings/README.md)
+  demos/          examples the library shows; the library does not know them
+    windows.js      sample windows: demo, real (a busy everyday window), and the identity
+    recipes.js      what commands print, the words of an agent's screen
+    scenes.js       floating pane and server card scenes
+    containers-page.js  a program's view: the container list
+  variants/       design trials of the window, each one file (bateri/variants/README.md)
+<pen>/          a pen's own folder; its trials are in <pen>/variants/ (a pen's drawing joins it later)
+compare/bateri/ the mockup's side of the comparison with the app
 tools/          the checks, the moments, the theme dump, screenshots, the theme sweep
-docs/compare/   the mockup's side of the comparison with the app
 ```
 
 The load order is the one in `stage.html`. Each file adds itself to `globalThis.BM`, so they work as plain `<script>`s and as `import '…/lib/x.js'` in Vite or Astro.
 
 ## API
 
-`lib/` is the engine: it holds no sample window, no person's name and no command output; all of it is given from outside. `data` is `{ tabs, groups, sel }`, a function of `now` that returns it, or a name in `BM.demos`. `BM.term.identify({ user, host, home })` sets the identity, `BM.term.RECIPES` the commands' output, `BM.term.AGENT` the words of an agent's screen, `BM.term.guess.fn` builds a pane that was given no terminal of its own. `m.pause()` and `m.resume()` stop the clock while it is out of sight.
+`bateri/` is the engine: it holds no sample window, no person's name and no command output; all of it is given from outside. `data` is `{ tabs, groups, sel }`, a function of `now` that returns it, or a name in `BM.demos`. `BM.term.identify({ user, host, home })` sets the identity, `BM.term.RECIPES` the commands' output, `BM.term.AGENT` the words of an agent's screen, `BM.term.guess.fn` builds a pane that was given no terminal of its own. `m.pause()` and `m.resume()` stop the clock while it is out of sight.
 
 ```js
 const m = BM.create(hostElement, { data: 'demo', theme: 'bateri', settings: { 'font.size': 13 } });
@@ -240,9 +242,9 @@ The app's own defaults are in `BM.APP_DEFAULTS`.
 
 `play` plays each step in order. It does not go to the next step until typing and running have finished. `stop()` cuts the play short.
 
-A server's load is in `remote.stats`: `{ cores, cpu, memUsed, memTotal, disk, uptime, os, levels }`. When it is not given a plausible sample is made from the server's name (`BM.term.statsOf`). The gauge at the right of the server's bar is drawn from it, as bateri's `[remote] stats` setting says (`alerts` is the default and draws nothing until a threshold is crossed; `sparkline` `cpu ▂▃▅▇▅▃▂▁ 23%  mem 61%`; `numbers`; `off`). In a narrow row the chart goes first, then everything but the worst value (`lib/pane.js` `gauge`).
+A server's load is in `remote.stats`: `{ cores, cpu, memUsed, memTotal, disk, uptime, os, levels }`. When it is not given a plausible sample is made from the server's name (`BM.term.statsOf`). The gauge at the right of the server's bar is drawn from it, as bateri's `[remote] stats` setting says (`alerts` is the default and draws nothing until a threshold is crossed; `sparkline` `cpu ▂▃▅▇▅▃▂▁ 23%  mem 61%`; `numbers`; `off`). In a narrow row the chart goes first, then everything but the worst value (`bateri/pane.js` `gauge`).
 
-To turn a pane into a program's view give it `BM.term.view({ view: { program, title, place, face } })` (the `docker` tab in `demos/windows.js`).
+To turn a pane into a program's view give it `BM.term.view({ view: { program, title, place, face } })` (the `docker` tab in `bateri/demos/windows.js`).
 
 ## On another page
 
@@ -262,7 +264,7 @@ Two ways to put it on a page.
 
 The window sends its state back as `{ bateriMockState, from }`; the `kit` field says whether the kit is open.
 
-**Directly**: load the `lib/` files in order, then call `BM.create(el, { keys: false })`. Without `keys: false` the window listens to the page's keys.
+**Directly**: load the `bateri/` files in order, then call `BM.create(el, { keys: false })`. Without `keys: false` the window listens to the page's keys.
 
 ## Checks
 
@@ -278,8 +280,8 @@ When bateri's themes or colour rules change, run:
 tools/dump-themes.sh ../bateri            # or a worktree; the second argument is the cargo target directory
 ```
 
-The script copies an example program (`tools/dump_themes.rs`) into the checkout and runs it, then deletes it. The result is `lib/themes.js`. Today's dump is from `1ea47e4`. Settings' fonts are refreshed the same way (`settings/README.md`).
+The script copies an example program (`tools/dump_themes.rs`) into the checkout and runs it, then deletes it. The result is `bateri/themes.js`. Today's dump is from `1ea47e4`. Settings' fonts are refreshed the same way (`bateri/settings/README.md`).
 
 ## Trials
 
-A design change is tried without copying the base: it is one file under `variants/` (see `variants/README.md`). It opens beside the base design for comparison.
+A design change is tried without copying the base: it is one file under `<project>/variants/` (see `bateri/variants/README.md`). It opens beside the base design for comparison.

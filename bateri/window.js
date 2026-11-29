@@ -1616,7 +1616,7 @@
       this.set({});
     }
     // The splits' zoom alone: the focused pane fills the tab, the others wait; again brings them back.
-    // Zoom Pane (⌥⌘., the tool, a floating pane's zoom, the motion) is lib/zoom.js, which takes this over.
+    // Zoom Pane (⌥⌘., the tool, a floating pane's zoom, the motion) is bateri/zoom.js, which takes this over.
     zoomSplit() {
       const t = this.tabs.find(x => x.id === this.o.sel);
       if (!t || this.panesOf(t) < 2) return;

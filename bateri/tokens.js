@@ -1,8 +1,8 @@
 // The window's measures, in the app's own points (1 pt = 1 CSS px). Every number comes from the
 // app's code (tabs.rs, tab_bar.rs, tab_side.rs, tab_group.rs, card.rs, bt-gpu metrics) or was
 // measured on a screenshot of the running app; the comment names the constant. A design variant
-// changes these before a window is made (variants/README.md); the design kit changes them live, so
-// whatever draws with them reads them when it paints (lib/kit.js).
+// changes these before a window is made (bateri/variants/README.md); the design kit changes them live, so
+// whatever draws with them reads them when it paints (bateri/kit.js).
 (function () {
   const BM = (globalThis.BM = globalThis.BM || {});
     BM.K = {

@@ -1,7 +1,7 @@
 #!/bin/sh
 # A screenshot of one mock window, in headless Chrome.
 # Usage: tools/shot.sh <out.png> <width> <height> <scale> '<JSON>'   (JSON: see tools/harness.html)
-# Example — the dock as compared with the app (docs/compare/dock-*.png):
+# Example — the dock as compared with the app (compare/bateri/dock-*.png):
 #   tools/shot.sh /tmp/dock.png 900 600 2 '{"opts":{"settings":{"mock.w":900,"mock.h":600}},"flat":true}'
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)

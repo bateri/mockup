@@ -1,5 +1,5 @@
 // Example variant: the side column's rows 4 pt taller and the column 24 pt wider.
-// A variant runs after lib/ and before the window is made: it changes BM.K (tokens.js), a theme
+// A variant runs after bateri/ and before the window is made: it changes BM.K (tokens.js), a theme
 // rule (theme.js), a component's method (BM.Win.prototype, BM.Pane, BM.Palette.prototype), and
 // says what it is in BM.variant.
 BM.K.ROW = 32;
