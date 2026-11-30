@@ -2338,7 +2338,7 @@
 .lp-labels {
   flex: none;
   display: none;
-  gap: 14px;
+  gap: 10px;
   font-size: 12.35px;
   color: var(--bt-dim);
 }
@@ -2348,7 +2348,7 @@
 .lp-labels > span {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
 }
 .lp-at {
   flex: none;
@@ -2432,15 +2432,17 @@
 .lp-chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   height: 28px;
-  padding: 0 8px 0 10px;
+  padding: 0 10px;
   border-radius: 7px;
   background: var(--soft);
   white-space: nowrap;
 }
 .lp-chip .lp-chev {
-  padding: 0 2px;
+  width: 10px;
+  height: 10px;
+  padding: 0;
 }
 .lp-chip .lp-i {
   width: 14px;
@@ -2466,9 +2468,10 @@
 }
 .lp-near {
   margin-top: 13px;
-  margin-right: 12px;
+  margin-right: 4.5px;
 }
 .lp-near > span {
+  font-size: 13.3px;
   display: grid;
   grid-template-columns: 96px 22px 67px minmax(0, 1fr);
   align-items: center;
@@ -2571,6 +2574,7 @@
   margin-top: 14px;
 }
 .lp-c b {
+  font-size: 13.1px;
   font-weight: 600;
 }
 .lp-c .lp-p {
@@ -2636,6 +2640,7 @@
 .lp-field > span:first-child {
   flex: none;
   width: 66px;
+  font-size: 13.05px;
   color: var(--bt-dim);
 }
 .lp-field .pn-seg {
@@ -2647,7 +2652,7 @@
 .lp-field--prompt {
   align-items: flex-start;
   height: auto;
-  margin-top: 9px;
+  margin-top: 7.5px;
 }
 .lp-field--prompt > span:first-child {
   padding-top: 12px;
@@ -2656,7 +2661,7 @@
   flex: 1;
   box-sizing: border-box;
   min-height: 38px;
-  padding: 10px 8px;
+  padding: 9px 8px;
   border-radius: 7px;
   position: relative;
   background: var(--lp-field);
@@ -2679,18 +2684,18 @@
   position: absolute;
   left: 1px;
   right: 1px;
-  top: 7.5px;
-  height: 18.5px;
-  background: color-mix(in srgb, var(--bt-fg) 3%, transparent);
+  top: 8.5px;
+  height: 19px;
+  background: color-mix(in srgb, var(--bt-fg) 5%, transparent);
 }
 .lp-prompt.is-typed > * {
   position: relative;
 }
 .lp-caret {
   display: inline-block;
-  width: 1.5px;
-  height: 17px;
-  margin: 0 0 -4px 1px;
+  width: 2px;
+  height: 18px;
+  margin: 0 0 -4.5px 1px;
   background: var(--bt-cursor);
 }
 .is-short .lp-form {
@@ -2709,7 +2714,10 @@
   margin-top: 21px;
   height: 22px;
   padding: 0 8px;
-  gap: 6px;
+  gap: 8.5px;
+}
+.lp-start i {
+  font-size: 12.4px;
 }
 /* The line under the page: the keys, or the bar of the selection. */
 .lp-foot {
@@ -2755,8 +2763,8 @@
 .lp-sh {
   display: inline-block;
   width: 0.62em;
-  height: 0.78em;
-  vertical-align: -0.08em;
+  height: 0.56em;
+  vertical-align: 0;
 }
 .lp-btn i .lp-sh + *,
 .lp-btn i .lp-sh {
@@ -2770,11 +2778,13 @@
   padding: 0 8px;
 }
 .lp-bar b {
+  font-size: 12.58px;
   margin-right: 8px;
   color: var(--bt-accent);
   font-weight: 600;
 }
 .lp-bar .lp-btn {
+  font-size: 12.35px;
   height: 18px;
   gap: 6.5px;
   padding: 0 8px;

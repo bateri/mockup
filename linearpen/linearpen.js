@@ -255,6 +255,8 @@ const VALUE = {
   ),
 };
 const CHEVRON = `<svg class="lp-chev" viewBox="0 0 8 5" aria-hidden="true"><path d="M1 1l3 3 3-3" ${LINE}/></svg>`;
+// The chevron of a value chip is the kit's own (tabler's, 24 wide, drawn at 10).
+const CHEVRON_CHIP = `<svg class="lp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6l6 -6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const FOLD = `<svg class="lp-tri" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1h7L4.5 5.5Z" fill="currentColor"/></svg>`;
 const TURNING = `<svg class="lp-ring" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.4A4.6 4.6 0 1 0 10.6 6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M8.4 .9 6.2 1.4 7.6 3.2" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -266,7 +268,7 @@ const keyBtn = (act, label, caps) =>
   `<button type="button" class="lp-key${chord(caps)}" data-act="${act}">${kbd(...caps)}${label}</button>`;
 // ⇧ is drawn here and not set as a letter: the fonts a page falls back to draw it as ↑ with a bar. It stands
 // in every key hint (the <i> of a button, a <kbd>), so what holds one is given it after it is painted.
-const SHIFT = `<svg class="lp-sh" viewBox="0 0 10 12" aria-label="Shift"><path d="M5 1.2 9.2 5.8H7v4.6H3V5.8H.8Z" fill="none" stroke="currentColor" stroke-width="0.95" stroke-linejoin="round"/></svg>`;
+const SHIFT = `<svg class="lp-sh" viewBox="0 0 10 8.4" aria-label="Shift"><path d="M5 .6 9.2 4.6H7v3.2H3V4.6H.8Z" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
 const shifted = (root) => {
   for (const e of root.querySelectorAll("i, kbd")) if (e.textContent.includes("⇧")) e.innerHTML = e.textContent.replaceAll("⇧", SHIFT);
 };
@@ -539,7 +541,7 @@ export function linearpen(stage, moment) {
   }
 
   const chip = (inside, unset) =>
-    `<span class="lp-chip lp-look${unset ? " is-unset" : ""}">${inside}${CHEVRON}</span>`;
+    `<span class="lp-chip lp-look${unset ? " is-unset" : ""}">${inside}${CHEVRON_CHIP}</span>`;
   const PR = `<svg class="lp-pr" viewBox="0 0 14 14" aria-hidden="true"><circle cx="3.6" cy="3" r="1.6" ${LINE}/><circle cx="3.6" cy="11" r="1.6" ${LINE}/><circle cx="10.4" cy="11" r="1.6" ${LINE}/><path d="M3.6 4.6v4.8M10.4 9.4V6.2A2.2 2.2 0 0 0 8.2 4H6.6M8.2 2.4 6.6 4l1.6 1.6" ${LINE}/></svg>`;
   function issuePanel(i) {
     const rich = i.id === "ACM-412";
