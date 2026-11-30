@@ -3,7 +3,8 @@
 // yet: this file draws the moments of the design over the mock window, one per `?gp=` value, so they
 // can be looked at and shot.
 //
-//   stage.html?variant=ghpen/ghpen&gp=<moment>
+//   stage.html?pen=ghpen&gp=<moment>      (served: make serve)
+//   stage.html?pen=ghpen&moment=<name>    the name of a picture of ghpen/docs (NAMES, below)
 //   review in the diff (set 003): rv-today | rv-thread | rv-comment | rv-split | rv-new-file | rv-narrow |
 //   rv-panel | rv-panel-talk | rv-form | rv-own;
 //   the writes and New issue: issue-close | issues-open | issue-closed | issue-reopen | pr-ready | pr-merge |
@@ -385,6 +386,8 @@
   // ── what each moment shows ──
   const MOMENTS = {
     prs: { list: 'mine', at: 'acme/api#231', panel: 'pr', log: true, focus: 'check' },
+    'prs-list': { list: 'mine', at: 'acme/api#231' },
+    'mid-prs-list': { list: 'mine', at: 'acme/api#231', size: 'mid' },
     reviews: { list: 'reviews', at: 'acme/api#235', panel: 'pr' },
     own: { list: 'mine', at: 'acme/api#227', panel: 'pr', tip: 'review', scroll: 'talk' },
     'review-form': { list: 'reviews', at: 'acme/api#235', panel: 'review' },
@@ -437,8 +440,46 @@
     'rv-own': { list: 'mine', at: 'acme/api#231', panel: 'review', own: true, verdict: 'Comment', pending: 1,
       formText: 'Answered both. The window resets on the minute now.' }
   };
-  let STATE = MOMENTS[Q.get('gp')] ? Q.get('gp') : 'prs';
+  // The pictures of ghpen/docs, by name, and the moment that draws each: `light-` is bateri's light theme.
+  // A picture with no name here (discussion-panel.png, comment-field.png) has no moment drawn yet.
+  const NAMES = {
+    'prs-list': { gp: 'prs-list' }, 'light-prs-list': { gp: 'prs-list', theme: 'bateri-light' }, 'tabs-prs': { gp: 'prs-list' },
+    'mid-prs': { gp: 'mid-prs-list' }, 'narrow-prs': { gp: 'narrow-prs' },
+    'pull-panel': { gp: 'prs' }, 'light-pull-panel': { gp: 'prs', theme: 'bateri-light' },
+    'conversation': { gp: 'rv-panel-talk' }, 'mid-pr': { gp: 'mid-prs' }, 'narrow-pr': { gp: 'narrow-pr' },
+    'diff': { gp: 'diff' }, 'light-diff': { gp: 'diff', theme: 'bateri-light' },
+    'diff-thread': { gp: 'rv-thread' }, 'light-diff-thread': { gp: 'rv-thread', theme: 'bateri-light' },
+    'diff-reply': { gp: 'rv-reply' }, 'diff-comment': { gp: 'rv-comment' },
+    'diff-split': { gp: 'rv-split' }, 'light-diff-split': { gp: 'rv-split', theme: 'bateri-light' },
+    'diff-new-file': { gp: 'rv-new-file' }, 'narrow-diff': { gp: 'rv-narrow' }, 'diff-large': { gp: 'diff-large' },
+    'own-panel': { gp: 'own' }, 'reviews-panel': { gp: 'reviews' },
+    'issue-panel': { gp: 'issues' }, 'issue-close': { gp: 'issue-close' },
+    'more-card': { gp: 'more' }, 'keys': { gp: 'keys' },
+    'merge-dialog': { gp: 'pr-merge' }, 'draft-panel': { gp: 'pr-draft' }, 'inbox': { gp: 'inbox' },
+    'review-form': { gp: 'review-form' }, 'light-review-form': { gp: 'review-form', theme: 'bateri-light' },
+    'mid-review-form': { gp: 'mid-review-form' },
+    'work-form': { gp: 'work' }, 'light-work-form': { gp: 'work', theme: 'bateri-light' },
+    'work-task': { gp: 'work-task' }, 'work-other': { gp: 'work-other' }, 'work-outside': { gp: 'work-outside' },
+    'started': { gp: 'started' },
+    'new-issue': { gp: 'new-issue' }, 'light-new-issue': { gp: 'new-issue', theme: 'bateri-light' },
+    'new-sub-issue': { gp: 'new-sub-issue' }, 'no-gh': { gp: 'no-gh' }, 'signed-out': { gp: 'signed-out' }
+  };
+  // What `make compare` reads: the moments by the name of their picture, with the theme and the size they
+  // are shot in (a moment of its own, without a picture, is by its own name).
+  const asked = Q.get('moment');
+  const ASKED = NAMES[asked] || (MOMENTS[asked] ? { gp: asked } : undefined);   // or a moment of its own, by its own name
+  let STATE = MOMENTS[ASKED ? ASKED.gp : Q.get('gp')] ? (ASKED ? ASKED.gp : Q.get('gp')) : 'prs';
   let M = Object.assign({}, MOMENTS[STATE]);
+  // The window each is shot in: stage.html's page round the mock window (48 each side), as it comes.
+  BM.pen = {
+    name: 'ghpen',
+    // the pictures' names, then the moments no picture is named for (`make compare` lists those as having none)
+    moments: Object.keys(NAMES).concat(Object.keys(MOMENTS).filter(k => !(k in NAMES) && !Object.values(NAMES).some(n => n.gp === k))),
+    url: name => {
+      const narrow = ((MOMENTS[(NAMES[name] || { gp: name }).gp] || {}).size) === 'narrow';
+      return { url: 'stage.html?pen=ghpen&moment=' + name + '&shot=1', w: narrow ? 796 : 1376, h: narrow ? 582 : 896 };
+    }
+  };
   const redraw = () => { if (globalThis.mock) globalThis.mock.redraw(); };
 
   // ── small parts (linearpen.js's, to today's look) ──
@@ -1618,6 +1659,11 @@
   // Most bateri windows have the column of tabs on: the page is 1072 wide, between the two.
   const MID = JSON.stringify({ 'mock.sidebar': true, 'appearance.tab_position': 'side' });
   const SIZES = { wide: null, mid: MID, narrow: NARROW };
+  // Asked by the name of a picture, the window is made at that picture's size and in its theme.
+  if (ASKED) {
+    Object.assign(BM.variant.settings, JSON.parse(SIZES[M.size || 'wide'] || '{}'));
+    if (ASKED.theme) BM.variant.theme = ASKED.theme;
+  }
   if (!SHOT) whenReady(() => {
     // The moments of review in the diff first, then the writes and New issue, to be looked at first; then
     // the pen as it is.
@@ -1643,7 +1689,7 @@
     const KEEP = 'ghpen-aside-scroll';
     const panel = h('div', 'position:fixed;right:0;top:0;bottom:0;width:300px;box-sizing:border-box;padding:14px 14px 18px;overflow:auto;background:#1b1e24;border-left:1px solid #30343c;font:13px -apple-system,sans-serif;color:#9aa1ad;z-index:10');
     const sizeNow = () => { try { const o = JSON.parse(Q.get('settings') || '{}'); return o['mock.w'] === 700 ? 'narrow' : o['mock.sidebar'] ? 'mid' : 'wide'; } catch (e) { return 'wide'; } };
-    const go = patch => { const u = new URLSearchParams(location.search); for (const k in patch) patch[k] == null ? u.delete(k) : u.set(k, patch[k]); try { sessionStorage.setItem(KEEP, String(panel.scrollTop)); } catch (e) { /* no storage */ } location.search = u.toString(); };
+    const go = patch => { const u = new URLSearchParams(location.search); u.delete('moment'); for (const k in patch) patch[k] == null ? u.delete(k) : u.set(k, patch[k]); try { sessionStorage.setItem(KEEP, String(panel.scrollTop)); } catch (e) { /* no storage */ } location.search = u.toString(); };
     // A moment that needs the same window is drawn in it; another (a size, the agent's tab) loads the page.
     function show(name) {
       const next = MOMENTS[name];
@@ -1652,7 +1698,7 @@
       if (want !== sizeNow()) return go({ gp: name, settings: SIZES[want] });
       if (!globalThis.mock || !!next.agents !== !!M.agents || !!next.screen !== !!M.screen) return go({ gp: name });
       STATE = name; M = Object.assign({}, next);
-      const u = new URLSearchParams(location.search); u.set('gp', name); history.replaceState(null, '', '?' + u.toString());
+      const u = new URLSearchParams(location.search); u.delete('moment'); u.set('gp', name); history.replaceState(null, '', '?' + u.toString());
       redraw(); build();
     }
     const css = 'display:block;padding:5px 10px;border-radius:7px;font:13px -apple-system,sans-serif;color:#d8dbe2;cursor:pointer;text-decoration:none';

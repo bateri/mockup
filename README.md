@@ -30,6 +30,7 @@ Everything in it is made up: the people, machines, projects and agents' words in
   - **Variant**: opens a design trial next to the base design.
   - **Design kit**: opens and closes the kit in the active window (below).
 - **`settings.html`**: the Settings window on its own, with scenarios and font specimens in the real fonts (`bateri/settings/README.md`).
+- **A pen** (`linearpen`, `ghpen`): `stage.html?pen=linearpen&moment=issue`, a pen of this folder in the window; `&bare=1&w=1280&h=800` the pen alone. A pen's page loads modules, so it is served, not opened from disk: `make serve`, then `http://127.0.0.1:8080/stage.html?pen=…`.
 - **`stage.html`**: one window filling the page; other pages use it in an iframe. The URL sets it up:
   `stage.html?data=demo&theme=nord&pad=0&settings={"appearance.tab_position":"top"}&variant=bateri/example-taller-rows`.
 
@@ -172,7 +173,11 @@ bateri/         bateri's window (everything shares `globalThis.BM`)
     scenes.js       floating pane and server card scenes
     containers-page.js  a program's view: the container list
   variants/       design trials of the window, each one file (bateri/variants/README.md)
-<pen>/          a pen's own folder; its trials are in <pen>/variants/ (a pen's drawing joins it later)
+pencere/        what the pens share: kit.js (element builder, icons, key caps), marks.js (the pens' tab marks),
+                  pens.css (their looks), stage-pen.js (puts a pen's module in the stage)
+<pen>/          a pen's own folder: <pen>.js is its drawing (an ES module, `export function <pen>(stage, moment)`
+                  and `export const MOMENTS`, named like the pictures in the pen's docs/); ghpen.js is a classic
+                  `BM.Page` file; its trials are in <pen>/variants/
 compare/bateri/ the mockup's side of the comparison with the app
 tools/          the checks, the moments, the theme dump, screenshots, the theme sweep
 ```
@@ -270,6 +275,7 @@ The window sends its state back as `{ bateriMockState, from }`; the `kit` field 
 
 - `make check`: every `.js` parses; no personal data; no Turkish (a letter or a function word); every page of `tools/moments.txt` opens in headless Chrome with no uncaught error, console error, failed load or "no variant" warning.
 - `make hooks`: installs the pre-push hook, which runs the same scans over every commit about to be pushed. Names of people, machines and private projects do not live in this repository, not even as a list of what to look for: the hook reads them from `maket-denylist` in the git common directory (one regular expression per line) and refuses to push without it.
+- `make compare PEN=<pen> SHOTS=<the pen's pictures folder>`: draws each moment of the pen at the size of its picture and puts the two side by side in `target/compare/<pen>.html` (served; not committed), listing the pictures that have no moment and the moments that have no picture. `PNG=1` also shoots each pair as `<name>-original.png`, `<name>-new.png` and `<name>-pair.png` into `target/compare/<pen>/`. The address of a moment is the pen's own (`BM.pen.url`). `TAG=v2` writes into `target/compare/<pen>-v2/` and gives every file the suffix (`issue-pair-v2.png`), so a browser that kept an earlier run's pictures shows the new ones. `PALETTE=pen` draws the moments in the colours the pictures were drawn in (`compare/palettes.js`: the shot driver's dark and light palettes as themes; `stage.html?pen=…&theme=pen-dark`), which the sites and the windows never load. `SOURCE="<pen> <commit>, <date>"`, `KEPT="<differences left on purpose>"` and `LABELS="<label>|<label>"` head the page with the commit the pictures were made from and what is left.
 - `tools/moments.txt` lists every page and moment: each demo, each Settings page and scenario, every trial's every moment. `make moments OUT=<dir>` shoots them all (`tools/moments.sh`); two runs on the same files give the same bytes except where a picture draws by the clock.
 
 ## Refreshing the themes

@@ -46,6 +46,7 @@
 // One window filling the page, scaled down to fit (never up). The URL sets it up:
 //   ?data=demo|real  &theme=<name>  &variant=<project>/<name>, the file <project>/variants/<name>.js  &settings=<JSON of settings.toml keys>
 //   &name=<what it calls itself in the messages it sends>  &pad=<px round the window>
+//   ?pen=<pen>&moment=<name>  a pen's module in the window (needs make serve); &bare=1&w=&h= the pen alone
 //   &kit=1  the design kit beside the window (?tune=1 too), which opens on the real window
 //   &radius=14  a measure of the kit's, by its URL name (bateri/kit.js)
 // A page holding it in an iframe drives it with postMessage({ bateriMock: … }) (bateri/mock.js) and
@@ -64,7 +65,7 @@
     BM.kit.prepare(q);
     const mock = BM.create(fit, {
       data: q.get('data') || variant.data || (kitOpen ? 'real' : 'demo'),
-      theme: q.get('theme') || undefined,
+      theme: q.get('theme') || variant.theme || undefined,
       settings: Object.assign({}, variant.settings || {}, settings)
     });
     window.mock = mock;
@@ -76,6 +77,14 @@
     mock.on('*', () => { view.fit(); tell(); });
     if (kitOpen) BM.kit.set(true);
     tell();
+  }
+  // ?pen=<pen>&moment=<name>: a pen of this mockup in the window (pencere/stage-pen.js; served: make serve).
+  // With &bare=1 &w= &h= it is the pen alone, at that size.
+  const pen = q.get('pen');
+  if (pen) {
+    import('./pencere/stage-pen.js').then(m => m.loadPen(pen, q)).then(r => { if (r !== 'bare') boot(); },
+      e => { console.error('pen ' + pen + ': ' + (e && e.message || e)); boot(); });
+    return;
   }
   const v = q.get('variant');
   if (!v) return boot();

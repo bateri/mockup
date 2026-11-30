@@ -15,6 +15,7 @@
 //
 // Usage: node tools/check.mjs [--only=syntax,private,english,pages] [--push]
 import { execFileSync, spawn } from 'node:child_process';
+import { serve } from './serve.mjs';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -120,7 +121,7 @@ function moments() {
 function checkSources(list) {
   const seen = new Set();
   for (const { url } of list) {
-    const file = url.replace(/[?#].*$/, '');
+    const file = url.replace(/^@SERVE@\//, '').replace(/[?#].*$/, '');
     if (seen.has(file)) continue;
     seen.add(file);
     if (!existsSync(join(root, file))) { fail(`tools/moments.txt: ${file} does not exist`); continue; }
@@ -134,6 +135,8 @@ function checkSources(list) {
   for (const { name, url } of list) {
     const v = url.match(/[?&]variant=([\w/-]+)/);
     if (v && !existsSync(join(root, variantFile(v[1])))) fail(`${name}: no variant file ${variantFile(v[1])}`);
+    const pen = url.match(/[?&]pen=([\w-]+)/);
+    if (pen && !existsSync(join(root, `${pen[1]}/${pen[1]}.js`))) fail(`${name}: no pen file ${pen[1]}/${pen[1]}.js`);
   }
 }
 function variantFile(v) { const [project, name] = v.split('/'); return `${project}/variants/${name}.js`; }
@@ -147,6 +150,7 @@ function chromePath() {
 }
 
 async function openPages(list) {
+  const server = list.some(m => m.url.startsWith('@SERVE@')) ? await serve(0) : null;   // a pen's page loads modules
   const profile = mkdtempSync(join(tmpdir(), 'maket-check-'));
   const chrome = spawn(chromePath(), ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--disable-gpu',
     '--allow-file-access-from-files', '--no-first-run', '--window-size=1280,860', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
@@ -192,7 +196,7 @@ async function openPages(list) {
     await send('Runtime.enable', {}, sessionId);
     await send('Log.enable', {}, sessionId);
     await send('Page.enable', {}, sessionId);
-    await send('Page.navigate', { url: 'file://' + join(root, url) }, sessionId);
+    await send('Page.navigate', { url: url.startsWith('@SERVE@') ? server.url + url.slice(7) : 'file://' + join(root, url) }, sessionId);
     await Promise.race([done, new Promise(r => setTimeout(r, 15000))]);
     await new Promise(r => setTimeout(r, 1500));
     listeners.delete(on);
@@ -206,6 +210,7 @@ async function openPages(list) {
   const gone = new Promise(ok => chrome.on('exit', ok));
   chrome.kill();
   await gone;
+  if (server) await server.close();
   try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch { /* a temp directory, left for the system */ }
 }
 
