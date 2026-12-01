@@ -549,11 +549,11 @@ const buttonW = (label, key, o) => {
 function segmented(items, on, o) {
   o = o || {};
   // work.lua `choice`: a group 2 of room round its parts, a point of line; each part 26 high, 10 of room each side, a point of line of its own
-  // (the chosen one's seen), the words in the small text, the chosen one bold.
+  // (the chosen one's seen), the words in the small text, the chosen one bold; `o.focus` names the one the keys are on (the ring in the accent).
   const el = row(`flex:none;position:relative;box-sizing:border-box;padding:2px;border:1px solid ${line(0.17)};border-radius:8px;background:${line(0.05)}`);
   items.forEach(name => {
     const sel = name === on, dim = o.dim && o.dim[name], words = dim || (o.tips && o.tips[name]) || null;
-    const seg = h('span', `position:relative;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 10px;border:1px solid ${sel ? line(0.22) : 'transparent'};border-radius:6px;font-size:${SIZE.small}px;white-space:pre;cursor:${dim ? 'default' : 'pointer'};color:${sel ? T.fg : T.dim};font-weight:${sel ? 700 : 400};` + (sel ? `background:${line(0.14)}` : ''),
+    const seg = h('span', `position:relative;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 10px;border:1px solid ${o.focus === name ? BM.ink(T.accent, 0.8) : sel ? line(0.22) : 'transparent'};border-radius:6px;font-size:${SIZE.small}px;white-space:pre;cursor:${dim ? 'default' : 'pointer'};color:${sel ? T.fg : T.dim};font-weight:${sel ? 700 : 400};` + (sel ? `background:${line(0.14)}` : ''),
       { 'data-slot': 'seg-' + name }, [h('span', dim ? 'opacity:.42' : '', null, [name])]);
     if (o.show && o.show[name] && words) seg.appendChild(tip(words, o.show[name]));
     el.appendChild(seg);
@@ -1154,7 +1154,7 @@ function workForm(id) {
   el.appendChild(formTop(`Work on ${r.repo} #${r.n}`, r.title));
   const body = col('flex:none;padding:0 16px');
   body.appendChild(sep(`margin:14px -16px 0;background:${line(0.18)}`));
-  body.appendChild(formRow('Agent', segmented(['Claude', 'Codex', 'Cursor'], 'Claude'), { top: 14 }));
+  body.appendChild(formRow('Agent', segmented(['Claude', 'Codex', 'Cursor'], 'Claude', { focus: 'Claude' }), { top: 14 }));
   // This folder is the folder ghpen runs in: dim for a pull request of another repository. New worktree
   // works for any: Claude finds the repository beside this folder, or clones it there.
   const here = r.repo === FOLDER.repo;
@@ -1285,8 +1285,11 @@ function pendingWords(n, slotName) {
 const canSplit = g => !g.narrow && (g.W - FILE_COL) / 2 >= SIDE_LEAST;
 const isNew = (id, at) => FILE_STATE[id] && FILE_STATE[id].status[at] === 'added';
 const threadsOf = (id, rv) => (THREADS[id + ':' + rv.file] || []).concat(rv.added ? [ADDED] : []);
-function chip(words, c) {
-  return row(`flex:none;box-sizing:border-box;height:20px;padding:0 7px;border-radius:10px;background:${BM.ink(c, 0.13)};box-shadow:inset 0 0 0 1px ${BM.ink(c, 0.45)}`, [txt(words, { size: SIZE.tiny, color: c })]);
+// (`o.pad` the room each side; `o.lift` a point of the box above its words, as the comment's "Pending" sits in the program's picture.)
+function chip(words, c, o) {
+  o = o || {};
+  return row(`flex:none;box-sizing:border-box;height:20px;padding:0 ${o.pad || 7}px;border-radius:10px;background:${BM.ink(c, 0.13)};box-shadow:inset 0 0 0 1px ${BM.ink(c, 0.45)}` + (o.lift ? `;position:relative;top:-${o.lift}px` : ''),
+    [txt(words, { size: SIZE.tiny, color: c, style: o.lift ? `;position:relative;top:${o.lift}px` : '' })]);
 }
 function rvTop(g, id) {
   const r = findRow(id), rv = M.rv, split = canSplit(g);
@@ -1384,7 +1387,7 @@ function threadBox(t, focused, reply) {
     const pending = c[3] === 'pending';
     const one = col(`flex:none;gap:3px;margin-top:${i ? 12 : 0}px`);
     one.appendChild(row('flex:none;gap:8px', [txt(c[0], { size: SIZE.small, weight: 700 }), txt(c[1], { size: SIZE.tiny, color: T.dim }),
-      pending ? chip('Pending', T.warning) : null, gap(),
+      pending ? chip('Pending', T.warning, { pad: 8, lift: 1 }) : null, gap(),
       pending ? button('Delete', focused && c === mine ? 'Backspace' : null, { small: true, tip: 'Take it out of your review (it asks first)' }) : null]));
     one.appendChild(para([c[2]]));
     box.appendChild(one);
