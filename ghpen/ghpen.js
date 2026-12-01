@@ -4,6 +4,8 @@
 // A pen module like linearpen's: `ghpen(stage, moment)` returns the page's element, which a host puts in a pane and gives a size
 // (the page lays itself out from its width and height, and again when they change); `el.show(state)` tells it a new state; `MOMENTS`
 // are the pictures of ghpen/docs, by name, with the size, the theme and the state of each.
+// The page can be touched: a row opens its pull request beside the list, a tab goes to its list, Work on opens its form, Start sends the
+// agent, Close puts the panel away (the end of this file). A pull request that no picture opens has its detail made from its row (detailOf).
 //
 //   stage.html?pen=ghpen&moment=<name>   the name of a picture of ghpen/docs (served: make serve); &bare=1&w=&h= the page alone at that size
 //   stage.html?pen=ghpen&gp=<name>       the name a moment had in the design sets, or a moment of those sets that no picture is named for
@@ -135,6 +137,24 @@ function groupsOf() {
 }
 const LABEL = { bug: T.red, api: T.blue, docs: T.cyan, web: T.magenta, security: T.green, infra: T.cyan };
 const findRow = id => { for (const k in LISTS) for (const g of LISTS[k]) for (const r of g.rows) if (keyOf(r) === id) return r; return null; };
+// A pull request no picture opens has its detail made from its row (its checks, its word, its draft or conflict), so that a
+// page that plays the pen can open any row of the lists.
+function detailOf(id) {
+  if (DETAIL[id]) return DETAIL[id];
+  const r = findRow(id), c = r.checks || [], failed = c[0] === 'fail' ? c[1] : 0, running = c[0] === 'run' ? 1 : 0;
+  const passed = c.length ? 4 - failed - running : 0;
+  const merge = r.state === 'draft' ? ['draft', 'This is a draft'] : r.conflicts ? ['conflict', 'This branch has conflicts']
+    : failed ? ['blocked', 'Blocked: ' + failed + ' check' + (failed > 1 ? 's' : '') + ' failing'] : running ? ['waiting', 'Waiting: checks are running']
+    : r.review === 'Approved' ? ['ready', 'Ready to merge'] : ['waiting', 'Waiting: 1 approval required'];
+  const decision = r.review === 'Approved' ? ['approved', 'Approved'] : r.review === 'Changes' ? ['changes', 'Changes requested'] : ['required', 'Review required'];
+  return {
+    head: r.author + '/' + r.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').split('-').slice(0, 3).join('-'), base: 'main', merge,
+    checks: { total: c.length ? 4 : 0, failed, running, passed, rows: failed ? [['fail', 'test (linux)', LOG]] : running ? [['run', 'test (linux)']] : [] },
+    review: { decision, by: r.review === 'Approved' ? [['lena', 'approved']] : r.review === 'Changes' ? [['deniz', 'changes']] : [], waiting: r.review === 'Waiting' ? 'api-reviewers' : '', open: 0 },
+    files: [['src/', 'lib.rs', 24, 6], ['tests/', 'lib.rs', 18, 2]],
+    text: [['p', r.title + '.']],
+    talk: { n: 0, items: [] } };
+}
 
 // The tail of a failed check's log, as `gh run view --log-failed` gives it (its prefixes taken off).
 const LOG = [
@@ -713,7 +733,7 @@ function agentMark(r, cols) {
 function itemRow(r, cols) {
   const id = keyOf(r), at = M.at === id, focusHere = at && !M.focus;
   const el = row(`flex:none;box-sizing:border-box;height:${SIZE.row}px;margin:0 9px;padding:0 9px;border-radius:7px;gap:${SIZE.gap}px;cursor:pointer;` +
-    (at ? (focusHere ? `background:${BM.ink(T.accent, 0.32)};box-shadow:inset 0 0 0 1px ${BM.ink(T.accent, 0.7)}` : `background:${line(0.08)};box-shadow:inset 0 0 0 1px ${line(0.2)}`) : ''));
+    (at ? (focusHere ? `background:${BM.ink(T.accent, 0.32)};box-shadow:inset 0 0 0 1px ${BM.ink(T.accent, 0.7)}` : `background:${line(0.08)};box-shadow:inset 0 0 0 1px ${line(0.2)}`) : ''), null, { 'data-row': id });
   el.appendChild(shapeOf(r));
   el.appendChild(slot(cols.short(r.repo), cols.repo, { slot: 'col-repo', tip: r.repo }));
   el.appendChild(slot(r.n == null ? '' : '#' + r.n, cols.number, { slot: 'col-number' }));
@@ -940,7 +960,7 @@ function scroller(body, at) {
   return clip;
 }
 function prPanel(id) {
-  const r = findRow(id), d = DETAIL[id];
+  const r = findRow(id), d = detailOf(id);
   const el = col('flex:1 1 0;min-width:0;min-height:0;position:relative');
   el.appendChild(prHead(r, d));
   const parts = [checksPart(d), reviewPart(d), filesPart(d), section('Description'), markdown(d.text), talkPart(d.talk, r)];
@@ -1027,7 +1047,7 @@ function reviewForm(id) {
 }
 // Work on: the agent, where it works, and what it is asked to do, picked from the state.
 function workForm(id) {
-  const r = findRow(id), d = DETAIL[id];
+  const r = findRow(id), d = detailOf(id);
   const own = r.author === YOU;
   const el = col('flex:1 1 0;min-width:0;min-height:0;position:relative');
   el.appendChild(formTop(`Work on ${r.repo} #${r.n}`, r.title));
@@ -1432,7 +1452,7 @@ function keysCard(W, H) {
 // the repository allows in GitHub's words, the repository's own first choice the primary; Esc gives up.
 // The kit's dialog draws its actions on one line at its end, 420 wide unless the page says.
 function mergeDialog(W, H) {
-  const r = findRow(M.at), d = DETAIL[M.at];
+  const r = findRow(M.at), d = detailOf(M.at);
   const acts = [['Create a merge commit'], ['Squash and merge', null, true], ['Rebase and merge'], ['Cancel', 'Esc']];
   const need = Math.ceil(40 + acts.reduce((n, a) => n + buttonW(a[0], a[1], { primary: a[2] }), 0) + 8 * (acts.length - 1));
   const width = Math.min(Math.max(420, need), W - 32);
@@ -1568,6 +1588,24 @@ export function ghpen(stage, moment) {
     Object.assign(state, next);
     draw();
   };
+  // A pointer, for a page that lets the pen be touched: a row opens what it is beside the list (a pull request, or an issue that has
+  // its words; any other row only takes the cursor), a tab goes to its list (where the page has the list's button instead, the button goes to the next), Work on opens its form, Start sends the agent
+  // and Close puts the panel away. Nothing else is wired.
+  const GONE = { panel: undefined, scroll: undefined, log: undefined, focus: undefined, dialog: undefined, toast: undefined };
+  el.addEventListener('click', ev => {
+    const named = ev.target.closest('[data-slot]'), name = named ? named.dataset.slot : '';
+    if (name === 'close') return el.show(GONE);
+    if (name.startsWith('tab-') || name === 'lists') {
+      const keys = Object.keys(LISTS), key = name === 'lists' ? keys[(keys.indexOf(state.list) + 1) % keys.length] : name.slice(4);
+      return el.show({ ...GONE, list: key, at: keyOf(LISTS[key][0].rows[0]) });
+    }
+    if (name === 'work' && state.panel === 'pr') return el.show({ panel: 'work' });
+    if (name === 'submit' && state.panel === 'work') return el.show({ ...GONE, agents: (state.agents || []).concat(state.at) });
+    const hit = ev.target.closest('[data-row]');
+    if (!hit || name === 'work' || name === 'submit') return;
+    const id = hit.dataset.row, r = findRow(id);
+    el.show({ ...GONE, at: id, panel: DETAIL[id] || (r.kind === 'pr' && r.author) ? 'pr' : ISSUE[id] ? 'issue' : undefined });
+  });
   if (typeof ResizeObserver === 'function') new ResizeObserver(draw).observe(el);
   return el;
 }

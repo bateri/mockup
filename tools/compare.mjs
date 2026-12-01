@@ -234,7 +234,7 @@ if (flags.has('--png')) {
   let spec;
   for (let tries = 0; !spec && tries < 6; tries++) {
     const prof = await mkdtemp(join(tmpdir(), 'compare-spec-'));
-    const { stdout } = await run(browser, ['--headless=new', '--disable-gpu', '--no-first-run', `--user-data-dir=${prof}`, '--virtual-time-budget=20000', '--dump-dom', address], { maxBuffer: 1 << 26 }).catch(() => ({ stdout: '' }));
+    const { stdout } = await run(browser, ['--headless=new', '--disable-gpu', '--no-first-run', `--user-data-dir=${prof}`, '--virtual-time-budget=60000', '--dump-dom', address], { maxBuffer: 1 << 26 }).catch(() => ({ stdout: '' }));
     await rm(prof, { recursive: true, force: true }).catch(() => {});
     const found = /<pre id="spec"[^>]*>([\s\S]*?)<\/pre>/.exec(stdout);
     if (found) spec = JSON.parse(found[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
