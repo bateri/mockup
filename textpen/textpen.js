@@ -3,6 +3,10 @@
 // sample data.
 // The moment `compare` shows the open file beside its last commit, drawn after textpen/docs/compare.png.
 // The last commit's text is sample data too.
+// The moment `changes` shows a change peeked under its line, drawn after textpen/docs/changes.png.
+// The element answers `show(state)`: the state a moment starts from, changed in names (a file opened, the pointer over a
+// change's bar, a peek, the comparison), so a page that plays textpen (the site's "What it does") drives it without a click,
+// and each of its frames is one a moment can draw.
 import { h, kbd, acts } from "../pencere/kit.js";
 
 export const FILES = {
@@ -11,6 +15,12 @@ export const FILES = {
     git: "M",
     at: [19, 5],
     marks: { 3: "m", 6: "a", 7: "a" },
+    // What git's index keeps against these marks (what a peek shows): the change's first line and how many lines it is now,
+    // and the lines it was, [first, last] of `was` (none: the lines are added). The caret stands on the first line.
+    changes: [
+      { line: 3, count: 1, was: [3, 5] },
+      { line: 6, count: 2 },
+    ],
     text: `import { createServer } from "node:http";
 
 const PORT = Number(process.env.PORT ?? 3000);
@@ -357,16 +367,33 @@ const PATHS = {
 };
 const ti = (name, size = 15) =>
   `<svg class="tx-i" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${PATHS[name].map((d) => `<path d="${d}"/>`).join("")}</svg>`;
-// The strip down the right edge: a run of changed lines, drawn on the file's whole height.
-const ruler = (file, total) => {
+// The strip down the right edge: a run of changed lines, drawn on the file's whole height. A peek is in that height
+// too (a zone: its height after line `after`), so the marks are in pixels then, else in lines.
+const LINE = 21;
+const ruler = (file, total, zone) => {
   const runs = [];
   for (const n of Object.keys(file.marks || {}).map(Number).sort((x, y) => x - y)) {
     const last = runs[runs.length - 1];
     if (last && last.kind === file.marks[n] && last.to === n - 1) last.to = n;
     else runs.push({ kind: file.marks[n], from: n, to: n });
   }
-  return runs.map((r) => `<i class="tx-rm tx-rm--${r.kind}" style="--a:${r.from - 1};--n:${r.to - r.from + 1};--t:${total}"></i>`).join("");
+  const [u, extra] = zone ? [LINE, zone.h] : [1, 0];
+  return runs
+    .map((r) => `<i class="tx-rm tx-rm--${r.kind}" style="--a:${(r.from - 1) * u + (zone && r.from > zone.after ? extra : 0)};--n:${(r.to - r.from + 1) * u};--t:${total * u + extra}"></i>`)
+    .join("");
 };
+const plural = (n) => (n === 1 ? "1 line" : `${n} lines`);
+// What a change is, in words: lines added, or the lines taken away and put in their place (the counts, said as they are).
+const words = (old, now) => (!old ? `${plural(now)} added` : old === now ? `${plural(now)} changed` : `${plural(old)} removed, ${now} added`);
+// A change peeked: its words and where it stands among the file's, the keys that go to the next and the previous change, revert
+// and close; then the lines as they were on red and as they are on green, in the foreground (not read as code).
+function peekHtml(file, index, now) {
+  const hunk = file.changes[index],
+    was = hunk.was ? split(file.was).slice(hunk.was[0] - 1, hunk.was[1]) : [];
+  const row = (sign, line) => `<div class="tx-pk-${sign === "-" ? "del" : "add"}"><i>${sign}</i><span>${escCode(line) || " "}</span></div>`;
+  return `<div class="tx-pk" style="--rows:${was.length + hunk.count}"><div class="tx-pk-h">${ti("file-diff", 15)}<b>${words(was.length, hunk.count)}</b><span>${index + 1} of ${file.changes.length}</span><i class="pn-sp"></i><span class="tx-pk-ib">${CMP.up}</span><span class="tx-pk-ib">${CMP.down}</span><span class="tx-pk-rv">Revert Change</span><span class="tx-pk-ib">${ti("x", 15)}</span></div><div class="tx-pk-b">${was.map((l) => row("-", l)).join("")}${now.slice(hunk.line - 1, hunk.line - 1 + hunk.count).map((l) => row("+", l)).join("")}</div></div>`;
+}
+const peekHeight = (file, index) => 36 + ((file.changes[index].was ? file.changes[index].was[1] - file.changes[index].was[0] + 1 : 0) + file.changes[index].count) * 18 + 12;
 const base = (path) => path.split("/").pop();
 const KIND = { ts: "info", md: "accent", py: "warning", yaml: "error", docker: "info" };
 const badge = (path, size = 15) => `<i class="tx-g tx-g--${KIND[FILES[path].lang]}">${ti(FILES[path].lang, size)}</i>`;
@@ -492,17 +519,26 @@ function beside(file) {
 
 // The pictures of textpen/docs this pen has a moment for: name, size in css pixels (a picture is
 // drawn at twice that).
+// `state` is what the moment starts from (textpen's `show`); a moment with no picture is a frame of a scene the site plays.
 export const MOMENTS = {
   editor: { size: [1280, 800] },
-  compare: { size: [1280, 800] },
+  compare: { size: [1280, 800], state: { tabs: ["src/server.ts"], shut: ["lib", "routes"], compare: true } },
+  changes: { size: [1280, 800], state: { peek: 0 } },
+  // The scene "What you changed": the pointer over the bar of the first change, then its peek (`changes`).
+  hover: { size: [1280, 800], state: { hot: 0 } },
 };
 
 export function textpen(stage, moment) {
-  const compare = moment === "compare";
-  // The picture of the compare view has one file open and the folders shut.
-  let tabs = compare ? ["src/server.ts"] : ["src/server.ts", "src/lib/format.ts", "README.md", "worker/mailer.py"],
-    at = "src/server.ts";
-  const SHUT = compare ? new Set(["lib", "routes"]) : new Set();
+  // What is open and shown. The picture of the compare view has one file open and the folders shut.
+  const S = {
+    tabs: ["src/server.ts", "src/lib/format.ts", "README.md", "worker/mailer.py"],
+    at: "src/server.ts",
+    shut: new Set(), // folders drawn shut
+    compare: false, // the file beside its last commit
+    press: null, // a button drawn pressed ("diff")
+    hot: -1, // the change whose bar the pointer is over
+    peek: -1, // the change whose peek is open
+  };
 
   const el = h(`
   <div class="pn pn--text">
@@ -540,54 +576,75 @@ export function textpen(stage, moment) {
     for (const [depth, name, path, open, dot] of TREE) {
       if (hide !== null && depth > hide) continue;
       hide = null;
-      const isOpen = open && !SHUT.has(name);
+      const isOpen = open && !S.shut.has(name);
       shown.push([depth, name, path, isOpen, dot]);
       if (!path && !isOpen) hide = depth;
     }
     tree.innerHTML = shown.map(([depth, name, path, isOpen, dot]) =>
       path
-        ? `<button type="button" class="tx-f${path === at ? " is-on" : ""}${gitCls(path)}" data-act="open" data-path="${path}" style="--d:${depth}">${badge(path)}<span class="pn-cut">${name}</span><em>${FILES[path].git || ""}</em></button>`
+        ? `<button type="button" class="tx-f${path === S.at ? " is-on" : ""}${gitCls(path)}" data-act="open" data-path="${path}" style="--d:${depth}">${badge(path)}<span class="pn-cut">${name}</span><em>${FILES[path].git || ""}</em></button>`
         : `<span class="tx-f tx-dir${dot ? ` tx-${dot}` : ""}" style="--d:${depth}"><i class="tx-g tx-g--accent">${ti(isOpen ? "folder-open" : "folder")}</i><span class="pn-cut">${name}</span>${dot ? `<em class="tx-dot"></em>` : ""}</span>`,
     ).join("");
     bar.innerHTML =
       `<span class="tx-menu">${ti("list-tree")}</span>` +
-      tabs
+      S.tabs
         .map(
           (p) =>
-            `<button type="button" class="tx-tab${p === at ? " is-on" : ""}${gitCls(p)}" data-act="open" data-path="${p}">${badge(p, 14)}<span>${base(p)}</span><u>${p === at ? ti("x", 13) : ""}</u></button>`,
+            `<button type="button" class="tx-tab${p === S.at ? " is-on" : ""}${gitCls(p)}" data-act="open" data-path="${p}">${badge(p, 14)}<span>${base(p)}</span><u>${p === S.at ? ti("x", 13) : ""}</u></button>`,
         )
         .join("") +
-      `<span class="pn-sp"></span><span class="tx-right">${FILES[at].was ? `<span class="tx-ib${compare ? " tx-ib--on" : ""}">${ti("file-diff")}</span>` : ""}${tabs.length > 1 ? `<span class="tx-ib">${ti("chevron-down")}</span>` : ""}</span>`;
-    const file = compare && FILES[at].compare ? { ...FILES[at], ...FILES[at].compare } : FILES[at],
+      `<span class="pn-sp"></span><span class="tx-right">${FILES[S.at].was ? `<span class="tx-ib${S.compare || S.press === "diff" ? " tx-ib--on" : ""}">${ti("file-diff")}</span>` : ""}${S.tabs.length > 1 ? `<span class="tx-ib">${ti("chevron-down")}</span>` : ""}</span>`;
+    const file = S.compare && FILES[S.at].compare ? { ...FILES[S.at], ...FILES[S.at].compare } : FILES[S.at],
       lines = file.text.split("\n");
-    const two = compare && !!file.was;
+    const two = S.compare && !!file.was;
     head.hidden = !two;
     code.classList.toggle("is-cmp", two);
     const sides = two ? beside(file) : null;
     if (two)
       head.innerHTML = `<div><b>Last Commit</b><span>${file.commit}</span></div><div><span class="tx-of">1 of ${sides.changes}</span><span class="tx-ib">${CMP.up}</span><span class="tx-ib">${CMP.down}</span><span class="tx-ib">${ti("x")}</span></div>`;
+    // A change peeked has the caret on its first line, and the peek stands under its last line (the keys are in the peek, so the
+    // caret is not drawn).
+    const peeked = !two && S.peek >= 0 && file.changes ? file.changes[S.peek] : null,
+      cur = peeked ? [peeked.line, 1] : file.at,
+      hunkOf = (n) => (file.changes || []).findIndex((c) => n >= c.line && n < c.line + c.count),
+      zone = peeked ? { after: peeked.line + peeked.count - 1, h: peekHeight(file, S.peek) } : null;
     code.innerHTML = two
       ? sides.html
       : lines
           .map((line, i) => {
             const n = i + 1,
               mark = file.marks?.[n];
-            return `<div class="tx-l${n === file.at[0] ? " is-at" : ""}"><span class="tx-ln">${n}</span><span class="tx-mk${mark ? ` tx-mk--${mark}` : ""}"></span><span class="tx-fold">${/[{:]$/.test(line) && file.lang !== "yaml" && file.lang !== "md" ? "<i></i>" : ""}</span><span class="tx-t">${guideRule(line, file.lang)}${paint(line, file.lang)}${n === file.at[0] ? `<i class="tx-caret" style="--col:${file.at[1] - 1}"></i>` : ""}</span></div>`;
+            return `<div class="tx-l${n === cur[0] ? " is-at" : ""}"><span class="tx-ln">${n}</span><span class="tx-mk${mark ? ` tx-mk--${mark}${hunkOf(n) === S.hot ? " is-hot" : ""}` : ""}"></span><span class="tx-fold">${/[{:]$/.test(line) && file.lang !== "yaml" && file.lang !== "md" ? "<i></i>" : ""}</span><span class="tx-t">${guideRule(line, file.lang)}${paint(line, file.lang)}${n === cur[0] && !peeked ? `<i class="tx-caret" style="--col:${cur[1] - 1}"></i>` : ""}</span></div>${zone && n === zone.after ? peekHtml(file, S.peek, lines) : ""}`;
           })
-          .join("") + ruler(file, lines.length);
-    el.querySelector("[data-pos]").textContent = `Ln ${file.at[0]}, Col ${file.at[1]}`;
+          .join("") + ruler(file, lines.length, zone);
+    el.querySelector("[data-pos]").textContent = `Ln ${cur[0]}, Col ${cur[1]}`;
     el.querySelector("[data-lang]").textContent = LANG[file.lang][1];
   }
-  draw();
+  function open(path) {
+    S.at = path;
+    // A file that is not open gets a tab; past four, the oldest tab closes.
+    if (!S.tabs.includes(path)) {
+      S.tabs.push(path);
+      if (S.tabs.length > 4) S.tabs.shift();
+    }
+    S.peek = S.hot = -1;
+  }
+  // The names a state is told in: `open` (a path), `tabs`, `shut` (folders), `compare`, `press` ("diff"), `hot` (the change the
+  // pointer is over) and `peek` (the change whose peek is open); -1 for none.
+  function show(state) {
+    const { open: path, ...rest } = state;
+    if (rest.tabs) rest.tabs = [...rest.tabs];
+    if (rest.shut) rest.shut = new Set(rest.shut);
+    Object.assign(S, rest);
+    if (path) open(path);
+    draw();
+  }
+  show(MOMENTS[moment]?.state || {});
+  el.show = show;
 
   acts(el, {
     open: (b) => {
-      at = b.dataset.path;
-      // A file that is not open gets a tab; past four, the oldest tab closes.
-      if (!tabs.includes(at)) {
-        tabs.push(at);
-        if (tabs.length > 4) tabs.shift();
-      }
+      open(b.dataset.path);
       draw();
     },
   });

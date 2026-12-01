@@ -4,6 +4,7 @@
   font-size: 12.8px;
   --ln: color-mix(in srgb, var(--bt-fg) 18%, var(--bt-bg));
   --r1: color-mix(in srgb, var(--bt-fg) 4%, var(--bt-bg));
+  --r2: color-mix(in srgb, var(--bt-fg) 8%, var(--bt-bg));
   --r3: color-mix(in srgb, var(--bt-fg) 12%, var(--bt-bg));
 }
 .tx-i {
@@ -305,6 +306,91 @@
 }
 .tx-mk--a {
   background: var(--bt-success);
+}
+/* The pointer over a change's bar: the bar is twice as wide (marks.hover, 6 points for 3) and the foreground at 30% is laid over it
+   (colors.mark_hover). The gutter does not move: what it takes from the next column it gives back. */
+.tx-mk.is-hot {
+  width: 5px;
+  margin-right: -2.5px;
+  background-image: linear-gradient(color-mix(in srgb, var(--bt-fg) 30%, transparent), color-mix(in srgb, var(--bt-fg) 30%, transparent));
+}
+/* A change peeked, after textpen/docs/changes.png (textpen/src/view/parts/changes.lua): the box is as wide as the editor and
+   36 tall for the head and its rule, 18 for each line, 12 below; it lies over the ruler. */
+.tx-pk {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  height: calc(36px + var(--rows) * 18px + 12px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ln);
+  background: var(--r2);
+  white-space: nowrap;
+}
+.tx-pk-h {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 35px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--ln);
+}
+.tx-pk-h b {
+  font-weight: 700;
+}
+.tx-pk-h > span:not([class]) {
+  margin-left: 1px;
+  color: var(--bt-quiet);
+}
+/* The icons sit half a point higher than a whole pixel gives them (the picture is drawn on a grid of half pixels). */
+.tx-pk-h > .tx-i,
+.tx-pk-ib {
+  transform: translateY(-0.5px);
+}
+.tx-pk-h > .tx-i {
+  color: var(--bt-dim);
+}
+.tx-pk-ib {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--bt-dim);
+}
+.tx-pk-rv {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bt-error) 14%, transparent);
+  color: var(--bt-error);
+  font-weight: 600;
+}
+.tx-pk-b > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 18px;
+  padding: 0 8px;
+}
+.tx-pk-b i {
+  flex: none;
+  width: 10.5px;
+}
+.tx-pk-del {
+  background: color-mix(in srgb, var(--bt-error) 16%, transparent);
+}
+.tx-pk-del i {
+  color: var(--bt-error);
+}
+.tx-pk-add {
+  background: color-mix(in srgb, var(--bt-success) 16%, transparent);
+}
+.tx-pk-add i {
+  color: var(--bt-success);
 }
 .tx-fold {
   flex: none;
