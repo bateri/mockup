@@ -220,7 +220,10 @@ def send(to: str, subject: str, body: str) -> None:
 `,
   },
 };
+// A PDF is a tab like a file's, with a page to read and a bar to find in it (`pdfView`); its status line is the page's.
+FILES["docs/pencere-spec.pdf"] = { lang: "pdf", pdf: true, size: "5.5 KB" };
 const LANG = {
+  pdf: ["PDF", "PDF"],
   ts: ["TS", "TypeScript"],
   yaml: ["YM", "YAML"],
   docker: ["DK", "Dockerfile"],
@@ -228,6 +231,8 @@ const LANG = {
   py: ["PY", "Python"],
 };
 const TREE = [
+  [0, "docs", null, true, null, "pdf"], // the folder of the PDF and the PDF: in the tree while it is open
+  [1, "pencere-spec.pdf", "docs/pencere-spec.pdf", false, null, "pdf"],
   [0, "notes", null, false],
   [0, "src", null, true, "m"],
   [1, "lib", null, true, "m"],
@@ -363,6 +368,7 @@ const PATHS = {
   "md": ["M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10", "M7 15v-6l2 2l2 -2v6", "M14 13l2 2l2 -2m-2 2v-6"],
   "py": ["M12 9h-7a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h3", "M12 15h7a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-3", "M8 9v-4a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v5a2 2 0 0 1 -2 2h-4a2 2 0 0 0 -2 2v5a2 2 0 0 0 2 2h4a2 2 0 0 0 2 -2v-4", "M11 6l0 .01", "M13 18l0 .01"],
   "yaml": ["M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0", "M12 10.5v1.5", "M12 16v1.5", "M15.031 12.25l-1.299 .75", "M10.268 15l-1.3 .75", "M15 15.803l-1.285 -.773", "M10.285 12.97l-1.285 -.773", "M14 3v4a1 1 0 0 0 1 1h4", "M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"],
+  "pdf": ["M14 3v4a1 1 0 0 0 1 1h4", "M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4", "M5 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6", "M17 18h2", "M20 15h-3v6", "M11 15v6h1a2 2 0 0 0 2 -2v-2a2 2 0 0 0 -2 -2h-1"],
   "docker": ["M22 12.54c-1.804 -.345 -2.701 -1.08 -3.523 -2.94c-.487 .696 -1.102 1.568 -.92 2.4c.028 .238 -.32 1 -.557 1h-14c0 5.208 3.164 7 6.196 7c4.124 .022 7.828 -1.376 9.854 -5c1.146 -.101 2.296 -1.505 2.95 -2.46", "M5 10h3v3h-3l0 -3", "M8 10h3v3h-3l0 -3", "M11 10h3v3h-3l0 -3", "M8 7h3v3h-3l0 -3", "M11 7h3v3h-3l0 -3", "M11 4h3v3h-3l0 -3", "M4.571 18c1.5 0 2.047 -.074 2.958 -.78", "M10 16l0 .01"],
 };
 const ti = (name, size = 15) =>
@@ -395,7 +401,7 @@ function peekHtml(file, index, now) {
 }
 const peekHeight = (file, index) => 36 + ((file.changes[index].was ? file.changes[index].was[1] - file.changes[index].was[0] + 1 : 0) + file.changes[index].count) * 18 + 12;
 const base = (path) => path.split("/").pop();
-const KIND = { ts: "info", md: "accent", py: "warning", yaml: "error", docker: "info" };
+const KIND = { ts: "info", md: "accent", py: "warning", yaml: "error", docker: "info", pdf: "error" };
 const badge = (path, size = 15) => `<i class="tx-g tx-g--${KIND[FILES[path].lang]}">${ti(FILES[path].lang, size)}</i>`;
 const gitCls = (path) =>
   FILES[path].git === "M" ? " tx-m" : FILES[path].git === "U" ? " tx-u" : "";
@@ -517,6 +523,62 @@ function beside(file) {
   return { html, changes };
 }
 
+// A PDF's tab: the bar to find in it, and the page. The document is pencere-spec.pdf as textpen's shots make it (textpen/src/program/
+// page_shots.rs, SPEC): four pages of 612 by 792 points, the third read. A page is drawn from its runs, as the PDF has them:
+// [face, size, x, y up from the foot, words], in points; the page scales to the width (CSS `cqw`), so a run stands where the
+// PDF puts it at any width. A find marks the words it finds as the host does: a box over them (the current one in a frame).
+const SPEC = {
+  head: "8.8 Attached files",
+  paras: [
+    ["A program may add files to the view that runs, beside its bundle, for the view to draw:", "the pictures of a project, of a document, of a preview. They are kept by content as the", "files of a bundle are, so a file that the host still holds crosses the stream once."],
+    ["The program sends an attach: the files, each by its digest (sha256) and its length in", "bytes (size). The host answers every attach with a need, whose re is the attach\u2019s id,", "and the program sends the files that are named in it."],
+    ["A file attached is the view\u2019s for as long as the view runs, and is let go when the", "program says so. The view names it as it names a file of its bundle, by the name the", "program gives it."],
+  ],
+};
+// What the other pages hold of the words the scene types (counted over pages 1, 2 and 4 of that PDF: before the read page, after it).
+const ELSEWHERE = { a: [59, 31], at: [7, 7], att: [0, 2], atta: [0, 2], attac: [0, 2], attach: [0, 2] };
+function specRuns() {
+  const runs = [["h", 8.5, 72, 740, "pencere protocol, draft"], ["h", 8.5, 470, 740, "8 Bundles"], ["b", 17, 72, 690, SPEC.head]];
+  let y = 660;
+  for (const lines of SPEC.paras) {
+    for (const line of lines) {
+      runs.push(["s", 11, 72, y, line]);
+      y -= 14.5;
+    }
+    y -= 10;
+  }
+  return [...runs, ["h", 8.5, 300, 54, "16"]];
+}
+// `text` with the finds in it marked; `hit()` says what each one wears (the count of them is its to keep).
+const lit = (text, q, hit) => {
+  const low = text.toLowerCase(),
+    out = [];
+  let at = 0;
+  for (let i; q && (i = low.indexOf(q, at)) >= 0; at = i + q.length) out.push(escCode(text.slice(at, i)), `<mark${hit()}>${escCode(text.slice(i, i + q.length))}</mark>`);
+  return out.join("") + escCode(text.slice(at));
+};
+// The bar over the page and the page. `find` is the search: its words and the find the count has reached (the first of the page, if none).
+function pdfView(find) {
+  const q = (find?.q || "").toLowerCase(),
+    [before, after] = ELSEWHERE[q] || [0, 0],
+    at = find?.at ?? before + 1;
+  let n = before;
+  const page = specRuns()
+    .map(([face, size, x, y, text]) => `<span class="tx-pr tx-pr--${face}" style="--x:${x};--y:${y};--s:${size}">${lit(text, q, () => (++n === at ? ` class="is-cur"` : ""))}</span>`)
+    .join("");
+  const count = n + after,
+    words = !q ? "" : count ? `${at} of ${count}` : "No results";
+  const bar = find
+    ? `<div class="tx-fb"><div class="tx-ff"><span class="tx-fq${q ? "" : " is-hint"}">${q ? `${escCode(find.q)}<i class="tx-fcar"></i>` : `<i class="tx-fcar"></i>Find`}</span><span class="tx-tg">Aa</span><span class="tx-tg">ab</span><span class="tx-tg">.*</span></div><span class="tx-fc${q && !count ? " is-none" : ""}">${words}</span><span class="tx-ib">${CMP.up}</span><span class="tx-ib">${CMP.down}</span><i class="pn-sp"></i><span class="tx-ib">${ti("x", 15)}</span></div>`
+    : "";
+  return `${bar}<div class="tx-pgs"><div class="tx-pg">${page}</div></div>`;
+}
+const HINTS = `<span>${kbd("⌘", "K")}files</span><span>${kbd("F1")}commands</span><span>${kbd("⌘", "S")}save</span><span>${kbd("⌘", "F")}find</span><span>${kbd("^", "W")}close</span>`;
+// The keys the bar's field answers to take the place of the page's own while a PDF is searched.
+const FIND_HINTS = `<span>${kbd("Enter")}next</span><span>${kbd("⇧", "Enter")}previous</span><span>${kbd("Esc")}close</span>`;
+// What a PDF says of itself where a file says its line, spaces and encoding.
+const pdfWords = (file) => `<span class="tx-it">Page 3 of 4</span><span class="tx-it">Fit Width</span><span class="tx-it">${file.size}</span><span class="tx-it">PDF</span>`;
+
 // The pictures of textpen/docs this pen has a moment for: name, size in css pixels (a picture is
 // drawn at twice that).
 // `state` is what the moment starts from (textpen's `show`); a moment with no picture is a frame of a scene the site plays.
@@ -526,6 +588,12 @@ export const MOMENTS = {
   changes: { size: [1280, 800], state: { peek: 0 } },
   // The scene "What you changed": the pointer over the bar of the first change, then its peek (`changes`).
   hover: { size: [1280, 800], state: { hot: 0 } },
+  pdf: {
+    size: [1280, 800],
+    state: { tabs: ["docs/pencere-spec.pdf", "README.md", "src/server.ts"], open: "docs/pencere-spec.pdf", shut: ["src"], find: { q: "attach", at: 3 } },
+  },
+  // The scene "More than text": the PDF open, the bar not yet.
+  reading: { size: [1280, 800], state: { tabs: ["docs/pencere-spec.pdf", "README.md", "src/server.ts"], open: "docs/pencere-spec.pdf", shut: ["src"], find: null } },
 };
 
 export function textpen(stage, moment) {
@@ -538,6 +606,7 @@ export function textpen(stage, moment) {
     press: null, // a button drawn pressed ("diff")
     hot: -1, // the change whose bar the pointer is over
     peek: -1, // the change whose peek is open
+    find: null, // the search of a PDF's tab: { q, at } (the words, the find the count has reached), none while the bar is shut
   };
 
   const el = h(`
@@ -556,12 +625,13 @@ export function textpen(stage, moment) {
         <div class="tx-tabs" data-tabs></div>
         <div class="tx-cmp" data-cmp hidden></div>
         <div class="tx-code" data-code></div>
+        <div class="tx-pdf" data-pdf hidden></div>
       </div>
     </div>
     <div class="pn-keys">
       <span class="tx-br">${ti("git-branch", 13)}<span>main</span></span>
-      <span class="tx-hints"><span>${kbd("⌘", "K")}files</span><span>${kbd("F1")}commands</span><span>${kbd("⌘", "S")}save</span><span>${kbd("⌘", "F")}find</span><span>${kbd("^", "W")}close</span></span>
-      <span class="pn-sp"></span><span class="tx-it" data-pos></span><span class="tx-it">Spaces: 2</span><span class="tx-it">UTF-8</span><span class="tx-it">LF</span><span class="tx-it" data-lang></span>
+      <span class="tx-hints" data-hints>${HINTS}</span>
+      <span class="pn-sp"></span><span class="tx-st" data-st="code"><span class="tx-it" data-pos></span><span class="tx-it">Spaces: 2</span><span class="tx-it">UTF-8</span><span class="tx-it">LF</span><span class="tx-it" data-lang></span></span><span class="tx-st" data-st="pdf" hidden></span>
       <span class="tx-ib tx-ib--s">${ti("terminal-2", 14)}</span><span class="tx-ib tx-ib--s">${ti("help-circle", 14)}</span>
     </div>
   </div>`);
@@ -569,11 +639,13 @@ export function textpen(stage, moment) {
   const tree = el.querySelector("[data-tree]"),
     bar = el.querySelector("[data-tabs]"),
     code = el.querySelector("[data-code]"),
-    head = el.querySelector("[data-cmp]");
+    head = el.querySelector("[data-cmp]"),
+    pdf = el.querySelector("[data-pdf]");
   function draw() {
     const shown = [];
     let hide = null;
-    for (const [depth, name, path, open, dot] of TREE) {
+    for (const [depth, name, path, open, dot, only] of TREE) {
+      if (only === "pdf" && !S.tabs.includes("docs/pencere-spec.pdf")) continue;
       if (hide !== null && depth > hide) continue;
       hide = null;
       const isOpen = open && !S.shut.has(name);
@@ -594,6 +666,22 @@ export function textpen(stage, moment) {
         )
         .join("") +
       `<span class="pn-sp"></span><span class="tx-right">${FILES[S.at].was ? `<span class="tx-ib${S.compare || S.press === "diff" ? " tx-ib--on" : ""}">${ti("file-diff")}</span>` : ""}${S.tabs.length > 1 ? `<span class="tx-ib">${ti("chevron-down")}</span>` : ""}</span>`;
+    // A PDF has a page where a file has its lines, and its own words in the status line and the hints.
+    const reads = !!FILES[S.at].pdf;
+    pdf.hidden = !reads;
+    code.hidden = reads;
+    el.querySelector('[data-st="code"]').hidden = reads;
+    el.querySelector('[data-st="pdf"]').hidden = !reads;
+    const keys = el.querySelector("[data-hints]");
+    keys.innerHTML = reads && S.find ? FIND_HINTS : HINTS;
+    keys.classList.toggle("is-find", reads && !!S.find);
+    if (reads) {
+      head.hidden = true;
+      code.classList.remove("is-cmp");
+      pdf.innerHTML = pdfView(S.find);
+      el.querySelector('[data-st="pdf"]').innerHTML = pdfWords(FILES[S.at]);
+      return;
+    }
     const file = S.compare && FILES[S.at].compare ? { ...FILES[S.at], ...FILES[S.at].compare } : FILES[S.at],
       lines = file.text.split("\n");
     const two = S.compare && !!file.was;
@@ -630,7 +718,7 @@ export function textpen(stage, moment) {
     S.peek = S.hot = -1;
   }
   // The names a state is told in: `open` (a path), `tabs`, `shut` (folders), `compare`, `press` ("diff"), `hot` (the change the
-  // pointer is over) and `peek` (the change whose peek is open); -1 for none.
+  // pointer is over) and `peek` (the change whose peek is open); -1 for none. `find` is a PDF's search, `{ q, at }`, or null.
   function show(state) {
     const { open: path, ...rest } = state;
     if (rest.tabs) rest.tabs = [...rest.tabs];

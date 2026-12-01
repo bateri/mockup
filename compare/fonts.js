@@ -15,6 +15,8 @@
 // the values that set a line's baseline where the pictures have it (the browser takes whole pixels of them; 107.5 % and 17.5 % give
 // one pixel more of ascent over the whole run of sizes the pens use, which is what the pictures show).
 const SF_MONO = new Set(["linearpen", "textpen", "toppen"]);
+// Not everything in a pen is the terminal's face: textpen's PDF page (`.tx-pg`) is a document, drawn in its own faces (the picture has Times
+// and Helvetica there), so the rule below leaves it alone.
 
 // The picture's rasterizer puts a little more ink in a glyph than Chrome's does on a dark ground (toppen: 3 % less mass in the maket across
 // its words, 1.1 and more once the stroke is 0.1 px): a hair of stroke brings that pen's words to the picture's mass.
@@ -39,7 +41,7 @@ export async function penFonts(pen) {
     sf ? face("Pen Mono", "SFNSMonoItalic.ttf", "italic", mono) : "",
     face("Pen Sans", "SFNS.ttf", "normal", sans),
     face("Pen Sans", "SFNSItalic.ttf", "italic", sans),
-    `.pn,.pn *{font-family:${dot ? '"Pen Dot",' : ""}${sf ? '"Pen Mono"' : "Menlo"},"Pen Sans",ui-monospace,Menlo,monospace !important;font-synthesis:none;font-optical-sizing:none;${STROKE[pen] ? `-webkit-text-stroke:${STROKE[pen]} currentColor` : ''}}`,
+    `.pn,.pn *:not(.tx-pg, .tx-pg *){font-family:${dot ? '"Pen Dot",' : ""}${sf ? '"Pen Mono"' : "Menlo"},"Pen Sans",ui-monospace,Menlo,monospace !important;font-synthesis:none;font-optical-sizing:none;${STROKE[pen] ? `-webkit-text-stroke:${STROKE[pen]} currentColor` : ''}}`,
   ].join("\n");
   document.head.append(Object.assign(document.createElement("style"), { textContent: css }));
   const mono_face = sf ? '"Pen Mono"' : "Menlo";

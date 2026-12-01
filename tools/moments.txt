@@ -140,6 +140,8 @@ pen-textpen-editor	@SERVE@/stage.html?pen=textpen&moment=editor&bare=1&w=1280&h=
 pen-textpen-compare	@SERVE@/stage.html?pen=textpen&moment=compare&bare=1&w=1280&h=800&shot=1
 pen-textpen-changes	@SERVE@/stage.html?pen=textpen&moment=changes&bare=1&w=1280&h=800&shot=1
 pen-textpen-hover	@SERVE@/stage.html?pen=textpen&moment=hover&bare=1&w=1280&h=800&shot=1
+pen-textpen-pdf	@SERVE@/stage.html?pen=textpen&moment=pdf&bare=1&w=1280&h=800&shot=1
+pen-textpen-reading	@SERVE@/stage.html?pen=textpen&moment=reading&bare=1&w=1280&h=800&shot=1
 pen-toppen-overview	@SERVE@/stage.html?pen=toppen&moment=overview&bare=1&w=1280&h=800&shot=1
 pen-dockerpen-containers	@SERVE@/stage.html?pen=dockerpen&moment=containers&bare=1&w=1300&h=760&shot=1
 pen-dockerpen-narrow	@SERVE@/stage.html?pen=dockerpen&moment=narrow&bare=1&w=680&h=440&shot=1
