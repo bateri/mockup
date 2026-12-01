@@ -1,5 +1,5 @@
 // The shared parts of the pen mockups: a small element builder, line icons, key caps.
-// Their looks are in pencere/pens.css.
+// Their shared looks are in pencere/pens.css, each pen's own in <pen>/<pen>.css.
 export const h = (html) => {
   const t = document.createElement("template");
   t.innerHTML = html.trim();

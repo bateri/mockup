@@ -1,0 +1,462 @@
+/* ── pickpen ──
+   After the page of pickpen/src/view at df524b9, drawn headless in the kit's dark palette (Menlo and SF; see the page of
+   `make compare PEN=pickpen`): the sizes are the pen's (pickpen/src/view/lib.lua SIZE: a row 22, the heading 26,
+   the box 30, the bar 34, the tabs 30, the room at each side of a cell 8), its words 12 and 12.5 points (this pen is drawn at a px to the point),
+   its columns as wide as their longest cell (a character 7.5, and 20 around) and its panel 32 % of the page. */
+.pn--pick {
+  font-size: 12px;
+  --ln: color-mix(in srgb, var(--bt-fg) 18%, var(--bt-bg));
+  --ln2: color-mix(in srgb, var(--bt-fg) 10.8%, var(--bt-bg));
+  --chrome: color-mix(in srgb, var(--bt-fg) 1.2%, var(--bt-bg));
+}
+.pk-i {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pk-acc {
+  color: var(--bt-accent);
+}
+.pk-top {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 10px 5px;
+  background: var(--chrome);
+  border-bottom: 1px solid var(--ln);
+}
+.pk-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 0 1px;
+}
+.pk-title b {
+  font-weight: 600;
+  line-height: 14px;
+}
+.pk-mark {
+  display: block;
+}
+.pk-query {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  white-space: nowrap;
+}
+.pk-query > b {
+  font-size: 15px;
+  font-weight: 700;
+}
+.pk-ph {
+  position: relative;
+  /* The picture's hint is narrower than it was (the text ends at x 502 where it ended at 522: about 7,15 a letter, was 7,45, so a size of 12 for 12,45) and stands a point lower in its box; the box and the caret stay where they were. The kit's input now sets a hint in the text of the box the field is in; that this is the cause is not read. */
+  font-size: 11.95px;
+  padding: 2px 0 0 0.75px;
+  color: var(--bt-quiet);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The caret the picture draws at the start of the empty filter (a blue bar of the line's height). */
+.pk-ph::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 14px;
+  margin-top: -7px;
+  background: var(--bt-accent);
+}
+.pk-query .pn-dim {
+  color: var(--bt-dim);
+}
+.pk-query .pn-dim + [data-n]::before {
+  content: " · ";
+  color: var(--bt-accent);
+}
+.pk-in {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) 384px;
+}
+.pk-table {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.pk-row {
+  display: grid;
+  grid-template-columns: 30px 215px 73px 140px 103px 58px;
+  align-items: center;
+  font-size: 12.5px;
+}
+.pk-row > span {
+  min-width: 0;
+  padding: 0 8px;
+}
+.pk-row > span:first-child {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.pk-head {
+  flex: none;
+  height: 27px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--ln);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--bt-dim);
+}
+.pk-head > span {
+  position: relative;
+}
+.pk-head > span:not(:first-child) {
+  top: 1px;
+}
+.pk-head > span:not(:first-child)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  height: 12px;
+  margin-top: -7.5px;
+  width: 1px;
+  background: var(--ln);
+}
+.pk-rows {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.pn .pk-rows .pk-row {
+  width: 100%;
+  height: 22px;
+  box-shadow: inset 2px 0 0 transparent;
+}
+.pk-rows .pk-row > span:not(:first-child) {
+  position: relative;
+  top: 0.7px;
+  padding-bottom: 3px;
+  margin-bottom: -3px;
+}
+.pk-rows .pk-row.is-on {
+  background: color-mix(in srgb, var(--bt-accent) 9%, transparent);
+}
+.pk-rows .pk-row.is-at {
+  background: color-mix(in srgb, var(--bt-accent) 16%, transparent);
+  box-shadow: inset 2px 0 0 var(--bt-accent);
+}
+.pk-rows .pk-row.is-on.is-at {
+  background: color-mix(in srgb, var(--bt-accent) 24%, transparent);
+}
+@media (hover: hover) {
+  .pk-rows .pk-row:not(.is-on):not(.is-at):hover {
+    background: color-mix(in srgb, var(--bt-fg) 5%, transparent);
+  }
+}
+.pk-box {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  /* The picture's outline is a stroke of 1.5; a border of that width is cut to a whole pixel, a shadow is not. */
+  /* The pen's stroke is the ink at 0.22 over what is behind it (rows.lua tick), so it is lighter on the focused row's blue: 64,79,96 there, 55,60,66 on the page. */
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--bt-fg) 22%, transparent);
+  transition:
+    background-color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+.pk-box svg {
+  stroke-width: 2.2;
+  /* The picture's icon is drawn at whole device pixels, half a point up and left of where this centres it. */
+  transform: translate(-0.5px, -0.5px);
+  color: var(--bt-bg);
+  opacity: 0;
+}
+.is-on > span > .pk-box,
+.pk-box.is-all,
+.pk-box.is-some {
+  background: var(--bt-accent);
+  box-shadow: inset 0 0 0 1.5px var(--bt-accent);
+}
+.is-on > span > .pk-box svg {
+  opacity: 1;
+}
+.pk-box.is-some::after {
+  content: "";
+  /* The picture's minus is an icon stroke of about a point and 7 points long, half a pixel off the 1x grid at both ends and in height: two rows at half strength and the end columns at about a quarter. */
+  width: 8px;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--bt-bg) 27%, var(--bt-accent)) 0 1px,
+    color-mix(in srgb, var(--bt-bg) 50%, var(--bt-accent)) 1px 7px,
+    color-mix(in srgb, var(--bt-bg) 27%, var(--bt-accent)) 7px 8px
+  );
+}
+.pk-out {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--ln);
+  background: var(--chrome);
+}
+.pk-tabs {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 31px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--ln);
+  color: var(--bt-dim);
+  white-space: nowrap;
+}
+.pk-tabs span:not(.pn-sp):not(.pk-ic) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px 2px;
+  font-size: 12px;
+}
+.pk-tabs .is-on {
+  position: relative;
+  color: var(--bt-fg);
+}
+.pk-tabs .is-on::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 2px;
+  background: var(--bt-accent);
+}
+.pk-tabs kbd,
+.pk-keys kbd {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--bt-quiet);
+}
+.pk-ic {
+  display: grid;
+  place-items: center;
+  color: var(--bt-quiet);
+}
+/* From Column on the picture's tabs stand a pixel further left (0.9 to 1.1 at 1x). */
+.pk-tabs > span:nth-child(1) {
+  margin-right: -1px;
+}
+/* The panel's close (L.icon_button "pclose", "x", 13, 20): the picture's cross is 13 points, on the half pixel up and left of where the box centres it. */
+.pk-tabs .pk-ic svg {
+  transform: translate(-0.5px, -0.5px);
+}
+.pk-tabs .pk-ic {
+  margin-right: -1px;
+  width: 22px;
+  align-self: center;
+  height: 22px;
+}
+.pk-sec {
+  display: flex;
+  flex-direction: column;
+  line-height: 14px;
+  padding: 10px 12px 10px 11px;
+  border-bottom: 1px solid var(--ln2);
+}
+.pk-sec > b {
+  display: block;
+  line-height: 13.5px;
+  padding-bottom: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--bt-dim);
+}
+.pk-sec > b span {
+  margin-left: -2.5px;
+  font-weight: 400;
+  color: var(--bt-quiet);
+}
+.pk-cmd {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  box-sizing: border-box;
+  /* The border takes room in the box as the padding does (kit 95067f0): what is in it stands a point further in, the box two higher. */
+  padding: 6px 7px 6px 8px;
+  border-radius: 6px;
+  background: var(--bt-bg);
+  border: 1px solid var(--ln2);
+}
+.pk-cmd span:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 14px;
+}
+.pk-cmd .pk-ic {
+  width: 22px;
+  height: 22px;
+  margin: 0 4px 0 0;
+}
+.pk-sec p {
+  margin: 0;
+  padding-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.pk-sec p .pk-i {
+  flex: none;
+}
+.pk-sec p[hidden] {
+  display: none;
+}
+.pk-sec--out {
+  flex: none;
+  border-bottom: 0;
+}
+.pk-chip {
+  line-height: 1;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  height: 18px;
+  padding: 0 3px 0 7px;
+  margin-bottom: 6px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--bt-fg) 7%, transparent);
+  font-size: 11px;
+}
+.pk-chip .pk-ic {
+  width: 15px;
+  height: 15px;
+}
+.pk-chip .pk-ic svg {
+  transform: translate(-0.5px, -1px);
+  stroke-width: 2.3;
+}
+.pk-list {
+  flex: none;
+  box-sizing: border-box;
+  padding: 6px 8px 6px 9px;
+  border-radius: 6px;
+  background: var(--bt-bg);
+  border: 1px solid var(--ln2);
+  overflow: hidden;
+}
+.pk-list span {
+  display: block;
+  line-height: 14px;
+  white-space: nowrap;
+  transform: translateX(-0.5px);
+}
+.pn--pick .pk-keys {
+  flex: none;
+  height: 35px;
+  box-sizing: border-box;
+  margin-top: 0;
+  gap: 2px;
+  padding: 4px 8px;
+  border-top: 1px solid var(--ln);
+  background: var(--chrome);
+  font-size: 12px;
+}
+.pn--pick .pk-keys > span:not(.pn-sp) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+}
+.pk-keys kbd + kbd {
+  margin-left: -4px;
+}
+.pk-keys .pk-btn + .pk-btn {
+  margin-left: 4px;
+}
+.pn .pk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--bt-dim);
+}
+.pn .pk-btn:hover {
+  color: var(--bt-fg);
+  background: color-mix(in srgb, var(--bt-fg) 5%, transparent);
+}
+.pn .pk-btn--go {
+  padding: 0 10px;
+  background: var(--bt-accent);
+  color: var(--bt-bg);
+  font-weight: 600;
+}
+.pn .pk-btn--go:hover {
+  color: var(--bt-bg);
+  background: color-mix(in srgb, var(--bt-accent) 88%, var(--bt-fg));
+}
+.pk-btn--go kbd {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+  color: color-mix(in srgb, var(--bt-bg) 70%, transparent);
+}
+.pk-btn--go:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@container pn (max-width: 900px) {
+  .pk-in {
+    grid-template-columns: minmax(0, 1fr) 290px;
+  }
+  .pk-row {
+    grid-template-columns: 30px 216px 73px 140px 58px;
+  }
+  .pk-row > :nth-child(5),
+  .pk-k {
+    display: none;
+  }
+}
+@container pn (max-width: 600px) {
+  .pk-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pk-out,
+  .pk-ph {
+    display: none;
+  }
+  .pk-keys > span:not(.pn-sp) {
+    display: none;
+  }
+  .pk-row {
+    grid-template-columns: 30px minmax(0, 1fr) 140px 58px;
+  }
+  .pk-row > :nth-child(3) {
+    display: none;
+  }
+}

@@ -1,0 +1,524 @@
+/* ── sqlpen ──
+   After sqlpen/docs/grid.png: the sizes are the pen's (sqlpen/src/view/lib/kit.lua SIZE: heading 40, sidebar 248, toolbar 34,
+   grid heading 40, a row 24, the line of keys 24; a button 26, a pill 20), its words 12.5 points (this pen is drawn at a px to the point), its
+   tokens the shot palette's (a bar is Raised(1), a button at rest Raised(2), a key cap Raised(3)). */
+.pn--sql {
+  font-size: 12.5px;
+  --ln: color-mix(in srgb, var(--bt-fg) 18%, var(--bt-bg));
+  --r1: color-mix(in srgb, var(--bt-fg) 4%, var(--bt-bg));
+  --r2: color-mix(in srgb, var(--bt-fg) 8%, var(--bt-bg));
+  --r3: color-mix(in srgb, var(--bt-fg) 12%, var(--bt-bg));
+}
+.sq-i {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sq-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 41px;
+  box-sizing: border-box;
+  padding: 0 14px 1px;
+  border-bottom: 1px solid var(--ln);
+  white-space: nowrap;
+}
+.sq-db {
+  display: grid;
+  color: var(--bt-accent);
+}
+.sq-bar strong {
+  font-weight: 600;
+}
+/* The picture sets the database's name and its place a pixel and a half lower than the line boxes do. */
+.sq-bar strong:not(.sq-name),
+.sq-bar .pn-dim.sq-opt {
+  position: relative;
+  top: 1px;
+}
+.sq-bar .sq-name {
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.sq-pill {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 650;
+}
+.sq-bar .sq-pill {
+  padding-top: 2px;
+}
+.sq-pill--info {
+  color: var(--bt-ansi6);
+  background: color-mix(in srgb, var(--bt-ansi6) 16%, transparent);
+}
+.sq-pill--warn {
+  color: var(--bt-warning);
+  background: color-mix(in srgb, var(--bt-warning) 16%, transparent);
+}
+.sq-pill--ok {
+  color: var(--bt-success);
+  background: color-mix(in srgb, var(--bt-success) 16%, transparent);
+}
+.sq-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 26px;
+  padding: 0 10.5px;
+  border-radius: 6px;
+  background: var(--r2);
+  color: var(--bt-dim);
+  white-space: nowrap;
+}
+.sq-btn b {
+  position: relative;
+  top: 1px;
+  font-weight: 500;
+  color: var(--bt-fg);
+}
+/* The picture's Explain and Run have their sign and their key a pixel nearer their word's two sides: the sign a pixel left, the key a pixel left of where the gap puts it. */
+.sq-btn:not(.sq-btn--s) > svg {
+  transform: translateX(-1px);
+}
+/* Copy and CSV: the picture's sign is a pixel and a bit right of the box's start and a touch firmer. */
+.sq-btn--s > svg {
+  transform: translateX(1px);
+  stroke-width: 2.2;
+}
+.sq-btn--s:not(:last-child) > svg {
+  transform: translate(1px, -0.5px);
+}
+.sq-btn--s:last-child > svg {
+  transform: translate(1.5px, -0.5px);
+  stroke-width: 2.15;
+}
+.sq-btn i {
+  position: relative;
+  left: -1px;
+  top: 1px;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--bt-quiet);
+}
+.pn .sq-btn:hover {
+  background: var(--r3);
+}
+.sq-btn:not(.sq-btn--go):not(.sq-btn--s) {
+  padding: 0 9.3px 0 10.7px;
+}
+.sq-btn--go {
+  background: var(--bt-accent);
+  color: var(--bt-bg);
+  padding: 0 9.1px 0 10.2px;
+}
+.sq-btn--go b {
+  margin-left: 0.4px;
+}
+.sq-btn--go b {
+  font-weight: 650;
+  color: var(--bt-bg);
+}
+.sq-btn--go i {
+  color: color-mix(in srgb, var(--bt-bg) 72%, transparent);
+}
+.pn .sq-btn--go:hover {
+  background: color-mix(in srgb, var(--bt-accent) 88%, var(--bt-fg));
+}
+.sq-btn--s {
+  height: 24px;
+  padding: 0 7.8px 0 7.6px;
+  gap: 7.2px;
+}
+.sq-in {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template: minmax(0, 1fr) / 249px minmax(0, 1fr);
+}
+.pn--sql .pn-keys {
+  margin-top: 0;
+  height: 25px;
+  box-sizing: border-box;
+  gap: 14px;
+  padding: 0 14px;
+  background: var(--r1);
+  border-top: 1px solid var(--ln);
+  font-size: 11px;
+  color: var(--bt-quiet);
+}
+.pn--sql .pn-keys > * {
+  gap: 4px;
+}
+/* The status line's keys are plain text (no cap): the key in the dim ink, its word in the quiet one (measured in the picture). */
+/* ⇧⌘E: in the picture the three signs stand at 0.25, 0.26 and 0.49 of a pixel to the left of where the browser puts them (⇧ the same Menlo glyph, same ink: 2208 against 2118), the words after them where they were. */
+.sq-sh {
+  display: inline-block;
+  transform: translateX(-0.25px);
+}
+.pn--sql .pn-keys .sq-k--sh {
+  letter-spacing: -0.25px;
+  margin-right: 0.75px;
+}
+.pn--sql .pn-keys .sq-k {
+  font-style: normal;
+  color: var(--bt-dim);
+}
+.sq-tables {
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  border-right: 1px solid var(--ln);
+  background: var(--r1);
+}
+.sq-th {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  padding: 0 19px 0 14px;
+  margin-bottom: 4px;
+}
+.sq-th strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+.sq-th span {
+  font-size: 11px;
+  color: var(--bt-quiet);
+}
+.sq-t {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 26px;
+  padding: 0 14px 0 14px;
+  border-radius: 5px;
+  text-align: left;
+}
+.sq-t > span:nth-child(3) {
+  flex: 1;
+  min-width: 0;
+}
+.sq-t .pn-dim {
+  font-size: 11px;
+  color: var(--bt-quiet);
+}
+.sq-tw {
+  display: grid;
+  color: var(--bt-quiet);
+  transition: transform 0.15s ease;
+}
+.sq-tw svg {
+  stroke-width: 2.11;
+}
+.sq-t[aria-expanded="true"] .sq-tw {
+  transform: rotate(90deg);
+}
+.sq-t > .sq-i:first-of-type {
+  color: var(--bt-accent);
+}
+.sq-view > .sq-i:last-of-type {
+  color: var(--bt-ansi5);
+}
+.sq-t:is(button) {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .pn button.sq-t:hover {
+    background: color-mix(in srgb, var(--bt-fg) 5%, transparent);
+  }
+}
+.sq-cols {
+  display: grid;
+  padding: 0 8px 4px 30px;
+}
+.sq-cols span {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  height: 22px;
+  padding: 0 6px;
+  align-items: center;
+}
+.sq-cols i {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--bt-quiet);
+}
+.sq-work {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.sq-code {
+  flex: 0 0 42%;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding-top: 8px;
+}
+.sq-split {
+  flex: none;
+  height: 7px;
+  background: linear-gradient(var(--ln), var(--ln)) 0 2px / 100% 1px no-repeat;
+}
+.sq-code > div {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 21px;
+  white-space: pre;
+}
+.sq-code > div.is-at {
+  background: color-mix(in srgb, var(--bt-fg) 5%, transparent);
+}
+.sq-ln {
+  flex: none;
+  width: 24px;
+  box-sizing: border-box;
+  padding-right: 0;
+  text-align: right;
+  color: var(--bt-quiet);
+}
+.is-at > .sq-ln {
+  color: var(--bt-dim);
+}
+.sq-fold {
+  flex: none;
+  box-sizing: border-box;
+  width: 28px;
+  padding-right: 5px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--bt-dim);
+}
+.sq-kw {
+  color: var(--bt-accent);
+  font-weight: 600;
+}
+.sq-fn {
+  color: var(--bt-ansi6);
+}
+.sq-str {
+  color: var(--bt-success);
+}
+.sq-num {
+  color: var(--bt-warning);
+}
+.pn .sq-cm {
+  color: var(--bt-dim);
+  font-style: italic;
+}
+.sq-code > div > span:last-child {
+  position: relative;
+  align-self: stretch;
+  line-height: 21px;
+}
+.sq-caret {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 21px;
+  margin: 0;
+  /* The pen's caret is the bright blue of the palette (#79c0ff in the dark one). */
+  background: var(--bt-ansi12, var(--bt-accent));
+}
+.sq-rh {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--ln);
+  background: var(--r1);
+  white-space: nowrap;
+}
+.sq-rh strong {
+  font-weight: 700;
+}
+.sq-rh .pn-dim {
+  color: var(--bt-dim);
+}
+.sq-rh .pn-quiet {
+  position: relative;
+  top: 1px;
+  font-size: 11.5px;
+}
+.sq-grid {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.sq-gh,
+.sq-gr {
+  display: grid;
+  align-items: center;
+  padding-right: 8px;
+}
+.sq-gh {
+  flex: none;
+  height: 41px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--ln);
+  background: var(--r1);
+}
+/* The result grid has its scroll thumb now (sqlpen b12555b's pictures, the 1100 and the 600 wide): a pill 6 wide and 20 high, two points in from the window's edge and two under the header's line, drawn on the header's box so that it follows the grid's top; there only when there is more than the grid shows (`has-thumb`, set in sqlpen.js). */
+.sq-gh {
+  position: relative;
+}
+.sq-grid.has-thumb .sq-gh::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  top: calc(100% + 3px);
+  width: 6px;
+  height: 20px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--bt-fg) 42%, transparent);
+  z-index: 2;
+}
+.sq-gh > span,
+.sq-gr > :first-child {
+  text-align: right;
+  padding-right: 13px;
+  font-size: 11px;
+  color: var(--bt-quiet);
+}
+/* The picture sets the "#" of the header on the row of the types, not between the name and the type. */
+.sq-gh > span:first-child {
+  position: relative;
+  top: 9px;
+}
+.sq-gr > :first-child {
+  position: relative;
+  top: 1px;
+}
+.sq-gr > span:not(:first-child) {
+  position: relative;
+  top: -1px;
+}
+.sq-gh button {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 8px;
+}
+.sq-gh b {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--bt-fg) 92%, var(--bt-bg));
+}
+.sq-gh .pn-r b {
+  justify-content: flex-end;
+}
+.sq-gh small {
+  position: relative;
+  top: 0.5px;
+  font-size: 10.5px;
+  color: var(--bt-quiet);
+}
+.sq-gh svg {
+  display: none;
+  width: 11px;
+  height: 11px;
+  color: var(--bt-accent);
+  transform: rotate(180deg);
+  transition: transform 0.2s var(--ease-out);
+}
+.sq-gh .is-on svg {
+  display: block;
+}
+.sq-gh button {
+  position: relative;
+  align-self: stretch;
+  align-content: center;
+}
+.sq-gh button::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 10px;
+  bottom: 9px;
+  width: 1px;
+  background: color-mix(in srgb, var(--bt-fg) 11.2%, var(--r1));
+}
+.sq-gh .is-down svg {
+  transform: none;
+}
+.sq-gr {
+  flex: none;
+  height: 24px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.sq-gr > span:not(:first-child) {
+  padding: 0 8px;
+  min-width: 0;
+}
+.sq-gr:nth-child(odd) {
+  background: color-mix(in srgb, var(--bt-fg) 2%, transparent);
+}
+.sq-gr.is-new {
+  animation: sq-row 0.3s var(--ease-out) both;
+}
+.sq-json {
+  color: var(--bt-info);
+}
+@keyframes sq-row {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+@container pn (max-width: 900px) {
+  .sq-in {
+    grid-template-columns: 178px minmax(0, 1fr);
+  }
+  .sq-opt {
+    display: none !important;
+  }
+}
+@container pn (max-width: 600px) {
+  .sq-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sq-tables,
+  .sq-opt2,
+  .sq-rh .sq-btn {
+    display: none;
+  }
+  .sq-bar {
+    padding-left: 12px;
+    gap: 8px;
+  }
+  .sq-ln {
+    width: 30px;
+  }
+  .sq-fold {
+    width: 14px;
+  }
+}

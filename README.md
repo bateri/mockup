@@ -174,10 +174,11 @@ bateri/         bateri's window (everything shares `globalThis.BM`)
     containers-page.js  a program's view: the container list
   variants/       design trials of the window, each one file (bateri/variants/README.md)
 pencere/        what the pens share: kit.js (element builder, icons, key caps), marks.js (the pens' tab marks),
-                  pens.css (their looks), stage-pen.js (puts a pen's module in the stage)
+                  pens.css (what they share: the tokens and the base of a pen's page), stage-pen.js (puts a pen's module in the stage)
 <pen>/          a pen's own folder: <pen>.js is its drawing (an ES module, `export function <pen>(stage, moment)`
                   and `export const MOMENTS`, named like the pictures in the pen's docs/); ghpen.js is a classic
-                  `BM.Page` file; its trials are in <pen>/variants/
+                  `BM.Page` file; <pen>.css is its own looks (the module does not import it: a page links
+                  pencere/pens.css and then the <pen>.css of only the pens it shows); its trials are in <pen>/variants/
 compare/bateri/ the mockup's side of the comparison with the app
 tools/          the checks, the moments, the theme dump, screenshots, the theme sweep
 ```

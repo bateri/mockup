@@ -23,6 +23,8 @@ export async function loadPen(pen, q) {
   const mod = await import(`../${pen}/${pen}.js`);
   const make = mod[pen];
   if (typeof make !== "function") return;
+  // What the pen alone looks like is in its own folder; the shared part is above (loaded first: the pen's rules follow it).
+  await sheet(new URL(`../${pen}/${pen}.css`, import.meta.url).href);
   const moments = mod.MOMENTS || {};
   // What `make compare` reads: the pictures this pen has a moment for, and the address that draws one.
   BM.pen = {

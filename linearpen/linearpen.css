@@ -1,0 +1,999 @@
+/* ── linearpen ──
+   linearpen/docs/*.png as the pen draws them: the head in the list column (tabs, filter, Refresh and
+   New issue where they fit), the panel from the top of the page to the line of keys, the line of keys
+   across the foot. What stands where is set by linearpen.js from the page's width (the pen's lib/sizes.lua),
+   as classes on .pn--lin: is-tabs, is-beside, is-covered, has-refresh, has-new, wide-filter, has-labels. */
+.pn--lin {
+  /* The pen's points are drawn at 0.988 of a px: 13 is 12.84, 12 is 11.86, 14 is 13.83. */
+  font-size: 12.84px;
+  outline: none;
+  /* The pen's tokens (pencere/kit/sandbox/library/ui/theme.luau), as the colours of the theme they ask for:
+     line is the Border role (the ground 18 % toward the ink), a button at rest the ink at 6 %, a field 5 %,
+     a surface (the line of keys) Raised(1), a key cap Raised(3), what is chosen the Selection role. */
+  --ln: color-mix(in srgb, var(--bt-fg) 18%, var(--bt-bg));
+  --soft: color-mix(in srgb, var(--bt-fg) 6.4%, transparent);
+  --lp-field: color-mix(in srgb, var(--bt-fg) 5%, transparent);
+  --lp-surface: color-mix(in srgb, var(--bt-fg) 4%, var(--bt-bg));
+  --lp-cap: color-mix(in srgb, var(--bt-fg) 12%, var(--bt-bg));
+  --lp-chosen: color-mix(in srgb, var(--bt-accent) 37%, var(--bt-bg));
+  --lp-ring: color-mix(in srgb, var(--bt-accent) 82%, var(--bt-bg));
+}
+.lp-in {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+.lp-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.is-covered .lp-main {
+  display: none;
+}
+/* The head: 13 above, the controls, 9 below. */
+.lp-head {
+  flex: none;
+  box-sizing: border-box;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px 9px;
+}
+.lp-tabs {
+  display: none;
+  align-items: center;
+  gap: 1.75px;
+  flex: none;
+}
+.is-tabs .lp-tabs {
+  display: flex;
+}
+.is-tabs .lp-lists {
+  display: none;
+}
+.lp-tab,
+.lp-more {
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 6px;
+  white-space: pre;
+  color: color-mix(in srgb, var(--bt-fg) 72%, transparent);
+}
+.lp-tab i {
+  font-style: normal;
+  font-weight: 400;
+  margin-right: 5.8px;
+  /* The picture draws a tab's number at 60 % of the ink on the ground (not the dim tone: #8b949e). */
+  color: color-mix(in srgb, var(--bt-fg) 60%, var(--bt-bg));
+}
+.lp-tab.is-on {
+  background: var(--soft);
+  color: var(--bt-fg);
+}
+.lp-tab.is-on b {
+  font-weight: 700;
+}
+.lp-pip {
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--bt-accent);
+}
+.lp-more {
+  padding: 0 9px;
+  gap: 9px;
+  background: var(--soft);
+  color: var(--bt-fg);
+}
+.lp-lists {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 6px;
+  background: var(--soft);
+  white-space: nowrap;
+}
+.lp-lists b {
+  font-weight: 700;
+}
+.lp-chev {
+  flex: none;
+  box-sizing: content-box;
+  width: 8px;
+  height: 5px;
+  padding: 0 3px;
+  color: var(--bt-dim);
+}
+/* The filter: its hint dim at the start, how many it lets through and what empties it at the end. The
+   words are 16 px drawn at 13, so a phone does not zoom the page in when the field has the keyboard. */
+.lp-find {
+  flex: none;
+  width: 200px;
+  height: 22px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--lp-field);
+  box-shadow: inset 0 0 0 1px var(--ln);
+  cursor: text;
+}
+.wide-filter .lp-find {
+  width: 260px;
+}
+.lp-find:focus-within {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bt-accent) 80%, transparent);
+}
+.lp-qw {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  position: relative;
+}
+.lp-q {
+  position: absolute;
+  left: 0;
+  top: -1.4px;
+  width: 124.6%;
+  height: 100%;
+  transform: scale(0.8025);
+  transform-origin: 0 50%;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  outline: none;
+  color: var(--bt-fg);
+  caret-color: var(--bt-cursor);
+  font: 400 16px/1 "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+.lp-find > [data-slash] {
+  color: var(--bt-quiet);
+}
+.lp-q::placeholder {
+  color: var(--bt-quiet);
+  opacity: 1;
+}
+.pn .lp-q:focus-visible {
+  outline: none;
+}
+.lp-find > span:not(.lp-qw) {
+  flex: none;
+  white-space: nowrap;
+}
+.pn .lp-unq {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  color: var(--bt-dim);
+}
+.pn .lp-unq:hover {
+  color: var(--bt-fg);
+  background: var(--soft);
+}
+.lp-unq svg {
+  width: 11px;
+  height: 11px;
+}
+.lp-none {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.lp-none b {
+  font-weight: 500;
+}
+/* A button: Refresh, New issue, the ones over an issue, in the bar. 22 high. */
+.lp-btn {
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8.5px;
+  flex: none;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 6px;
+  background: var(--soft);
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    filter 0.15s ease,
+    transform 0.12s ease;
+}
+.lp-btn i {
+  font-style: normal;
+  font-weight: 400;
+  /* A key hint is the ink at 60 % over what is under it (measured in the pictures), not the dim role. */
+  color: color-mix(in srgb, var(--bt-fg) 60%, transparent);
+}
+.lp-refresh,
+.lp-new {
+  display: none;
+}
+.has-refresh .lp-refresh,
+.has-new .lp-new {
+  display: inline-flex;
+}
+.lp-btn--go {
+  background: var(--bt-accent);
+  color: var(--bt-bg);
+  box-shadow: none;
+  font-weight: 600;
+}
+.lp-btn--go i {
+  color: color-mix(in srgb, var(--bt-bg) 58%, transparent);
+  font-weight: 400;
+}
+.pn button.lp-btn:hover {
+  background: var(--ln);
+}
+.pn button.lp-btn--go:hover {
+  background: var(--bt-accent);
+  filter: brightness(1.08);
+}
+.pn button.lp-btn:active {
+  transform: scale(0.96);
+}
+.lp-i {
+  flex: none;
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+.lp-on {
+  fill: color-mix(in srgb, var(--bt-fg) 85%, transparent);
+}
+.lp-off {
+  fill: color-mix(in srgb, var(--bt-fg) 25%, transparent);
+}
+/* The three dots of "no priority" are drawn at 35 %, the unlit bars of a priority at 25 % (measured in the pictures). */
+.lp-nopri {
+  fill: color-mix(in srgb, var(--bt-fg) 35%, transparent);
+}
+.lp-urgent {
+  fill: var(--bt-warning);
+}
+.lp-hole {
+  fill: var(--bt-bg);
+}
+.lp-st--backlog {
+  color: var(--bt-dim);
+}
+.lp-st--todo {
+  color: color-mix(in srgb, var(--bt-fg) 75%, transparent);
+}
+.lp-st--progress {
+  color: var(--bt-warning);
+}
+.lp-st--review {
+  color: var(--bt-success);
+}
+.lp-dot {
+  flex: none;
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+/* The list: groups and rows of 34. */
+.lp-list {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding-bottom: 6px;
+}
+.pn .lp-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 34px;
+  margin-top: 4px;
+  padding: 0 18px 0 19px;
+  white-space: nowrap;
+}
+.lp-group b {
+  font-weight: 700;
+}
+.lp-group.is-shut b {
+  color: var(--bt-dim);
+}
+.lp-tri {
+  flex: none;
+  width: 9px;
+  height: 6px;
+  color: var(--bt-dim);
+  transition: transform 0.2s var(--ease-out);
+}
+.lp-group.is-shut .lp-tri {
+  transform: rotate(-90deg);
+}
+.pn .lp-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 18px);
+  height: 34px;
+  margin: 0 9px;
+  padding: 0 10px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+.lp-row.is-on {
+  background: color-mix(in srgb, var(--bt-accent) 14.2%, var(--bt-bg));
+}
+.lp-row.is-at {
+  background: var(--lp-chosen);
+  box-shadow: inset 0 0 0 1px var(--lp-ring);
+}
+@media (hover: hover) {
+  .lp-row:not(.is-at):not(.is-on):hover,
+  .lp-group:hover {
+    background: var(--softer);
+  }
+}
+/* The box is there on every line, drawn on the cursor's and on all while any is selected: a press on
+   it selects whether it is drawn or not. */
+.lp-box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bt-fg) 45%, transparent);
+}
+.lp-box svg {
+  width: 14px;
+  height: 14px;
+  color: var(--bt-bg);
+  opacity: 0;
+}
+.lp-row.is-at .lp-box,
+.has-picks .lp-box {
+  opacity: 1;
+}
+.lp-box {
+  opacity: 0;
+}
+.lp-row.is-on .lp-box {
+  background: var(--bt-accent);
+  box-shadow: none;
+}
+.lp-row.is-on .lp-box svg {
+  opacity: 1;
+}
+.lp-rid {
+  flex: none;
+  font-size: 13.3px;
+  width: 76px;
+  color: var(--bt-dim);
+}
+.lp-rt {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* A taller clip than the line, the margin giving the room back: a g or a y is not cut at the foot. */
+  padding-bottom: 3px;
+  margin-bottom: -3px;
+}
+.lp-agent {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5.1px;
+  height: 22px;
+  padding: 0 6.7px 0 7.3px;
+  font-size: 13.34px;
+  border-radius: 6px;
+  color: var(--bt-accent);
+  /* The kit's button over a selected row: the ink at 6.5 % for the fill and a line of it at 16 % (measured in the pictures), the words in the accent. */
+  background: color-mix(in srgb, var(--bt-fg) 6.5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bt-fg) 10%, transparent);
+}
+.lp-ring {
+  width: 12px;
+  height: 12px;
+  /* The pen's picture of a turn is taken at some moment of it: the open side of the arc at the lower left (190 to 280 degrees from the top). */
+  transform: translate(-1px, -0.1px) rotate(189deg);
+  animation: lp-turn 1s linear infinite;
+}
+@keyframes lp-turn {
+  to {
+    transform: translate(-1px, -0.1px) rotate(549deg);
+  }
+}
+.lp-labels {
+  flex: none;
+  display: none;
+  gap: 10px;
+  font-size: 12.35px;
+  color: var(--bt-dim);
+}
+.has-labels .lp-labels {
+  display: flex;
+}
+.lp-labels > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lp-at {
+  flex: none;
+  width: 52px;
+  text-align: right;
+  /* The picture puts its glyphs on whole pixels: the space between the month and the day is a pixel wider than the font's. */
+  word-spacing: 1.2px;
+  color: var(--bt-dim);
+}
+/* What stands beside the list, from the top of the page to the line of keys. */
+.lp-side {
+  flex: none;
+  box-sizing: border-box;
+  /* In be57c8a the kit's split lays its 7 point grip over the line and takes no room for it (kit structure.luau: "taking no" room), so the panel is its width and a line of 1; the pictures' divider stands on the panel's first column, 846 at 1280 (843 before). The layout rules in linearpen.js keep the pen's `edge = 7` (sizes.lua at 4defe01 still says so). */
+  width: calc(var(--lp-side, 433px) + 1px);
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  padding: 0 16px 0 17px;
+  overflow: hidden;
+}
+.lp-side::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--ln);
+}
+.is-covered .lp-side {
+  width: 100%;
+  padding-left: 16px;
+}
+.is-covered .lp-side::before {
+  display: none;
+}
+/* Over the whole pane the words run to the padding; beside the list the pen keeps them 22 points short of it. */
+.is-covered .lp-p,
+.is-covered .lp-li,
+.is-covered .lp-near {
+  margin-right: 0;
+}
+.lp-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 13px;
+  height: 22px;
+  white-space: nowrap;
+}
+/* The scroll box runs to the side's edges, its padding being the side's, so that the line under the chips (.lp-rule, which the
+   pen draws from the pane's divider to the window's edge) is not cut at the words' margins. */
+.lp-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  margin: 0 -16px 0 -17px;
+  padding: 0 16px 12px 17px;
+}
+.is-covered .lp-scroll {
+  margin-left: -16px;
+  padding-left: 16px;
+}
+.lp-share {
+  height: 24px;
+  padding-right: 8px;
+}
+.lp-idrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 22px;
+  margin-top: 10px;
+}
+.lp-id {
+  color: var(--bt-dim);
+  /* The pen sets it in its `small` (13); this font is drawn at 0.974 of its size. */
+  font-size: 13.35px;
+}
+.lp-title {
+  margin-top: 1px;
+  padding-bottom: 3px;
+  font-size: 16.43px;
+  line-height: 22px;
+  font-weight: 700;
+  white-space: normal;
+}
+.lp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 7px;
+}
+.lp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 10.3px 0 10px;
+  /* The picture's chips are a few tenths wider than the browser's (it rounds each text up to half a pixel: the chip's right edge lands a pixel further at 1x on four of eight); 0.3 more width, taken back from the gap, so the next chip stays where it stood. */
+  margin-right: -0.3px;
+  border-radius: 7px;
+  background: var(--soft);
+  white-space: nowrap;
+  font-size: 13.34px;
+}
+.lp-chip .lp-chev {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+}
+.lp-chip .lp-i {
+  width: 14px;
+  height: 14px;
+  color: color-mix(in srgb, var(--bt-fg) 75%, transparent);
+}
+.lp-chip .lp-st--progress {
+  color: var(--bt-warning);
+}
+.lp-chip .lp-st--review {
+  color: var(--bt-success);
+}
+.lp-chip .lp-st--backlog {
+  color: var(--bt-dim);
+}
+.lp-chip.is-unset {
+  color: var(--bt-dim);
+}
+.lp-rule {
+  height: 1px;
+  margin: 14px -16px 0 -16px;
+  background: var(--ln);
+}
+.lp-near {
+  margin-top: 13px;
+  margin-right: 4.5px;
+}
+.lp-near > span {
+  font-size: 13.3px;
+  padding-left: 1px;
+  display: grid;
+  grid-template-columns: 96px 22px 67px minmax(0, 1fr);
+  align-items: center;
+  height: 26px;
+  white-space: nowrap;
+}
+.lp-near u {
+  text-decoration: none;
+  color: var(--bt-dim);
+}
+.lp-near s {
+  text-decoration: none;
+  color: var(--bt-dim);
+  display: flex;
+  margin-left: -3px;
+}
+.lp-near em {
+  font-style: normal;
+  color: var(--bt-dim);
+}
+.lp-pr {
+  /* A pixel right of where the flow puts it: the picture's two poles stand on the columns after. */
+  position: relative;
+  left: 1px;
+  width: 14px;
+  height: 14px;
+  color: color-mix(in srgb, var(--bt-fg) 75%, transparent);
+}
+.lp-p {
+  font-size: 13.83px;
+  margin-top: 14px;
+  margin-right: 22px;
+  line-height: 16px;
+  white-space: normal;
+  color: var(--bt-fg);
+}
+.lp-p + .lp-p {
+  margin-top: 7px;
+}
+.lp-h {
+  font-weight: 700;
+  color: var(--bt-fg);
+}
+.lp-li {
+  font-size: 13.83px;
+  display: flex;
+  gap: 8px;
+  margin-top: 3.5px;
+  margin-right: 22px;
+  padding-left: 7px;
+  line-height: 16px;
+  white-space: normal;
+  color: var(--bt-fg);
+}
+.lp-h + .lp-li {
+  margin-top: 8px;
+}
+.lp-li::before {
+  content: "";
+  flex: none;
+  width: 5.6px;
+  height: 5.6px;
+  margin-top: 6.7px;
+  border-radius: 50%;
+  background: var(--bt-dim);
+}
+.lp-code {
+  padding: 0;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--bt-fg) 8%, transparent);
+}
+.lp-acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+.lp-acts .lp-btn {
+  font-size: 13.83px;
+  height: 22px;
+  gap: 9px;
+}
+.lp-acts .lp-sh {
+  width: 0.58em;
+}
+/* The pen's button is 22 high with a 1 px border round 8 of padding (kit.lua button: h 22, px 8, border 1, gap 9); the pictures' boxes are 139 and 166 wide (863-1001, 1010-1175 at 1x). */
+.lp-acts .lp-btn:first-child {
+  padding-right: 8px;
+}
+.lp-acts .lp-btn:last-child {
+  padding: 0 10px;
+  gap: 8px;
+}
+.lp-acts .lp-btn i {
+  font-size: 12.84px;
+}
+.lp-caps {
+  margin-top: 21px;
+  font-size: 12.35px;
+  line-height: 12px;
+  color: var(--bt-dim);
+}
+.lp-caps span {
+  margin-left: 8.5px;
+}
+.lp-c {
+  margin-top: 18px;
+  line-height: 16px;
+}
+.lp-caps + .lp-c {
+  margin-top: 17.5px;
+}
+.lp-c .pn-dim {
+  font-size: 12.35px;
+}
+.lp-c + .lp-c {
+  margin-top: 13px;
+}
+.lp-c b {
+  font-size: 13.1px;
+  font-weight: 700;
+}
+.lp-c .lp-p {
+  margin-top: 5.5px;
+}
+.lp-comment {
+  margin-top: 15.5px;
+  box-sizing: border-box;
+  height: 76px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 9.5px 9px 0 9.5px;
+  border-radius: 7px;
+  background: var(--lp-field);
+  box-shadow: inset 0 0 0 1px var(--ln);
+  color: var(--bt-quiet);
+}
+.lp-hint {
+  font-size: 13.83px;
+  line-height: 16px;
+  padding-top: 0.5px;
+}
+.lp-comment .lp-key {
+  color: var(--bt-dim);
+  font-size: 11.86px;
+  /* The pen's keys stand 4.8 from the box's top, 8 from its right edge less a pixel (1x: centre 712.8 against the browser's 715.7). */
+  margin: -2px 0.4px 0 0;
+}
+.lp-comment kbd {
+  font-weight: 400;
+  background: var(--lp-cap);
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 2px 4px 0;
+  box-sizing: border-box;
+  /* The kit's key cap: text 10.5 (its `tiny`), 4 each side, 16 at the least; the font here is drawn at 0.974 of its size. */
+  font-size: 10.78px;
+  line-height: 1;
+}
+/* Work on: the form in the place of the issue. */
+/* `.pn b` (600) is more specific than a lone class, so the 700 this line had was never in force: the pen's title is 15 pt at 700. */
+.pn .lp-wt {
+  font-size: 15.4px;
+  font-weight: 700;
+}
+.lp-sub {
+  flex: none;
+  margin-top: 7px;
+  color: var(--bt-fg);
+}
+.lp-rule--form {
+  flex: none;
+  margin-top: 14.5px;
+}
+.lp-form {
+  padding-top: 4.8px;
+}
+.lp-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 26px;
+  margin-top: 6px;
+  white-space: nowrap;
+}
+.lp-field > span:first-child {
+  flex: none;
+  width: 66px;
+  font-size: 13.05px;
+  color: var(--bt-dim);
+}
+.lp-field .pn-seg {
+  padding: 2px 1.75px;
+  position: relative;
+  top: 0.6px;
+}
+.lp-field .pn-seg > * {
+  box-sizing: border-box;
+  height: 16px;
+  padding: 2.5px 10.6px 0;
+  font-weight: 500;
+}
+/* What is chosen sits in the group as a second wash of the same ink (6.4 % over 6.4 %), in bold. */
+.lp-field .pn-seg > .is-on {
+  background: var(--soft);
+  font-weight: 600;
+}
+.lp-field--prompt {
+  align-items: flex-start;
+  height: auto;
+  margin-top: 8.7px;
+}
+.lp-field--prompt > span:first-child {
+  padding-top: 11.6px;
+}
+/* Three options (Agent): the picture puts the second word and the track's end a pixel on, twice. */
+.lp-field .pn-seg > :nth-child(2):not(:last-child) {
+  padding-left: 11.6px;
+}
+.lp-field .pn-seg > :nth-child(3):last-child {
+  padding-right: 11.6px;
+}
+.lp-prompt {
+  flex: 1;
+  box-sizing: border-box;
+  min-height: 38px;
+  padding: 9px 8px 9px 9px;
+  border-radius: 7px;
+  position: relative;
+  isolation: isolate;
+  color: var(--bt-quiet);
+  white-space: normal;
+  line-height: 16px;
+}
+/* The pen's box stands half a pixel lower than a whole row (the picture's top and bottom edges are two rows each, at 44-49 of the ring's
+   75, not one bright row), so its ground and ring are drawn on a layer moved by half a pixel; the words and the caret stay where they were. */
+.lp-prompt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 5.5px;
+  box-sizing: border-box;
+  border: 1px solid var(--ln);
+  background: var(--lp-field);
+  background-clip: padding-box;
+  transform: translateY(0.5px);
+}
+.lp-prompt em {
+  font-style: normal;
+}
+.lp-prompt.is-typed {
+  min-height: 76px;
+  color: var(--bt-fg);
+}
+.lp-prompt.is-typed::after {
+  border-color: var(--lp-ring);
+}
+/* In the short window the picture's box stands at the other half: its top and bottom edges are at 196.5 and 234.5. */
+.is-short .lp-prompt::after {
+  transform: translateY(-0.5px);
+}
+/* The line the caret is in is a shade lighter. */
+.lp-prompt.is-typed::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 9px;
+  height: 19px;
+  background: color-mix(in srgb, var(--bt-fg) 5%, transparent);
+}
+.lp-prompt.is-typed > * {
+  position: relative;
+}
+.lp-caret {
+  display: inline-block;
+  width: 2px;
+  height: 18px;
+  margin: 0 0 -4.5px 0;
+  background: var(--bt-cursor);
+  /* The picture's caret covers 0.25, 1 and 0.75 of three columns: two pixels wide, a quarter pixel to the left. */
+  transform: translateX(-0.25px);
+}
+.is-short .lp-form {
+  padding-top: 8.4px;
+}
+.is-short .lp-field {
+  margin-top: 2px;
+}
+.is-short .lp-field--prompt {
+  margin-top: 6.1px;
+}
+.is-short .lp-start {
+  margin-top: 12px;
+}
+.lp-start {
+  margin-top: 21.4px;
+  height: 22px;
+  padding: 0 9px;
+  gap: 8.5px;
+}
+.lp-start i {
+  font-size: 12.4px;
+}
+/* The line under the page: the keys, or the bar of the selection. */
+.lp-foot {
+  flex: none;
+  height: 22.5px;
+  display: flex;
+  background: var(--lp-surface);
+  font-size: 11.78px;
+  /* The words under the page: the picture's rasterizer puts 7 to 11 % less ink in these dim words than Chrome's does at 400 (eight words measured); the faces are variable, so 360 brings the mass to within -1 and +4 % of the picture's (size, colour and advance are the pen's: 11.5 pt, `dim`, the same runs). */
+  font-weight: 360;
+  color: var(--bt-dim);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.lp-keys,
+.lp-bar {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 12px;
+}
+/* The space that pushes the last key to the right edge takes no gap of its own: with no room left the last key follows its neighbour a gap away. */
+.lp-keys > .pn-sp {
+  margin-left: -16px;
+}
+.lp-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+.lp-foot kbd {
+  font-weight: 400;
+  background: var(--lp-cap);
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 2px 4px 0;
+  box-sizing: border-box;
+  font-size: 10.78px;
+  line-height: 1;
+}
+.lp-key.is-chord kbd + kbd {
+  margin-left: -3px;
+}
+/* ⇧ drawn (linearpen.js SHIFT): as high as a capital of the text it stands in. */
+.lp-sh {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.56em;
+  vertical-align: 0;
+}
+.lp-btn i .lp-sh + *,
+.lp-btn i .lp-sh {
+  flex: none;
+}
+.pn button.lp-key:hover {
+  color: var(--bt-fg);
+}
+.lp-bar {
+  gap: 6px;
+  padding: 0 8px;
+}
+.lp-bar b {
+  font-size: 13px;
+  margin-right: 6px;
+  color: var(--bt-accent);
+  font-weight: 700;
+}
+.lp-bar .lp-btn {
+  font-weight: 600;
+  font-size: 12.35px;
+  height: 18px;
+  gap: 6.5px;
+  padding: 0 8.8px;
+  border-radius: 5px;
+  background: var(--soft);
+  color: var(--bt-fg);
+}
+@container pn (min-width: 760px) {
+  .lp-bar {
+    padding-right: 7px;
+  }
+  /* The right group (More, Clear): the picture's boxes stand a pixel further right than the words they hold (More 1120-1184 round words at 1127-1177, Clear 1191-1271 round 1198-1263 at 1x). */
+  .lp-bar .pn-sp ~ .lp-btn:not(:last-child) {
+    padding-left: 7.8px;
+    margin-right: -1px;
+  }
+  .lp-bar .pn-sp ~ .lp-btn:last-child {
+    padding: 0 9.8px 0 8.8px;
+  }
+  /* The left group's last two boxes (the page shows all six): the picture's Project ends at 546 and its Cycle runs 553-627 at 1x (be57c8a's pictures). */
+  .lp-bar > .lp-btn:nth-child(6):not(.pn-sp ~ *),
+  .lp-bar > .lp-btn:nth-child(7):not(.pn-sp ~ *) {
+    padding-right: 7.8px;
+  }
+}
+@container pn (max-width: 759px) {
+  .lp-bar .pn-sp ~ .lp-btn:last-child {
+    padding-left: 7.8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-ring {
+    animation: none;
+  }
+}

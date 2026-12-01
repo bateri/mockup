@@ -1,0 +1,431 @@
+/* ── toppen ──
+   After toppen/docs/overview.png: the sizes are the pen's (a card 214 high with its dots 5 apart, the table's columns
+   240/72/100/84/96/78/80/92, a row 26, the line of keys 22), its words 12.5 and 13 points at 0.988 of a px each,
+   its tokens the shot palette's (a card and the table are Raised(1), a band Raised(1.75), the chosen row the selection). */
+.pn--top {
+  box-sizing: border-box;
+  padding: 12px 12px 0;
+  gap: 10px;
+  font-size: 12.34px;
+  --ln: color-mix(in srgb, var(--bt-fg) 18%, var(--bt-bg));
+  --r1: color-mix(in srgb, var(--bt-fg) 4%, var(--bt-bg));
+  --r2: color-mix(in srgb, var(--bt-fg) 7%, var(--bt-bg));
+  --r3: color-mix(in srgb, var(--bt-fg) 10%, var(--bt-bg));
+  --r4: color-mix(in srgb, var(--bt-fg) 12%, var(--bt-bg));
+}
+.pn--top .pn-keys {
+  margin: 0 -12px;
+  height: 22px;
+  gap: 15.4px;
+  padding: 0 11.6px 0 12px;
+  border-top: 0;
+  background: var(--r1);
+  font-size: 11.86px;
+}
+.pn--top .pn-keys kbd {
+  padding: 3px 5px;
+  font-size: 10.37px;
+  background: var(--r4);
+}
+.pn--top .pn-keys > * {
+  gap: 5px;
+}
+.pn--top .pn-keys kbd + kbd {
+  margin-left: -3px;
+}
+.tp-cards {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  /* The picture's five cards are 243 wide in 1280 (12 at the left, 13 at the right): 1255 of the 1256, not 243.2 each. */
+  padding-right: 1px;
+}
+.tp-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* The card's border takes room in its box as the padding does (kit 95067f0): what is in it stands a point further in on every side and the box stays the size it was, so a point more at the top, left and right and one less at the bottom. */
+  padding: 15px 15px 13px;
+  border-radius: 10px;
+  background: var(--r1);
+}
+/* The picture sets the title, the sub line and the three figures a pixel higher than the line boxes put them. */
+.tp-card__h > *,
+.tp-card__s,
+.tp-card__st > span {
+  position: relative;
+  top: -1px;
+}
+.tp-card__h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 18px;
+  font-size: 12.84px;
+}
+.tp-card__h b {
+  color: var(--tone);
+  font-weight: 700;
+}
+.tp-card__s {
+  height: 14px;
+  line-height: 14px;
+  font-size: 11.86px;
+}
+.tp-card__n {
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
+  height: 34px;
+  line-height: 37px;
+}
+.tp-card__n strong {
+  position: relative;
+  top: -3px;
+  font-size: 29px;
+  font-weight: 650;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.tp-card__n span {
+  position: relative;
+  top: -2px;
+  margin-left: 1.5px;
+  color: var(--bt-dim);
+  font-size: 14.3px;
+}
+.tp-card__n .pn-pill {
+  margin-left: auto;
+  align-self: center;
+  display: inline-grid;
+  align-items: center;
+  height: 18px;
+  padding: 0 6.1px;
+  border-radius: 5px;
+  font-size: 10.8px;
+  font-weight: 600;
+  line-height: 1;
+}
+.tp-card__st {
+  /* Like the graph, the three figures are laid out over the width the card had (215), a point on: two past the right edge of what is inside. */
+  margin-right: -2px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  height: 32px;
+  font-size: 11.36px;
+  font-weight: 600;
+}
+.tp-card__st span {
+  display: block;
+  line-height: 14px;
+  white-space: nowrap;
+}
+.tp-card__st u {
+  display: block;
+  color: var(--bt-quiet);
+  font-size: 10.7px;
+  font-weight: 400;
+}
+.tp-graph {
+  flex: none;
+  /* The graph's box keeps its width and moves a point right with the rest (27-242 where it stood on 26-241): the card's padding is a point more on both sides, so it runs two past the right edge of what is inside. */
+  margin-right: -2px;
+  box-sizing: border-box;
+  height: 64px;
+  padding: 8.5px 6px 5.5px 4.5px;
+  border-radius: 4.5px;
+  overflow: hidden;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  background:
+    radial-gradient(
+        circle at 2.25px 2.8px,
+        color-mix(in srgb, var(--tone) 18%, transparent) 0.7px,
+        transparent 1.55px
+      )
+      0 0 / 5px 5px,
+    color-mix(in srgb, var(--tone) 8%, transparent);
+  background-origin: content-box, border-box;
+  background-clip: content-box, border-box;
+}
+.tp-graph i {
+  position: relative;
+  flex: none;
+  width: 5px;
+  height: calc(var(--v) * 5px);
+}
+/* A column is two layers of dots, drawn once each (a dot drawn twice is heavier at its soft edge): the part above the lower line
+   (`--lo` dots, none when the card has one line) in the upper line's colour, and the part both lines reach in the lower one's. */
+.tp-graph i::before,
+.tp-graph i::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 3.1px 2.8px, var(--lc, var(--tone)) 0.7px, transparent 1.55px) 0 100% / 5px 5px;
+}
+.tp-graph i::before {
+  top: 0;
+  background-image: radial-gradient(circle at 3.1px 2.8px, var(--hc, var(--tone)) 0.7px, transparent 1.55px);
+  -webkit-mask-image: linear-gradient(to top, transparent calc(var(--lo, var(--v)) * 5px), #000 0);
+  mask-image: linear-gradient(to top, transparent calc(var(--lo, var(--v)) * 5px), #000 0);
+}
+.tp-graph i::after {
+  height: calc(var(--lo, var(--v)) * 5px);
+}
+.tp-bars {
+  display: none;
+  flex: none;
+  padding: 2px 6px 0;
+}
+.tp-bars > div {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) 32px minmax(0, 0.42fr);
+  align-items: center;
+  column-gap: 10px;
+  height: 22px;
+}
+.tp-bars b {
+  font-weight: 400;
+}
+.tp-bars em {
+  text-align: right;
+  color: var(--bt-dim);
+  font-variant-numeric: tabular-nums;
+}
+.tp-bars__t {
+  grid-column: 2 / -1;
+}
+.tp-bars__t em {
+  color: inherit;
+}
+.tp-bar {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--soft);
+  overflow: hidden;
+}
+.tp-bar s {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--bt-accent);
+  transition: width 0.4s ease;
+}
+.tp-table {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 2px;
+  border-radius: 10px;
+  background: var(--r1);
+  overflow: hidden;
+}
+.tp-tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 7.5px;
+  height: 44px;
+  padding: 0 10px 0 9px;
+}
+.pn--top .pn-seg {
+  box-sizing: border-box;
+  height: 20px;
+  align-items: center;
+  /* The picture's track is 20px high and its chosen pill sits 2px inside it, all round, in one fill (no ring of another tone). */
+  padding: 0 2px;
+  border-radius: 7px;
+  border: 0;
+  box-shadow: none;
+  background: var(--r3);
+}
+.pn--top .pn-seg > * {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 10.9px;
+  border-radius: 6px;
+  font-size: 12.84px;
+  font-weight: 400;
+  line-height: 1;
+}
+.pn--top .tp-shape > * {
+  padding: 0 11.07px;
+}
+/* One pixel less after the last word brings the words of the track within a pixel of the picture's (they were 1-2 left); the track's right edge stays a pixel right of the picture's. */
+.pn--top .tp-shape {
+  padding-right: 1px;
+}
+.pn--top .pn-seg > .is-on {
+  background: var(--r4);
+  color: var(--bt-fg);
+  font-weight: 600;
+}
+.tp-tools .pn-field {
+  flex: 0 1 480px;
+  color: var(--bt-quiet);
+  box-sizing: border-box;
+  height: 22px;
+  padding: 0 8px;
+  gap: 5.5px;
+  border-radius: 6px;
+  box-shadow: none;
+  border: 1px solid var(--ln);
+  background: color-mix(in srgb, var(--bt-fg) 9%, var(--bt-bg));
+}
+.tp-tools .pn-field .pn-ic {
+  position: relative;
+  top: -0.7px;
+  width: 15px;
+  height: 15px;
+  margin: 0 0.5px 0 -1.5px;
+  stroke-width: 1.35;
+}
+.tp-ph {
+  white-space: pre;
+  overflow: hidden;
+  font-size: 12.8px;
+}
+.tp-count {
+  margin-left: 1.5px;
+  font-size: 12.84px;
+}
+.tp-shape {
+  margin-right: -1px;
+}
+.tp-grid {
+  display: grid;
+  grid-template-columns: 240px 72px 100px 84px 96px 78px 80px 92px minmax(0, 1fr);
+  align-items: center;
+  padding-right: 2px;
+  font-size: 12.84px;
+}
+.tp-grid > * {
+  padding: 0 8px;
+}
+.tp-th {
+  flex: none;
+  height: 31px;
+  box-sizing: border-box;
+  color: var(--bt-dim);
+  font-size: 12.6px;
+  font-weight: 650;
+  border-bottom: 1px solid var(--ln);
+}
+.tp-th button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  min-width: 0;
+  transition: color 0.15s ease;
+}
+.tp-th button::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 8px;
+  bottom: 9px;
+  width: 1px;
+  background: color-mix(in srgb, var(--bt-fg) 12%, var(--bt-bg));
+}
+.tp-th button:hover {
+  color: var(--bt-fg);
+}
+.tp-th svg {
+  display: none;
+  width: 12px;
+  height: 12px;
+  margin-right: 0;
+  stroke-width: 1.55;
+  color: var(--bt-accent);
+  transition: transform 0.2s var(--ease-out);
+}
+.tp-th .is-on svg {
+  display: block;
+}
+.tp-th .is-up svg {
+  transform: rotate(180deg);
+}
+.tp-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.pn .tp-tr {
+  width: 100%;
+  height: 26px;
+  font-variant-numeric: tabular-nums;
+}
+.tp-tr:nth-child(even) {
+  background: var(--r2);
+}
+.tp-tr > span {
+  position: relative;
+  top: -2px;
+  line-height: 26px;
+}
+/* A cell that is cut (`.pn-cut`) carries a -3px bottom margin that sits its text 1.5px lower than its neighbours' in the grid row. */
+.tp-tr > span:not(.pn-cut) {
+  top: 0;
+}
+.tp-name {
+  font-weight: 600;
+}
+.tp-tr.is-sel {
+  background: var(--bt-selection);
+}
+@media (hover: hover) {
+  .tp-tr:not(.is-sel):hover {
+    background: var(--r3);
+  }
+}
+@container pn (max-width: 900px) {
+  .tp-card__st,
+  .tp-card__h span,
+  .tp-os,
+  .tp-k {
+    display: none;
+  }
+  .tp-card {
+    padding: 11px;
+  }
+  .tp-card__n strong {
+    font-size: 24px;
+  }
+  .tp-grid {
+    grid-template-columns: minmax(0, 1.5fr) 72px minmax(0, 0.95fr) 84px 96px 78px 80px 92px;
+  }
+  .tp-grid > :nth-child(9) {
+    display: none;
+  }
+}
+@container pn (max-width: 600px) {
+  .tp-cards,
+  .tp-shape,
+  .tp-load,
+  .tp-every {
+    display: none;
+  }
+  .tp-bars {
+    display: block;
+  }
+  .tp-tools .pn-field {
+    flex: 1 1 60px;
+  }
+  .tp-grid {
+    grid-template-columns: minmax(0, 1.4fr) 56px minmax(0, 1fr) 70px 80px;
+  }
+  .tp-grid > :nth-child(n + 6) {
+    display: none;
+  }
+}
