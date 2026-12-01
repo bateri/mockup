@@ -362,7 +362,7 @@ const THREADS = {
       ['ada', 'now', 'Both is right. Say which comes first in the doc comment.', 'pending']] }
   ]
 };
-// The comment added on lines 45 to 47 (`rv-comment`), once it is in your review.
+// The comment added on lines 45 to 47 (`diff-comment`), once it is in your review.
 const ADDED = { line: 47, from: 45, side: 'R', items: [['ada', 'now', 'events_after holds a cursor open for the whole export. What happens to it when the client goes away?', 'pending']] };
 
 // ── what each moment shows: the pictures of ghpen/docs, by name ──

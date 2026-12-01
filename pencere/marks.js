@@ -1,7 +1,7 @@
 // The marks the pens carry on a tab and in a pane's title. dockerpen's and textpen's the mockup
-// knows (bateri/icons.js); toppen's four bars and pickpen's three lines are here, at the measures of
-// tools/icon.mjs in their repos (from the 24 box to the 12 one). Their colours are in the site's
-// stylesheet (--pp-toppen, --pp-pickpen: one for a dark ground, one for a light). sqlpen carries
+// knows (bateri/icons.js); toppen's four bars, pickpen's three lines, linearpen's ring and ghpen's pull request are
+// here, at the measures of tools/icon.mjs in their repos (from the 24 box to the 12 one, where it was not drawn in it). Their colours are in the site's
+// stylesheet (--pp-toppen, --pp-pickpen, --pp-linearpen, --pp-ghpen: one for a dark ground, one for a light). sqlpen carries
 // no picture of its own: it wears bateri's database mark.
 // bateri's own scripts set up BM; a page that already has them (the stage) is not given them twice.
 if (!globalThis.BM?.ICONS) {
@@ -16,11 +16,18 @@ BM.ICONS.pickpen = { lines: ["M3.5 1.75h5", "M2.25 4h7.5a1.25 1.25 0 0 1 1.25 1.
 // at 0.65, the tick whole, both 1.35 wide, already in the 12-unit box).
 BM.ICONS.linearpen = { lines: [["M6 1.7A4.3 4.3 0 1 0 6 10.3A4.3 4.3 0 1 0 6 1.7Z", 1.35, "var(--pp-linearpen, var(--bt-ansi5))", 0.65], ["M4 6.2l1.4 1.4 2.7-3", 1.35, "var(--pp-linearpen, var(--bt-ansi5))", 1]] };
 
-// ghpen's mark: a pull request, in the green of an open one (--bt-ansi2).
+// ghpen's mark: a pull request, two commits on a line and the branch that comes back to it (ghpen/tools/icon.mjs: three rings of
+// radius 1.25 at (3.4, 2.4), (3.4, 9.6) and (8.6, 9.6), the line between the first two, the branch with its corner and its arrow,
+// all strokes 1.3 wide and whole, already in the 12-unit box). Its colour is --pp-ghpen where a site sets it (#3fb950 on a dark
+// ground, #1a7f37 on a light one, the icon's own), else the theme's green.
+const GH = "var(--pp-ghpen, var(--bt-ansi2))";
 BM.ICONS.ghpen = { lines: [
-  ["M3.6 3.4V8.6", 1.35, "var(--bt-ansi2)", 0.65],
-  ["M3.6 1.3A1.05 1.05 0 1 0 3.6 3.4A1.05 1.05 0 1 0 3.6 1.3ZM3.6 8.6A1.05 1.05 0 1 0 3.6 10.7A1.05 1.05 0 1 0 3.6 8.6ZM8.6 8.6A1.05 1.05 0 1 0 8.6 10.7A1.05 1.05 0 1 0 8.6 8.6Z", 1.35, "var(--bt-ansi2)", 1],
-  ["M8.6 8.6V5C8.6 3.9 8 3.3 6.9 3.3H5.7M7 2 5.7 3.3 7 4.6", 1.35, "var(--bt-ansi2)", 0.65],
+  ["M3.4 1.15A1.25 1.25 0 1 0 3.4 3.65A1.25 1.25 0 1 0 3.4 1.15Z", 1.3, GH, 1],
+  ["M3.4 8.35A1.25 1.25 0 1 0 3.4 10.85A1.25 1.25 0 1 0 3.4 8.35Z", 1.3, GH, 1],
+  ["M8.6 8.35A1.25 1.25 0 1 0 8.6 10.85A1.25 1.25 0 1 0 8.6 8.35Z", 1.3, GH, 1],
+  ["M3.4 3.65V8.35", 1.3, GH, 1],
+  ["M8.6 8.35V5.2Q8.6 3.6 7 3.6H5.8", 1.3, GH, 1],
+  ["M6.9 2.5 5.8 3.6 6.9 4.7", 1.3, GH, 1],
 ] };
 
 // A pen's name, then its mark's name.
