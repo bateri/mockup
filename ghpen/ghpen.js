@@ -1575,7 +1575,8 @@ function footKeys(g, covered) {
 // ── the pen ──
 // One page: its own state (the moment's, changed by `show`), drawn into its own element. The element has the size its host gives it.
 export function ghpen(stage, moment) {
-  const state = { ...(MOMENTS[moment] && MOMENTS[moment].state) };
+  // A host that names no moment (or one the page does not know) has the lists, as the first of the pictures.
+  const state = { ...(MOMENTS[moment] || PICTURES['prs-list']).state };
   const el = h('div', null, { class: 'gp', 'data-ghpen': '1' });
   function draw() {
     const W = el.clientWidth, H = el.clientHeight;
