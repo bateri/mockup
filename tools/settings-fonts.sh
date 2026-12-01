@@ -52,4 +52,11 @@ print("// every ss/cv/zero feature, its own name and the characters it changes."
 print("globalThis.BS = globalThis.BS || {};")
 print("BS.FONT_FEATURES = " + json.dumps({r["family"]: {"liga": r["liga"], "features": r["features"]} for r in rows}, ensure_ascii=False, indent=0) + ";")
 ' > "$OUT/font-features.js"
-ls -la "$OUT"
+# Every embedded font travels with its own license (OFL 1.1, section 2: the copyright notice and
+# the license go with each copy), so the licenses are copied from the same checkout.
+mkdir -p "$OUT/licenses"
+for fam in JetBrainsMono FiraCode CascadiaCode MonaspaceNeon GeistMono MapleMono IBMPlexMono ObelMono; do
+  cp "$SRC/$fam/OFL.txt" "$OUT/licenses/$fam-OFL.txt"
+done
+cp "$SRC/SymbolsNerdFontMono/LICENSE" "$OUT/licenses/SymbolsNerdFont-LICENSE.txt"
+ls -la "$OUT" "$OUT/licenses"

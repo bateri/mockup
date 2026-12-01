@@ -291,3 +291,7 @@ The script copies an example program (`tools/dump_themes.rs`) into the checkout 
 ## Trials
 
 A design change is tried without copying the base: it is one file under `<project>/variants/` (see `bateri/variants/README.md`). It opens beside the base design for comparison.
+
+## License
+
+The mockup is under the Apache License 2.0 (`LICENSE`). The fonts embedded for the Settings window keep their own licenses, one file per family in `bateri/settings/licenses/` (`bateri/settings/README.md`).

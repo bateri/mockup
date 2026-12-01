@@ -21,4 +21,4 @@ URL for a screenshot: `../../settings.html#s=font-obel&c=dark`, `#p=apps&c=light
 
 ## License
 
-The eight code fonts are under the SIL Open Font License 1.1 (`licenses/OFL.txt`; each family's own copyright line is in the bateri repo at `assets/fonts/{Family}/OFL.txt`) and are embedded unmodified. Symbols Nerd Font is MIT (`licenses/SymbolsNerdFont-LICENSE.txt`); the icon sets inside it keep their own licenses.
+The eight code fonts are under the SIL Open Font License 1.1 and are embedded unmodified. Each family's license, with its own copyright line and any Reserved Font Name, is in `licenses/{Family}-OFL.txt`, copied from bateri's `assets/fonts/{Family}/OFL.txt` by `tools/settings-fonts.sh`. Symbols Nerd Font is MIT (`licenses/SymbolsNerdFont-LICENSE.txt`); the icon sets inside it keep their own licenses.
