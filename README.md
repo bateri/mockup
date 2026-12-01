@@ -30,7 +30,7 @@ Everything in it is made up: the people, machines, projects and agents' words in
   - **Variant**: opens a design trial next to the base design.
   - **Design kit**: opens and closes the kit in the active window (below).
 - **`settings.html`**: the Settings window on its own, with scenarios and font specimens in the real fonts (`bateri/settings/README.md`).
-- **A pen** (`linearpen`, `ghpen`): `stage.html?pen=linearpen&moment=issue`, a pen of this folder in the window; `&bare=1&w=1280&h=800` the pen alone. A pen's page loads modules, so it is served, not opened from disk: `make serve`, then `http://127.0.0.1:8080/stage.html?pen=…`.
+- **A pen** (`linearpen`, `ghpen`): `stage.html?pen=linearpen&moment=issue`, a pen of this folder in the window; `&bare=1&w=1280&h=800` the pen alone (ghpen's moments also answer `&gp=<name>`, the name they had in the design sets). A pen's page loads modules, so it is served, not opened from disk: `make serve`, then `http://127.0.0.1:8080/stage.html?pen=…`.
 - **`stage.html`**: one window filling the page; other pages use it in an iframe. The URL sets it up:
   `stage.html?data=demo&theme=nord&pad=0&settings={"appearance.tab_position":"top"}&variant=bateri/example-taller-rows`.
 
@@ -177,9 +177,10 @@ pencere/        what the pens share: kit.js (element builder, icons, key caps), 
                   pens.css (what they share: the tokens and the base of a pen's page), stage-pen.js (puts a pen's module in the stage)
 <pen>/          a pen's own folder: <pen>.js is its drawing (an ES module, `export function <pen>(stage, moment)`
                   and `export const MOMENTS`, named like the pictures in the pen's docs/; the element of textpen also answers
-                  `show(state)`, which a page that plays the pen drives it by); ghpen.js is a classic
-                  `BM.Page` file; <pen>.css is its own looks (the module does not import it: a page links
-                  pencere/pens.css and then the <pen>.css of only the pens it shows); its trials are in <pen>/variants/
+                  `show(state)`, which a page that plays the pen drives it by, and so does ghpen's); <pen>.css is its own
+                  looks (the module does not import it: a page links pencere/pens.css and then the <pen>.css of only the
+                  pens it shows); its trials are in <pen>/variants/ (ghpen's moments that no picture is named for, and the
+                  names its moments had, are in variants/moments.js: only the stage loads that, so a site does not carry it)
 compare/bateri/ the mockup's side of the comparison with the app
 tools/          the checks, the moments, the theme dump, screenshots, the theme sweep
 ```

@@ -16,8 +16,15 @@ BM.ICONS.pickpen = { lines: ["M3.5 1.75h5", "M2.25 4h7.5a1.25 1.25 0 0 1 1.25 1.
 // at 0.65, the tick whole, both 1.35 wide, already in the 12-unit box).
 BM.ICONS.linearpen = { lines: [["M6 1.7A4.3 4.3 0 1 0 6 10.3A4.3 4.3 0 1 0 6 1.7Z", 1.35, "var(--pp-linearpen, var(--bt-ansi5))", 0.65], ["M4 6.2l1.4 1.4 2.7-3", 1.35, "var(--pp-linearpen, var(--bt-ansi5))", 1]] };
 
+// ghpen's mark: a pull request, in the green of an open one (--bt-ansi2).
+BM.ICONS.ghpen = { lines: [
+  ["M3.6 3.4V8.6", 1.35, "var(--bt-ansi2)", 0.65],
+  ["M3.6 1.3A1.05 1.05 0 1 0 3.6 3.4A1.05 1.05 0 1 0 3.6 1.3ZM3.6 8.6A1.05 1.05 0 1 0 3.6 10.7A1.05 1.05 0 1 0 3.6 8.6ZM8.6 8.6A1.05 1.05 0 1 0 8.6 10.7A1.05 1.05 0 1 0 8.6 8.6Z", 1.35, "var(--bt-ansi2)", 1],
+  ["M8.6 8.6V5C8.6 3.9 8 3.3 6.9 3.3H5.7M7 2 5.7 3.3 7 4.6", 1.35, "var(--bt-ansi2)", 0.65],
+] };
+
 // A pen's name, then its mark's name.
-export const MARK = { toppen: "toppen", dockerpen: "dockerpen", sqlpen: "db", textpen: "textpen", pickpen: "pickpen", linearpen: "linearpen" };
+export const MARK = { toppen: "toppen", dockerpen: "dockerpen", sqlpen: "db", textpen: "textpen", pickpen: "pickpen", linearpen: "linearpen", ghpen: "ghpen" };
 
 // The same mark as text: put in place when a page is built (the pills and cards of the list page),
 // so it shows without waiting for a script. Its colours are CSS variables (--bt-*, --pp-*): the
