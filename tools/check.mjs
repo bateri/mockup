@@ -6,7 +6,7 @@
 //   english   no Turkish letter and no Turkish function word in any text file
 //   pages     every file a page loads exists; every page of tools/moments.txt opens in headless Chrome with no
 //             uncaught error, no console error, no failed load and no "no variant" warning
-//             (a page that has not finished loading in 15 s, or a command Chrome does not answer in 20 s, fails by the
+//             (a page that has not finished loading in 60 s, or a command Chrome does not answer in 60 s, fails by the
 //             page's name; the run ends if four commands go unanswered)
 //   --push    (the pre-push hook) the same two scans over every object about to be pushed, not the working tree
 //
@@ -175,7 +175,7 @@ async function openPages(list) {
   };
   // A command Chrome does not answer (a page whose main thread is busy does not answer the one that closes it) is
   // dropped after COMMAND_MS and named, so one page cannot hold the whole check.
-  const COMMAND_MS = 20000;
+  const COMMAND_MS = 60000;   // a machine busy with other builds (load 60) took 15-20 s for the heaviest pages
   let timeouts = 0;
   const send = (method, params = {}, sessionId) => new Promise((ok, no) => {
     if (chromeGone) return no(new Error('Chrome exited'));
@@ -224,11 +224,11 @@ async function openPages(list) {
     await send('Page.enable', {}, sessionId);
     await send('Page.navigate', { url: url.startsWith('@SERVE@') ? server.url + url.slice(7) : 'file://' + join(root, url) }, sessionId);
     const late = Symbol();
-    if (await Promise.race([done, new Promise(r => setTimeout(() => r(late), 15000))]) === late) problems.push('did not finish loading in 15 s');
+    if (await Promise.race([done, new Promise(r => setTimeout(() => r(late), 60000))]) === late) problems.push('did not finish loading in 60 s');
     await new Promise(r => setTimeout(r, 1500));
   }
 
-  // Chrome that stops answering would cost 20 s a page for the rest of the list: after four commands unanswered
+  // Chrome that stops answering would cost 60 s a page for the rest of the list: after four commands unanswered
   // (a page each for the four workers) the pages left are named and the run ends.
   const queue = list.slice();
   await Promise.all(Array.from({ length: 4 }, async () => {
