@@ -27,11 +27,13 @@
   flex-direction: column;
   background: var(--bt-bg);
   color: var(--bt-fg);
-  font:
-    400 12px/1 "JetBrains Mono Variable", "JetBrains Mono",
-    ui-monospace,
-    Menlo,
-    monospace;
+  /* Longhands, not the `font` shorthand: the shorthand sets the ligatures back to normal, and a minifier may put it after
+     the line that turns them off. */
+  font-family:
+    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 400;
   font-variant-ligatures: none;
   letter-spacing: 0;
   container: pn / inline-size;
@@ -118,10 +120,12 @@
   margin-bottom: -3px;
 }
 .pn kbd {
-  font:
-    500 10px/1 "JetBrains Mono Variable", "JetBrains Mono",
-    ui-monospace,
-    monospace;
+  font-family:
+    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 500;
+  font-variant-ligatures: none;
   color: var(--bt-dim);
   padding: 3px 5px;
   border-radius: 4px;
