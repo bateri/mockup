@@ -35,8 +35,18 @@ export async function loadPen(pen, q) {
   const [pw, ph] = [q.has("w") ? +q.get("w") : (def.size || [1280, 800])[0], q.has("h") ? +q.get("h") : (def.size || [1280, 800])[1]];
   const theme = q.get("theme") || def.theme || "bateri";
   // The colours of the pen's pictures (make compare PALETTE=pen): only comparison asks for them.
-  if (/^pen-/.test(theme)) await import("../compare/palettes.js");
+  if (/^pen-/.test(theme)) {
+    await import("../compare/palettes.js");
+    // ... and the faces they were drawn in (compare/fonts.js).
+    await (await import("../compare/fonts.js")).penFonts(pen);
+  }
   const stage = { close() {}, split() {} };
+  // A shot (`shot=1`, what `make compare` shoots and shows) is of the page standing still: the pen's coming-in (a 0.32 s fade and
+  // zoom, `pn-in`), its caret blink and its spinner are off, else a screenshot lands in the middle of them (a washed, shrunken
+  // picture, or a blank one when it lands before the first frame).
+  if (q.has("shot")) {
+    document.head.append(Object.assign(document.createElement("style"), { textContent: "*,*::before,*::after{animation:none!important;transition:none!important}" }));
+  }
   if (q.has("bare")) {
     const host = Object.assign(document.createElement("div"), {});
     host.style.cssText = `position:relative;width:${pw}px;height:${ph}px;overflow:hidden`;

@@ -15,11 +15,12 @@
 // SOURCE="<pen> <commit>, <date>" and KEPT="<differences left on purpose>" are the two lines at the head of the
 // pages (KEPT is "none" when PALETTE is set, else the palette); LABELS="<source label>|<kept label>" says them in
 // another language.
-import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { access, copyFile, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
+import { inflateSync } from 'node:zlib';
 import { root, serve } from './serve.mjs';
 
 const run = promisify(execFile);
@@ -35,6 +36,14 @@ const kept = process.env.KEPT || (palette ? 'none (the moments are drawn in the 
 const [labelSource, labelKept] = (process.env.LABELS || 'Pictures made from|Differences left on purpose').split('|');
 const lines = (source ? `<p><b>${labelSource}:</b> ${source}</p>` : '') + `<p><b>${labelKept}:</b> ${kept}</p>`;
 const out = join(root, 'target', 'compare', pen + tag);
+
+// The faces the pictures were drawn in are the machine's own (macOS: SF Mono and SF, which the pens' shot code finds in
+// /System/Library/Fonts); compare/fonts.js loads them from target/fonts/, where they are copied (not committed).
+await mkdir(join(root, 'target', 'fonts'), { recursive: true });
+for (const f of ['SFNSMono.ttf', 'SFNSMonoItalic.ttf', 'SFNS.ttf', 'SFNSItalic.ttf']) {
+  const to = join(root, 'target', 'fonts', f);
+  await access(to).catch(() => copyFile(join('/System/Library/Fonts', f), to)).catch(() => {});
+}
 
 // The pairs already shot, as one page that opens from disk (no server): target/compare/<pen>/index.html.
 async function writeIndex(loose = [], orphans = []) {
@@ -115,7 +124,10 @@ for (const p of matched) {
   const w = p.w / SCALE, h = p.h / SCALE;
   const img = Object.assign(document.createElement('img'), { src: '/target/compare/' + PEN + TAG + '/' + p.name + TAG + '.png', width: w, height: h });
   const at = themed(p.name, spec.url(p.name, w, h));
-  const frame = Object.assign(document.createElement('iframe'), { src: '/' + at.url, width: at.w, height: at.h });
+  // A pair shot for the files shows the moment's own picture (shot just before), not a second live frame that may not have painted.
+  const frame = only
+    ? Object.assign(document.createElement('img'), { src: '/target/compare/' + PEN + TAG + '/' + p.name + '-new' + TAG + '.png', width: at.w, height: at.h })
+    : Object.assign(document.createElement('iframe'), { src: '/' + at.url, width: at.w, height: at.h });
   // A pair shot for the files: a moment is shown as it stands, not in the middle of coming in.
   if (only) frame.addEventListener('load', () => { const d = frame.contentDocument; if (d) d.head.append(Object.assign(d.createElement('style'), { textContent: '*, *::before, *::after { animation: none !important; transition: none !important; }' })); });
   const row = el('div', '', []);
@@ -146,19 +158,81 @@ async function chrome() {
   }
   throw new Error('no Chrome found: set CHROME');
 }
-async function shoot(browser, url, file, w, h) {
-  const prof = await mkdtemp(join(tmpdir(), 'compare-'));
-  try {
-    await run(browser, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', `--user-data-dir=${prof}`,
-      '--force-device-scale-factor=1', `--window-size=${w},${h}`, '--virtual-time-budget=4000', `--screenshot=${file}`, url]).catch(() => {});
-  } finally { await rm(prof, { recursive: true, force: true }).catch(() => {}); }
+// A screenshot's pixel at (x, y): 8-bit RGB or RGBA, not interlaced (what Chrome writes), unfiltered by hand (node has no PNG reader).
+async function pixelsOf(file) {
+  const buf = await readFile(file);
+  let at = 8, w = 0, h = 0, channels = 0; const idat = [];
+  while (at < buf.length) {
+    const len = buf.readUInt32BE(at), type = buf.toString('latin1', at + 4, at + 8);
+    if (type === 'IHDR') { w = buf.readUInt32BE(at + 8); h = buf.readUInt32BE(at + 12); channels = { 2: 3, 6: 4 }[buf[at + 17]] || 0; if (buf[at + 16] !== 8 || buf[at + 20] !== 0) channels = 0; }
+    if (type === 'IDAT') idat.push(buf.subarray(at + 8, at + 8 + len));
+    at += 12 + len;
+  }
+  if (!channels) throw new Error(`${file}: not an 8-bit RGB(A) PNG`);
+  const raw = inflateSync(Buffer.concat(idat)), stride = w * channels, px = Buffer.alloc(stride * h);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)], src = y * (stride + 1) + 1, row = y * stride;
+    for (let i = 0; i < stride; i++) {
+      const a = i >= channels ? px[row + i - channels] : 0, b = y ? px[row - stride + i] : 0, c = y && i >= channels ? px[row - stride + i - channels] : 0;
+      const pred = f === 0 ? 0 : f === 1 ? a : f === 2 ? b : f === 3 ? (a + b) >> 1 : (() => { const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); return pa <= pb && pa <= pc ? a : pb <= pc ? b : c; })();
+      px[row + i] = (raw[src + i] + pred) & 255;
+    }
+  }
+  return { w, h, px, stride, channels, at: (x, y) => [0, 1, 2].map(k => px[y * stride + x * channels + k]) };
+}
+// A moment shot while it was still coming in is washed (low contrast, shrunk, a strip of the page's white on an edge): its corners
+// are not the picture's corners. Only for PALETTE=pen, where the picture's colours are the moment's. Returns the corners that differ.
+async function washedCorners(file, original) {
+  if (palette !== 'pen') return [];
+  const [mine, pic] = await Promise.all([pixelsOf(file), pixelsOf(original)]);
+  const bad = [];
+  for (const [fx, fy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+    const m = mine.at(fx ? mine.w - 2 : 1, fy ? mine.h - 2 : 1), o = pic.at(fx ? pic.w - 2 * SCALE : SCALE, fy ? pic.h - 2 * SCALE : SCALE);
+    if (m.reduce((s, v, k) => s + Math.abs(v - o[k]), 0) > 12) bad.push(`(${fx ? 'right' : 'left'}, ${fy ? 'bottom' : 'top'}) ${m} against ${o}`);
+  }
+  // The corners can agree by chance (a white page veiled with white has white corners): the whole picture, in blocks of 8 px, differs
+  // by about 1 level on the screens that are right (at most 1.1 on the 18 of the pens) and by 6.6 and more when veiled.
+  const B = 8, bw = Math.floor(Math.min(mine.w, pic.w / SCALE) / B), bh = Math.floor(Math.min(mine.h, pic.h / SCALE) / B);
+  const mean = (p, x0, y0, n) => {
+    const t = [0, 0, 0];
+    for (let y = y0; y < y0 + n; y++) for (let x = x0; x < x0 + n; x++) for (let k = 0; k < 3; k++) t[k] += p.px[y * p.stride + x * p.channels + k];
+    return t.map(v => v / (n * n));
+  };
+  let sum = 0;
+  for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) {
+    const a = mean(mine, bx * B, by * B, B), r = mean(pic, bx * B * SCALE, by * B * SCALE, B * SCALE);
+    sum += Math.abs(a[0] - r[0]) + Math.abs(a[1] - r[1]) + Math.abs(a[2] - r[2]);
+  }
+  const avg = sum / (bw * bh * 3);
+  if (avg > 3) bad.push(`blocks of the whole picture differ by ${avg.toFixed(1)} levels on average (about 1 when right)`);
+  return bad;
+}
+async function shoot(browser, url, file, w, h, original) {
+  // A busy machine can hand back a white picture (a blank PNG is 1 to 6 KB, a real screen over 15 KB), and a moment shot while it
+  // still comes in is washed: ask again, up to eight times, then say so and fail the run (a picture that is not the moment at full
+  // opacity is not shown as if it were).
+  let why = 'stayed blank';
+  for (let tries = 0; tries < 8; tries++) {
+    const prof = await mkdtemp(join(tmpdir(), 'compare-'));
+    try {
+      await run(browser, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', `--user-data-dir=${prof}`,
+        '--force-device-scale-factor=1', `--window-size=${w},${h}`, `--virtual-time-budget=${4000 + tries * 6000}`, `--screenshot=${file}`, url]).catch(() => {});
+    } finally { await rm(prof, { recursive: true, force: true }).catch(() => {}); }
+    const size = await stat(file).then((s) => s.size, () => 0);
+    if (size <= 9000) { why = 'stayed blank'; continue; }
+    const bad = original ? await washedCorners(file, original).catch((e) => [e.message]) : [];
+    if (!bad.length) return;
+    why = `is not the moment at full opacity: ${bad.join('; ')}`;
+  }
+  console.error(`ERROR: ${file} ${why}`);
+  process.exitCode = 1;
 }
 
 if (flags.has('--png')) {
   const browser = await chrome();
-  // The page says what it found in <pre id="spec">; headless Chrome, slow on a busy machine, is asked up to three times.
+  // The page says what it found in <pre id="spec">; headless Chrome, slow on a busy machine, is asked up to six times (three were not always enough: a first run of a pen now and then found nothing).
   let spec;
-  for (let tries = 0; !spec && tries < 3; tries++) {
+  for (let tries = 0; !spec && tries < 6; tries++) {
     const prof = await mkdtemp(join(tmpdir(), 'compare-spec-'));
     const { stdout } = await run(browser, ['--headless=new', '--disable-gpu', '--no-first-run', `--user-data-dir=${prof}`, '--virtual-time-budget=20000', '--dump-dom', address], { maxBuffer: 1 << 26 }).catch(() => ({ stdout: '' }));
     await rm(prof, { recursive: true, force: true }).catch(() => {});
@@ -172,7 +246,7 @@ if (flags.has('--png')) {
     for (let p; (p = jobs.shift());) {
       await copyFile(join(out, p.name + tag + '.png'), join(out, p.name + '-original' + tag + '.png'));
       const at = spec.url[p.name];
-      await shoot(browser, `${server.url}/${at.url}`, join(out, p.name + '-new' + tag + '.png'), Math.ceil(at.w), Math.ceil(at.h));
+      await shoot(browser, `${server.url}/${at.url}`, join(out, p.name + '-new' + tag + '.png'), Math.ceil(at.w), Math.ceil(at.h), join(out, p.name + tag + '.png'));
       await shoot(browser, `${address}?only=${p.name}`, join(out, p.name + '-pair' + tag + '.png'), Math.ceil(p.w + at.w + 80), Math.ceil(Math.max(p.h, at.h) + 80));
     }
   }));

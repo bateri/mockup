@@ -4,5 +4,6 @@
   "description": "bateri's window and every pen's window, drawn in a browser: the design canvas and the one drawing the sites take",
   "license": "Apache-2.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "files": ["bateri/", "pencere/", "dockerpen/", "ghpen/", "linearpen/", "pickpen/", "sqlpen/", "textpen/", "toppen/"]
 }

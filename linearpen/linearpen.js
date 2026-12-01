@@ -199,9 +199,19 @@ const RICH = {
 // circle that fills as the work goes; its priority, bars that rise, an urgent one a filled square.
 const sv = (body, cls = "") =>
   `<svg class="lp-i ${cls}" viewBox="0 0 14 14" aria-hidden="true">${body}</svg>`;
-const RING = `<circle cx="7" cy="7" r="5.25" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
+const RING = `<circle cx="7" cy="7" r="5.25" fill="none" stroke="currentColor" stroke-width="1.7"/>`;
+// A state not yet planned: nine short strokes with room between them, from the top clockwise, round at the
+// ends (the pen's icons.lua dashed()).
+const DASHED = Array.from({ length: 9 }, (_, d) => {
+  const at = (k) => {
+    const a = ((d * 40 + k * 5.5) * Math.PI) / 180;
+    return `${(7 + 5.25 * Math.sin(a)).toFixed(3)} ${(7 - 5.25 * Math.cos(a)).toFixed(3)}`;
+  };
+  return `M${at(0)}L${at(1)}L${at(2)}L${at(3)}`;
+}).join("");
+const RING_DASHED = `<path d="${DASHED}" fill="none" stroke="currentColor" stroke-width="1.56" stroke-linecap="round" stroke-linejoin="round"/>`;
 const STATE = {
-  backlog: sv(RING, "lp-st--backlog"),
+  backlog: sv(RING_DASHED, "lp-st--backlog"),
   todo: sv(RING, "lp-st--todo"),
   progress: sv(
     RING + `<path d="M7 3.9A3.1 3.1 0 0 1 7 10.1Z" fill="currentColor"/>`,
@@ -215,12 +225,12 @@ const STATE = {
 const prio = (p) => {
   if (p === "urgent")
     return sv(
-      `<rect x="1.5" y="1.5" width="11" height="11" rx="3" class="lp-urgent"/><rect x="6.2" y="3.8" width="1.6" height="4.2" rx=".6" class="lp-hole"/><rect x="6.2" y="9" width="1.6" height="1.6" rx=".6" class="lp-hole"/>`,
+      `<rect x="1.5" y="1.5" width="11" height="11" rx="3" class="lp-urgent"/><rect x="6.2" y="3.8" width="1.6" height="4.2" class="lp-hole"/><rect x="6.2" y="9" width="1.6" height="1.6" class="lp-hole"/>`,
     );
   if (p === "none")
     return sv(
       [2, 5.75, 9.5]
-        .map((x) => `<rect x="${x}" y="6.25" width="2.5" height="1.5" rx=".6" class="lp-off"/>`)
+        .map((x) => `<rect x="${x}" y="6.25" width="2.5" height="1.5" class="lp-nopri"/>`)
         .join(""),
     );
   const n = { low: 1, medium: 2, high: 3 }[p];
@@ -232,15 +242,16 @@ const prio = (p) => {
     ]
       .map(
         ([x, hh], k) =>
-          `<rect x="${x}" y="${12 - hh}" width="2.5" height="${hh}" rx=".7" class="${k < n ? "lp-on" : "lp-off"}"/>`,
+          `<rect x="${x}" y="${12 - hh}" width="2.5" height="${hh}" class="${k < n ? "lp-on" : "lp-off"}"/>`,
       )
       .join(""),
   );
 };
 const LINE = `fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"`;
+const LINE14 = LINE.replace("1.3", "1.4");
 const VALUE = {
   person: sv(
-    `<circle cx="7" cy="5" r="2.3" ${LINE}/><path d="M2.8 12a4.2 4.2 0 0 1 8.4 0" ${LINE}/>`,
+    `<circle cx="7" cy="5" r="2.3" ${LINE14}/><path d="M2.8 12C2.8 6.6 11.2 6.6 11.2 12" ${LINE14}/>`,
   ),
   project: sv(
     `<path d="M7 1.8l4.6 2.6v5.2L7 12.2 2.4 9.6V4.4Z" ${LINE}/><path d="M2.6 4.5L7 7l4.4-2.5M7 7v5" ${LINE}/>`,
@@ -251,14 +262,17 @@ const VALUE = {
     `<path d="M2 2.6h4.6l5.2 5.2-4.2 4.2-5.6-5.6Z" ${LINE}/><circle cx="4.8" cy="5.2" r=".9" fill="currentColor"/>`,
   ),
   date: sv(
-    `<rect x="2" y="3" width="10" height="9" rx="2" ${LINE}/><path d="M2 6h10M5 1.8v2.4M9 1.8v2.4" ${LINE}/>`,
+    `<path d="M4 3H10Q12 3 12 5V10Q12 12 10 12H4Q2 12 2 10V5Q2 3 4 3Z" ${LINE}/><path d="M2 6h10M5 1.8v2.4M9 1.8v2.4" ${LINE}/>`,
   ),
 };
 const CHEVRON = `<svg class="lp-chev" viewBox="0 0 8 5" aria-hidden="true"><path d="M1 1l3 3 3-3" ${LINE}/></svg>`;
 // The chevron of a value chip is the kit's own (tabler's, 24 wide, drawn at 10).
-const CHEVRON_CHIP = `<svg class="lp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6l6 -6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const CHEVRON_CHIP = `<svg class="lp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6l6 -6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const FOLD = `<svg class="lp-tri" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1h7L4.5 5.5Z" fill="currentColor"/></svg>`;
-const TURNING = `<svg class="lp-ring" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.4A4.6 4.6 0 1 0 10.6 6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M8.4 .9 6.2 1.4 7.6 3.2" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// The tick of a checked box as the pen draws it (row.lua box): in the box's own 14 points, from (3.6, 7.3) down to (5.9, 9.6)
+// and up to (10.4, 4.6), a stroke of 1.7 in the page's ground.
+const TICK = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.6 7.3 5.9 9.6 10.4 4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const TURNING = `<svg class="lp-ring" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"/></svg>`;
 
 const dot = (label) => `<i class="lp-dot" style="background:${LABEL[label]}"></i>`;
 // A key and what it does (the line under the page); one that is a button (keyBtn) is pressed too.
@@ -492,7 +506,7 @@ export function linearpen(stage, moment) {
         ? `<span class="lp-agent" title="Claude is working on it in the pane beside">${TURNING}Go to Claude</span>`
         : "";
     return `<button type="button" class="lp-row" data-act="row" data-id="${i.id}" aria-label="${i.id} ${esc(i.title)}">
-      <span class="lp-box" data-box>${ICON.check}</span>${prio(i.prio)}<span class="lp-rid">${i.id}</span><span class="lp-rt">${esc(i.title)}</span>${agent}<span class="lp-labels">${i.labels.map((l) => `<span>${dot(l)}${l}</span>`).join("")}</span><span class="lp-at">${i.at}</span>
+      <span class="lp-box" data-box>${TICK}</span>${prio(i.prio)}<span class="lp-rid">${i.id}</span><span class="lp-rt">${esc(i.title)}</span>${agent}<span class="lp-labels">${i.labels.map((l) => `<span>${dot(l)}${l}</span>`).join("")}</span><span class="lp-at">${i.at}</span>
     </button>`;
   };
   const paintList = keep(() => {
@@ -542,7 +556,7 @@ export function linearpen(stage, moment) {
 
   const chip = (inside, unset) =>
     `<span class="lp-chip lp-look${unset ? " is-unset" : ""}">${inside}${CHEVRON_CHIP}</span>`;
-  const PR = `<svg class="lp-pr" viewBox="0 0 14 14" aria-hidden="true"><circle cx="3.6" cy="3" r="1.6" ${LINE}/><circle cx="3.6" cy="11" r="1.6" ${LINE}/><circle cx="10.4" cy="11" r="1.6" ${LINE}/><path d="M3.6 4.6v4.8M10.4 9.4V6.2A2.2 2.2 0 0 0 8.2 4H6.6M8.2 2.4 6.6 4l1.6 1.6" ${LINE}/></svg>`;
+  const PR = `<svg class="lp-pr" viewBox="0 0 14 14" aria-hidden="true"><circle cx="3.5" cy="3.5" r="1.2" ${LINE}/><circle cx="3.5" cy="10.5" r="1.2" ${LINE}/><circle cx="10.5" cy="10.5" r="1.2" ${LINE}/><path d="M3.5 4.7V9.3M6.4 3.5H9.3C10 3.5 10.5 4 10.5 4.7V9.3M8.2 5.2 6.4 3.5 8.2 1.8" ${LINE}/></svg>`;
   function issuePanel(i) {
     const rich = i.id === "ACM-412";
     const near = rich ? RICH.near : i.id === "ACM-371" ? [RICH.near[0]] : [];

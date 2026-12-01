@@ -17,6 +17,7 @@
   --bt-info: #79b3b3;
   --bt-warning: #d6b16a;
   --bt-ansi5: #b08ec0;
+  --bt-ansi6: #79b3b3;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 .pn {
@@ -112,6 +113,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
+  /* The box that clips a line is a few pixels taller than the line, so that a g or a y is not cut at the foot; the margin takes the room back. */
+  padding-bottom: 3px;
+  margin-bottom: -3px;
 }
 .pn kbd {
   font:
@@ -228,7 +232,7 @@
 }
 .pn-pill--err {
   color: var(--bt-error);
-  background: color-mix(in srgb, var(--bt-error) 18%, transparent);
+  background: color-mix(in srgb, var(--bt-error) 19%, transparent);
 }
 .pn-keys {
   margin-top: auto;
@@ -270,101 +274,186 @@
   fill: color-mix(in srgb, var(--bt-accent) 22%, transparent);
   stroke: none;
 }
+/* ── toppen ──
+   After toppen/docs/overview.png: the sizes are the pen's (a card 214 high with its dots 5 apart, the table's columns
+   240/72/100/84/96/78/80/92, a row 26, the line of keys 22), its words 12.5 and 13 points at 0.988 of a px each,
+   its tokens the shot palette's (a card and the table are Raised(1), a band Raised(1.75), the chosen row the selection). */
 .pn--top {
-  padding: 10px 10px 0;
+  box-sizing: border-box;
+  padding: 12px 12px 0;
   gap: 10px;
+  font-size: 12.34px;
+  --ln: color-mix(in srgb, var(--bt-fg) 18%, var(--bt-bg));
+  --r1: color-mix(in srgb, var(--bt-fg) 4%, var(--bt-bg));
+  --r2: color-mix(in srgb, var(--bt-fg) 7%, var(--bt-bg));
+  --r3: color-mix(in srgb, var(--bt-fg) 10%, var(--bt-bg));
+  --r4: color-mix(in srgb, var(--bt-fg) 12%, var(--bt-bg));
 }
 .pn--top .pn-keys {
-  margin-inline: -10px;
+  margin: 0 -12px;
+  height: 22px;
+  gap: 15.4px;
+  padding: 0 11.6px 0 12px;
+  border-top: 0;
+  background: var(--r1);
+  font-size: 11.86px;
+}
+.pn--top .pn-keys kbd {
+  padding: 3px 5px;
+  font-size: 10.37px;
+  background: var(--r4);
+}
+.pn--top .pn-keys > * {
+  gap: 5px;
+}
+.pn--top .pn-keys kbd + kbd {
+  margin-left: -3px;
 }
 .tp-cards {
   flex: none;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px;
+  /* The picture's five cards are 243 wide in 1280 (12 at the left, 13 at the right): 1255 of the 1256, not 243.2 each. */
+  padding-right: 1px;
 }
 .tp-card {
   min-width: 0;
-  padding: 13px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* The card's border takes room in its box as the padding does (kit 95067f0): what is in it stands a point further in on every side and the box stays the size it was, so a point more at the top, left and right and one less at the bottom. */
+  padding: 15px 15px 13px;
   border-radius: 10px;
-  background: var(--softer);
+  background: var(--r1);
+}
+/* The picture sets the title, the sub line and the three figures a pixel higher than the line boxes put them. */
+.tp-card__h > *,
+.tp-card__s,
+.tp-card__st > span {
+  position: relative;
+  top: -1px;
 }
 .tp-card__h {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 12.5px;
+  height: 18px;
+  font-size: 12.84px;
 }
 .tp-card__h b {
   color: var(--tone);
-  font-weight: 500;
+  font-weight: 700;
 }
 .tp-card__s {
-  margin-top: 10px;
-  font-size: 11.5px;
+  height: 14px;
+  line-height: 14px;
+  font-size: 11.86px;
 }
 .tp-card__n {
   display: flex;
   align-items: baseline;
-  gap: 5px;
-  margin-top: 10px;
+  gap: 1px;
+  height: 34px;
+  line-height: 37px;
 }
 .tp-card__n strong {
-  font-size: 28px;
-  font-weight: 300;
-  letter-spacing: -0.02em;
+  position: relative;
+  top: -3px;
+  font-size: 29px;
+  font-weight: 650;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
 .tp-card__n span {
+  position: relative;
+  top: -2px;
+  margin-left: 1.5px;
   color: var(--bt-dim);
-  font-size: 13px;
+  font-size: 14.3px;
 }
 .tp-card__n .pn-pill {
   margin-left: auto;
   align-self: center;
+  display: inline-grid;
+  align-items: center;
+  height: 18px;
+  padding: 0 6.1px;
+  border-radius: 5px;
+  font-size: 10.8px;
+  font-weight: 600;
+  line-height: 1;
 }
 .tp-card__st {
-  display: flex;
-  justify-content: space-between;
+  /* Like the graph, the three figures are laid out over the width the card had (215), a point on: two past the right edge of what is inside. */
+  margin-right: -2px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  margin-top: 12px;
-  font-size: 11px;
+  height: 32px;
+  font-size: 11.36px;
+  font-weight: 600;
 }
 .tp-card__st span {
-  display: grid;
-  gap: 7px;
+  display: block;
+  line-height: 14px;
   white-space: nowrap;
 }
 .tp-card__st u {
-  color: var(--bt-dim);
-  font-size: 10.5px;
+  display: block;
+  color: var(--bt-quiet);
+  font-size: 10.7px;
+  font-weight: 400;
 }
 .tp-graph {
-  margin-top: 12px;
-  height: 60px;
-  padding: 6px;
-  border-radius: 7px;
+  flex: none;
+  /* The graph's box keeps its width and moves a point right with the rest (27-242 where it stood on 26-241): the card's padding is a point more on both sides, so it runs two past the right edge of what is inside. */
+  margin-right: -2px;
+  box-sizing: border-box;
+  height: 64px;
+  padding: 8.5px 6px 5.5px 4.5px;
+  border-radius: 4.5px;
   overflow: hidden;
   display: flex;
   justify-content: flex-end;
   align-items: flex-end;
   background:
     radial-gradient(
-        circle at 3px 3px,
-        color-mix(in srgb, var(--tone) 24%, transparent) 1.2px,
-        transparent 1.6px
+        circle at 2.25px 2.8px,
+        color-mix(in srgb, var(--tone) 18%, transparent) 0.7px,
+        transparent 1.55px
       )
-      100% 100% / 6px 6px,
-    color-mix(in srgb, var(--tone) 9%, transparent);
+      0 0 / 5px 5px,
+    color-mix(in srgb, var(--tone) 8%, transparent);
   background-origin: content-box, border-box;
   background-clip: content-box, border-box;
 }
 .tp-graph i {
+  position: relative;
   flex: none;
-  width: 6px;
-  height: calc(var(--v) * 6px);
-  background: radial-gradient(circle at 3px 3px, var(--tone) 1.3px, transparent 1.7px) 0 100% / 6px
-    6px;
+  width: 5px;
+  height: calc(var(--v) * 5px);
+}
+/* A column is two layers of dots, drawn once each (a dot drawn twice is heavier at its soft edge): the part above the lower line
+   (`--lo` dots, none when the card has one line) in the upper line's colour, and the part both lines reach in the lower one's. */
+.tp-graph i::before,
+.tp-graph i::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 3.1px 2.8px, var(--lc, var(--tone)) 0.7px, transparent 1.55px) 0 100% / 5px 5px;
+}
+.tp-graph i::before {
+  top: 0;
+  background-image: radial-gradient(circle at 3.1px 2.8px, var(--hc, var(--tone)) 0.7px, transparent 1.55px);
+  -webkit-mask-image: linear-gradient(to top, transparent calc(var(--lo, var(--v)) * 5px), #000 0);
+  mask-image: linear-gradient(to top, transparent calc(var(--lo, var(--v)) * 5px), #000 0);
+}
+.tp-graph i::after {
+  height: calc(var(--lo, var(--v)) * 5px);
 }
 .tp-bars {
   display: none;
@@ -410,37 +499,105 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  border-radius: 10px 10px 0 0;
-  background: var(--softer);
+  margin-bottom: 2px;
+  border-radius: 10px;
+  background: var(--r1);
   overflow: hidden;
 }
 .tp-tools {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 10px;
+  gap: 7.5px;
+  height: 44px;
+  padding: 0 10px 0 9px;
+}
+.pn--top .pn-seg {
+  box-sizing: border-box;
+  height: 20px;
+  align-items: center;
+  /* The picture's track is 20px high and its chosen pill sits 2px inside it, all round, in one fill (no ring of another tone). */
+  padding: 0 2px;
+  border-radius: 7px;
+  border: 0;
+  box-shadow: none;
+  background: var(--r3);
+}
+.pn--top .pn-seg > * {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 10.9px;
+  border-radius: 6px;
+  font-size: 12.84px;
+  font-weight: 400;
+  line-height: 1;
+}
+.pn--top .tp-shape > * {
+  padding: 0 11.07px;
+}
+/* One pixel less after the last word brings the words of the track within a pixel of the picture's (they were 1-2 left); the track's right edge stays a pixel right of the picture's. */
+.pn--top .tp-shape {
+  padding-right: 1px;
+}
+.pn--top .pn-seg > .is-on {
+  background: var(--r4);
+  color: var(--bt-fg);
+  font-weight: 600;
 }
 .tp-tools .pn-field {
-  flex: 0 1 420px;
+  flex: 0 1 480px;
+  color: var(--bt-quiet);
+  box-sizing: border-box;
+  height: 22px;
+  padding: 0 8px;
+  gap: 5.5px;
+  border-radius: 6px;
+  box-shadow: none;
+  border: 1px solid var(--ln);
+  background: color-mix(in srgb, var(--bt-fg) 9%, var(--bt-bg));
+}
+.tp-tools .pn-field .pn-ic {
+  position: relative;
+  top: -0.7px;
+  width: 15px;
+  height: 15px;
+  margin: 0 0.5px 0 -1.5px;
+  stroke-width: 1.35;
+}
+.tp-ph {
+  white-space: pre;
+  overflow: hidden;
+  font-size: 12.8px;
+}
+.tp-count {
+  margin-left: 1.5px;
+  font-size: 12.84px;
+}
+.tp-shape {
+  margin-right: -1px;
 }
 .tp-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) 56px minmax(0, 0.95fr) 70px 78px 66px 72px 84px minmax(
-      0,
-      3.4fr
-    );
-  column-gap: 14px;
+  grid-template-columns: 240px 72px 100px 84px 96px 78px 80px 92px minmax(0, 1fr);
   align-items: center;
-  padding: 0 16px;
+  padding-right: 2px;
+  font-size: 12.84px;
+}
+.tp-grid > * {
+  padding: 0 8px;
 }
 .tp-th {
   flex: none;
-  height: 30px;
+  height: 31px;
+  box-sizing: border-box;
   color: var(--bt-dim);
+  font-size: 12.6px;
+  font-weight: 650;
   border-bottom: 1px solid var(--ln);
 }
 .tp-th button {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -448,19 +605,29 @@
   min-width: 0;
   transition: color 0.15s ease;
 }
-.tp-th button:hover,
-.tp-th button.is-on {
+.tp-th button::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 8px;
+  bottom: 9px;
+  width: 1px;
+  background: color-mix(in srgb, var(--bt-fg) 12%, var(--bt-bg));
+}
+.tp-th button:hover {
   color: var(--bt-fg);
 }
 .tp-th svg {
+  display: none;
   width: 12px;
   height: 12px;
+  margin-right: 0;
+  stroke-width: 1.55;
   color: var(--bt-accent);
-  opacity: 0;
   transition: transform 0.2s var(--ease-out);
 }
 .tp-th .is-on svg {
-  opacity: 1;
+  display: block;
 }
 .tp-th .is-up svg {
   transform: rotate(180deg);
@@ -472,26 +639,30 @@
 }
 .pn .tp-tr {
   width: 100%;
-  height: 25px;
+  height: 26px;
   font-variant-numeric: tabular-nums;
 }
 .tp-tr:nth-child(even) {
-  background: var(--softer);
+  background: var(--r2);
 }
 .tp-tr > span {
-  line-height: 25px;
+  position: relative;
+  top: -2px;
+  line-height: 26px;
+}
+/* A cell that is cut (`.pn-cut`) carries a -3px bottom margin that sits its text 1.5px lower than its neighbours' in the grid row. */
+.tp-tr > span:not(.pn-cut) {
+  top: 0;
 }
 .tp-name {
-  margin-left: -10px;
-  padding: 0 10px;
+  font-weight: 600;
 }
-.tp-tr.is-sel .tp-name {
+.tp-tr.is-sel {
   background: var(--bt-selection);
-  box-shadow: inset 0 0 0 1px var(--bt-accent);
 }
 @media (hover: hover) {
-  .tp-tr:hover {
-    background: var(--soft);
+  .tp-tr:not(.is-sel):hover {
+    background: var(--r3);
   }
 }
 @container pn (max-width: 900px) {
@@ -502,13 +673,13 @@
     display: none;
   }
   .tp-card {
-    padding: 11px 11px 10px;
+    padding: 11px;
   }
   .tp-card__n strong {
     font-size: 24px;
   }
   .tp-grid {
-    grid-template-columns: minmax(0, 1.5fr) 56px minmax(0, 0.95fr) 70px 78px 66px 72px 84px;
+    grid-template-columns: minmax(0, 1.5fr) 72px minmax(0, 0.95fr) 84px 96px 78px 80px 92px;
   }
   .tp-grid > :nth-child(9) {
     display: none;
@@ -528,60 +699,106 @@
     flex: 1 1 60px;
   }
   .tp-grid {
-    grid-template-columns: minmax(0, 1.4fr) 44px minmax(0, 1fr) 62px 70px;
-    column-gap: 10px;
-    padding: 0 12px;
+    grid-template-columns: minmax(0, 1.4fr) 56px minmax(0, 1fr) 70px 80px;
   }
   .tp-grid > :nth-child(n + 6) {
     display: none;
   }
+}
+/* textpen: sizes are the pen's (textpen/src/view: tabs and head 36, rows 24, indent 16, status 24, 30 by 24 segments,
+   26 square icon buttons, icons 15), its tokens the shot palette's (a bar is Raised(1), a chosen segment Raised(3)). */
+.pn--text {
+  font-size: 12.8px;
+  --ln: color-mix(in srgb, var(--bt-fg) 18%, var(--bt-bg));
+  --r1: color-mix(in srgb, var(--bt-fg) 4%, var(--bt-bg));
+  --r3: color-mix(in srgb, var(--bt-fg) 12%, var(--bt-bg));
+}
+.tx-i {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
 }
 .tx-in {
   flex: 1;
   min-height: 0;
   overflow: hidden;
   display: grid;
-  grid-template: minmax(0, 1fr) / 232px minmax(0, 1fr);
+  grid-template: minmax(0, 1fr) / 240px minmax(0, 1fr);
 }
 .tx-side {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background: color-mix(in srgb, var(--bt-fg) 3%, var(--bt-bg));
+  box-sizing: border-box;
+  background: var(--r1);
   border-right: 1px solid var(--ln);
 }
-.tx-tools {
+.tx-head {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 4px;
-  height: 38px;
+  gap: 2px;
+  height: 37px;
+  box-sizing: border-box;
   padding: 0 8px;
+  border-bottom: 1px solid var(--ln);
   color: var(--bt-dim);
 }
-.tx-tools span:not(.pn-sp) {
+.tx-switch {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--r1);
+}
+.tx-switch span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 24px;
+  border-radius: 5px;
+}
+.tx-switch .is-on {
+  background: var(--r3);
+  color: var(--bt-fg);
+}
+.tx-ib {
+  flex: none;
   display: grid;
   place-items: center;
   width: 26px;
-  height: 24px;
-  border-radius: 6px;
+  height: 26px;
+  border-radius: 5px;
+  color: var(--bt-dim);
 }
-.tx-tools .is-on {
-  background: var(--soft);
-  color: var(--bt-fg);
+.tx-ib .tx-i {
+  /* Half a pixel up: the picture's strokes land on the row above the one Chrome's do. */
+  transform: translateY(-0.5px);
+}
+.tx-ib--s {
+  width: 20px;
+  height: 20px;
+}
+.tx-ib--on {
+  background: color-mix(in srgb, var(--bt-accent) 16%, transparent);
+  color: var(--bt-accent);
 }
 .tx-proj {
   flex: none;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
-  padding: 8px 12px 9px;
-  font-size: 11px;
+  height: 28px;
+  padding: 0 12px;
+  font-size: 11.8px;
   white-space: nowrap;
+  color: var(--bt-quiet);
 }
 .tx-proj b {
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-weight: 700;
   color: var(--bt-dim);
 }
 .tx-tree {
@@ -590,27 +807,50 @@
   overflow: hidden;
 }
 .pn .tx-f {
+  position: relative;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
-  height: 25px;
-  padding: 0 12px 0 calc(10px + var(--d) * 16px);
+  height: 24px;
+  padding: 0 9px 0 calc(8px + var(--d) * 16px);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 15px, color-mix(in srgb, var(--ln) 70%, transparent) 15px 16px) 0 0 / calc(var(--d) * 16px) 100% no-repeat;
 }
 .tx-f.is-on {
-  background: var(--soft);
+  background-color: color-mix(in srgb, var(--bt-fg) 7%, transparent);
+}
+/* The open file's name is set in bold in the picture's tree. */
+.tx-f.is-on .pn-cut {
+  font-weight: 700;
 }
 @media (hover: hover) {
   .pn button.tx-f:not(.is-on):hover {
-    background: var(--softer);
+    background-color: color-mix(in srgb, var(--bt-fg) 4.5%, transparent);
   }
+}
+.tx-g {
+  display: grid;
+  flex: none;
+}
+.tx-g--accent {
+  color: var(--bt-accent);
+}
+.tx-g--info {
+  color: var(--bt-info);
+}
+.tx-g--warning {
+  color: var(--bt-warning);
+}
+.tx-g--error {
+  color: var(--bt-error);
 }
 .tx-f em {
   margin-left: auto;
-  font-size: 10.5px;
-}
-.tx-dir .pn-ic {
-  color: var(--bt-accent);
+  font-size: 11.2px;
+  font-style: normal;
+  font-weight: 700;
 }
 .tx-dot {
   width: 6px;
@@ -626,31 +866,16 @@
 .tx-u em {
   color: var(--bt-success);
 }
+/* A tab that is not the open one wears its git colour a quarter dimmed: mix(colour, background, 0.25) in tabs.lua. */
+.tx-tab.tx-m:not(.is-on) {
+  color: color-mix(in srgb, var(--bt-warning) 75%, var(--bt-bg));
+}
+.tx-tab.tx-u:not(.is-on) {
+  color: color-mix(in srgb, var(--bt-success) 75%, var(--bt-bg));
+}
 .tx-dir.tx-m > span,
 .tx-dir.tx-u > span {
   color: inherit;
-}
-.tx-b {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 15px;
-  height: 13px;
-  border-radius: 3px;
-  font-size: 7.5px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--c, var(--bt-accent));
-  box-shadow: inset 0 0 0 1px var(--c, var(--bt-accent));
-}
-.tx-b--py {
-  --c: var(--bt-warning);
-}
-.tx-b--yaml {
-  --c: var(--bt-error);
-}
-.tx-b--docker {
-  --c: var(--bt-info);
 }
 .tx-main {
   display: flex;
@@ -661,23 +886,49 @@
 .tx-tabs {
   flex: none;
   display: flex;
-  height: 38px;
+  align-items: center;
+  height: 37px;
+  box-sizing: border-box;
   border-bottom: 1px solid var(--ln);
   color: var(--bt-dim);
-  background: color-mix(in srgb, var(--bt-fg) 3%, var(--bt-bg));
+  background: var(--r1);
 }
 .pn .tx-tab {
+  position: relative;
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 14px;
-  border-right: 1px solid var(--ln);
+  gap: 7px;
+  height: 36px;
+  padding: 0 6px 0 12px;
+  max-width: 260px;
   white-space: nowrap;
   transition: color 0.15s ease;
 }
+/* The picture's fourth tab (mailer.py, the Python mark) is a pixel wider than the others, which are all as wide as their words. */
+.pn .tx-tab:nth-child(4) {
+  padding-right: 7px;
+}
+.tx-tab::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--ln);
+}
 .tx-tab.is-on {
   background: var(--bt-bg);
-  box-shadow: inset 0 2px 0 var(--bt-accent);
+}
+.tx-tab.is-on::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--bt-accent);
 }
 .tx-tab:not(.tx-m):not(.tx-u).is-on,
 .tx-tab:not(.tx-m):not(.tx-u):hover {
@@ -685,42 +936,66 @@
 }
 .tx-tab u {
   display: grid;
-  color: var(--bt-dim);
-}
-.tx-tab u svg {
-  width: 11px;
-  height: 11px;
-}
-.tx-more,
-.tx-menu {
-  display: grid;
   place-items: center;
-  width: 34px;
   flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  color: var(--bt-dim);
+  text-decoration: none;
+}
+.tx-right {
+  display: flex;
+  gap: 2px;
+  padding: 0 5px;
 }
 .tx-menu {
   display: none;
-  border-right: 1px solid var(--ln);
 }
 .tx-code {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow: hidden;
   padding-top: 6px;
 }
+.tx-rm {
+  position: absolute;
+  right: 5px;
+  width: 1px;
+  top: calc(var(--a) * 100% / var(--t));
+  height: calc(var(--n) * 100% / var(--t));
+}
+.tx-rm--m {
+  background: var(--bt-accent);
+}
+.tx-rm--a {
+  background: var(--bt-success);
+}
 .tx-l {
+  position: relative;
   display: flex;
   align-items: center;
-  height: 20px;
+  height: 21px;
   white-space: pre;
 }
+.tx-gd {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  /* The picture's guide is a pixel wide on a pixel boundary of its 2x raster, half a pixel off the 1x grid: two columns at half strength. */
+  left: calc(var(--g) * 2ch - 1px);
+  width: 2px;
+  background: color-mix(in srgb, var(--ln) 50%, transparent);
+}
 .tx-l.is-at {
-  background: var(--softer);
+  background: color-mix(in srgb, var(--bt-fg) 4.8%, transparent);
 }
 .tx-ln {
   flex: none;
-  width: 46px;
-  padding-right: 10px;
+  box-sizing: border-box;
+  width: 37px;
+  padding-right: 8px;
   text-align: right;
   color: var(--bt-quiet);
 }
@@ -729,7 +1004,7 @@
 }
 .tx-mk {
   flex: none;
-  width: 3px;
+  width: 2.5px;
   align-self: stretch;
 }
 .tx-mk--m {
@@ -742,27 +1017,49 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 24px;
+  width: 16px;
 }
 .tx-fold i {
-  border: 3.5px solid transparent;
-  border-top: 5px solid var(--bt-dim);
-  border-bottom: 0;
+  width: 5.8px;
+  height: 5px;
+  margin: 0.5px 0 0 -1px;
+  background: var(--bt-dim);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 .tx-t {
   position: relative;
+  margin-left: 6.5px;
 }
-.tx-caret {
+/* The looks of code, from the kit's table (pencere/kit/sandbox/library/languages/init.luau `styles`), in the theme's roles. */
+.tx-p {
+  color: color-mix(in srgb, var(--bt-fg) 62%, var(--bt-bg));
+}
+.tx-tpl {
+  color: color-mix(in srgb, var(--bt-error) 60%, var(--bt-warning));
+}
+.tx-t .tx-caret {
   position: absolute;
   left: calc(var(--col) * 1ch);
-  top: 50%;
-  margin: -7.5px 0 0 -1px;
+  top: 0;
+  height: 21px;
+  margin: 0;
+  vertical-align: baseline;
 }
 .tx-kw {
   color: var(--bt-accent);
 }
+.pn .tx-sp {
+  color: var(--bt-accent);
+  font-style: italic;
+}
 .tx-fn {
+  color: color-mix(in srgb, var(--bt-accent) 40%, var(--bt-info));
+}
+.tx-ty {
   color: var(--bt-info);
+}
+.tx-prop {
+  color: color-mix(in srgb, var(--bt-fg) 78%, var(--bt-info));
 }
 .tx-str {
   color: var(--bt-success);
@@ -771,26 +1068,94 @@
 .tx-const {
   color: var(--bt-warning);
 }
-.tx-cm {
-  color: var(--bt-dim);
+/* ".pn i" resets italics for every <i> of a pen, so this needs the pen's class too. */
+.pn .tx-cm {
+  color: color-mix(in srgb, var(--bt-dim) 70%, var(--bt-quiet));
+  font-style: italic;
 }
-.pn--text .pn-keys .pn-ic {
-  width: 12px;
-  height: 12px;
-}
-/* A file beside its last commit, after textpen/docs/compare.png: two sides, one row for each pair of lines. */
-.tx-cmpb {
+/* The line of keys under the page: the branch, the keys of the page, then what the file says of itself. */
+.pn--text .pn-keys {
   flex: none;
-  align-self: center;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 24px;
-  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 25px;
+  box-sizing: border-box;
+  padding: 0 7.7px 0 8px;
+  border-top: 1px solid var(--ln);
+  background: var(--r1);
+  color: var(--bt-dim);
+  font-size: 11.7px;
 }
-.tx-cmpb.is-on {
-  background: color-mix(in srgb, var(--bt-accent) 26%, transparent);
-  color: var(--bt-accent);
+.tx-br {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+}
+.tx-hints {
+  display: flex;
+  gap: 6.4px;
+  margin-left: 6px;
+}
+.tx-hints > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 18px;
+  padding: 0 5px;
+  color: var(--bt-quiet);
+}
+.pn--text .pn-keys kbd {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 16px;
+  height: 16px;
+  /* The border takes room in the box as the padding does (kit 95067f0): a cap of two glyphs is two wider than it was. */
+  padding: 0 4px;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--ln) 80%, transparent);
+  background: none;
+  box-shadow: none;
+  font-size: 10.7px;
+  line-height: 1;
+  color: var(--bt-quiet);
+}
+.pn--text .pn-keys kbd + kbd {
+  margin-left: -3px;
+}
+.tx-it {
+  display: flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+}
+.tx-it[data-lang] {
+  margin-right: 1px;
+}
+/* The status line's words stand 1 to 2 pixels from where the browser puts them (at 1x the picture has 'Ln' at 885 and 'Col 5' at 934, 'Spaces' at 985, 'UTF-8' at 1065; the browser, 887, 935, 987, 1066): the widths here are fractional, the picture's are not. */
+.tx-it {
+  position: relative;
+}
+.tx-it[data-pos] {
+  left: 0;
+}
+.tx-it[data-pos] + .tx-it {
+  left: -0.5px;
+  /* Its '2' stands 1.5 pixels nearer the word than the browser's space puts it; the extra width pushes the items to its left, so their offsets above and here take it back. */
+  word-spacing: 1.5px;
+}
+.tx-it[data-pos] + .tx-it + .tx-it {
+  left: -1px;
+}
+/* A file beside its last commit, after textpen/docs/compare.png: two sides, one row for each pair of lines. The
+   tones of what differs are the pen's: the theme's red, green and blue pulled toward the pure one, then laid
+   on the ground at a tenth. */
+.pn--text {
+  --tx-red: color-mix(in srgb, #ff1f3d 75%, var(--bt-error));
+  --tx-green: color-mix(in srgb, #00ff5a 75%, var(--bt-success));
+  --tx-blue: color-mix(in srgb, #1f7aff 75%, var(--bt-accent));
 }
 .tx-cmp {
   flex: none;
@@ -798,100 +1163,247 @@
   grid-template-columns: 1fr 1fr;
   height: 34px;
   border-bottom: 1px solid var(--ln);
+  background: var(--r1);
   white-space: nowrap;
 }
 .tx-cmp > div {
   display: flex;
   align-items: center;
-  gap: 10px;
   min-width: 0;
-  padding: 0 14px;
+}
+.tx-cmp > div:first-child {
+  gap: 8.4px;
+  padding-left: 10px;
+}
+.tx-cmp b {
+  font-weight: 700;
+}
+.tx-cmp span:not(.tx-ib) {
+  color: var(--bt-quiet);
 }
 .tx-cmp > div + div {
+  justify-content: flex-end;
+  gap: 4px;
+  padding-right: 9px;
   border-left: 1px solid var(--ln);
-  color: var(--bt-dim);
-  gap: 14px;
 }
-.tx-code.is-cmp {
-  background: linear-gradient(var(--ln), var(--ln)) 50% 0 / 1px 100% no-repeat;
+.tx-of {
+  margin-right: 2px;
+}
+.tx-cmp .tx-ib {
+  width: 26px;
+  height: 26px;
 }
 .tx-r {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  height: 20px;
+  height: 21px;
   white-space: pre;
 }
 .tx-h {
+  position: relative;
   display: flex;
   align-items: center;
   min-width: 0;
   overflow: hidden;
 }
 .tx-h--now {
-  box-shadow: inset 1px 0 0 var(--ln);
+  border-left: 1px solid transparent;
+}
+/* A line that goes past its side thins out over the last 22 points, the boxes behind its words with it (the kit's editor option fade, a default since ab50b39). The text starts --fd-x in from the content edge of the side. */
+.tx-h {
+  container-type: inline-size;
+  --fd-x: 41.9px;
+}
+.tx-h--now {
+  --fd-x: 55.4px;
+}
+.tx-h .tx-t {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100cqw - var(--fd-x) - 22px), transparent calc(100cqw - var(--fd-x)));
+  mask-image: linear-gradient(to right, #000 calc(100cqw - var(--fd-x) - 22px), transparent calc(100cqw - var(--fd-x)));
+}
+/* The divider of the two sides runs down the whole pane, under the header's and past the last line (the picture draws it so). */
+.tx-code.is-cmp {
+  position: relative;
+}
+.tx-code.is-cmp::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--ln);
+  /* The picture's divider stands across two columns, half in each (759.5 to 760.5). */
+  transform: translateX(-0.5px);
+  pointer-events: none;
 }
 .tx-h .tx-ln {
-  width: 38px;
+  width: 29.4px;
+  margin-right: 13.1px;
   padding-right: 0;
-  margin-right: 14px;
 }
 .tx-h--now .tx-ln {
-  width: 22px;
+  width: 28.8px;
+  margin: 0 13.2px 0 -14px;
 }
-.tx-go {
+.tx-ap {
   flex: none;
   display: grid;
   place-items: center;
-  width: 30px;
+  width: 28px;
   color: var(--bt-accent);
 }
-.tx-go .pn-ic {
-  width: 12px;
-  height: 12px;
+.tx-take {
+  stroke-width: 2.2;
+  transform: translateX(-1.2px);
 }
 .tx-h.is-at {
-  background: var(--softer);
+  background: color-mix(in srgb, var(--bt-fg) 4.8%, transparent);
 }
 .tx-h.is-at .tx-ln {
   color: var(--bt-fg);
 }
 .tx-h.is-del {
-  background: color-mix(in srgb, var(--bt-error) 22%, var(--bt-bg));
+  --band: color-mix(in srgb, var(--tx-red) 10%, transparent);
 }
 .tx-h.is-add {
-  background: color-mix(in srgb, var(--bt-success) 22%, var(--bt-bg));
+  --band: color-mix(in srgb, var(--tx-green) 10%, transparent);
 }
 .tx-h.is-mod {
-  background: color-mix(in srgb, var(--bt-accent) 20%, var(--bt-bg));
+  --band: color-mix(in srgb, var(--tx-blue) 10%, transparent);
+}
+.tx-h.is-del,
+.tx-h.is-add,
+.tx-h.is-mod {
+  background: linear-gradient(var(--band), var(--band)) 0 0 / 100% 100% no-repeat;
+}
+/* On the file's side the first column of the gutter (the one that takes a change back) holds the crossing of the band (.tx-bd), not the band. */
+.tx-h--now.is-del,
+.tx-h--now.is-add {
+  background-position: 28px 0;
+  background-size: calc(100% - 28px) 100%;
 }
 .tx-h.is-gap {
-  background: repeating-linear-gradient(135deg, transparent 0 5px, var(--soft) 5px 6.5px);
+  background: color-mix(in srgb, var(--bt-fg) 2.5%, transparent);
 }
-.tx-h.is-gap--del.is-first {
-  box-shadow:
-    inset 1px 0 0 var(--ln),
-    inset 0 1px 0 var(--bt-error);
+/* The kit lays a change's band over the numbers of its gutter (their colour is the quiet one under a tenth of the band's). */
+.tx-h.is-del .tx-ln {
+  color: color-mix(in srgb, var(--tx-red) 10%, var(--bt-quiet));
 }
-.tx-h.is-gap--add.is-first {
-  box-shadow: inset 0 1px 0 var(--bt-success);
+.tx-h.is-add .tx-ln {
+  color: color-mix(in srgb, var(--tx-green) 10%, var(--bt-quiet));
 }
-.tx-t [data-w] {
+.tx-h.is-mod .tx-ln {
+  color: color-mix(in srgb, var(--tx-blue) 10%, var(--bt-quiet));
+}
+/* A gap's hatching and its line (where the change goes, on the side that has no lines) stand over all its rows. */
+.tx-gp {
+  position: absolute;
+  top: 0;
+  height: calc(var(--rows) * 21px);
+  background:
+    linear-gradient(var(--tx-place), var(--tx-place)) 0 0 / 100% 1px no-repeat,
+    repeating-linear-gradient(
+      135deg,
+      transparent calc(var(--ph) * 1px + 1.1px),
+      color-mix(in srgb, var(--bt-fg) 9.8%, transparent) calc(var(--ph) * 1px + 2.1px),
+      transparent calc(var(--ph) * 1px + 3.1px),
+      transparent calc(var(--ph) * 1px + 7.464px)
+    );
+  pointer-events: none;
+}
+.tx-gp--r {
+  --tx-place: color-mix(in srgb, var(--bt-error) 71%, var(--bt-bg));
+  left: calc(50% + 29px);
+  right: 0;
+}
+.tx-gp--l {
+  --tx-place: color-mix(in srgb, var(--bt-success) 71%, var(--bt-bg));
+  left: 0;
+  width: 50%;
+}
+/* The colour of a change crosses from one side to the other in the first column of the right-hand gutter. */
+.tx-bd {
+  position: absolute;
+  top: 0;
+  left: calc(50% + 1px);
+  width: 28px;
+  height: calc(var(--rows) * 21px);
+  pointer-events: none;
+}
+.tx-bd--del {
+  fill: color-mix(in srgb, var(--tx-red) 10%, transparent);
+}
+.tx-bd--add {
+  fill: color-mix(in srgb, var(--tx-green) 10%, transparent);
+}
+/* The other side of the curve is the grey of a gap (the picture fills the room between the pane and the band with it). */
+.tx-bd .tx-bd-g {
+  fill: color-mix(in srgb, var(--bt-fg) 2.5%, transparent);
+}
+.tx-t {
+  align-self: stretch;
+  /* The picture's code sits a pixel higher in its 21px row than the line box centres it: 19px of line, the rest below. */
+  line-height: 19px;
+  isolation: isolate;
+}
+.tx-h .tx-t {
+  /* The picture's code starts 0.6 of a pixel left of where the gutter's two widths put it (its letters stand on half pixels, the page's on whole ones). */
+  margin-left: -0.6px;
+}
+.tx-wb {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--c) * 1ch);
+  width: calc(var(--n) * 1ch);
+}
+.tx-wb--del {
+  background: color-mix(in srgb, var(--tx-red) 17%, transparent);
+}
+.tx-wb--add {
+  background: color-mix(in srgb, var(--tx-green) 17%, transparent);
+}
+.tx-rm--w {
+  right: 2px;
+  width: 4px;
+}
+.tx-rm--w.is-l {
+  right: auto;
+  left: calc(50% - 7px);
+  /* The picture's ruler stands on the half pixel (753.5 to 757.5: its two edge columns are half-lit); a layout half is rounded away, a transform's is kept. */
+  transform: translateX(0.5px);
+}
+.tx-rm--del {
+  background: var(--bt-error);
+}
+.tx-rm--add {
+  background: var(--bt-success);
+}
+.tx-rm--mod {
+  background: var(--bt-accent);
+}
+.tx-w {
+  color: var(--bt-fg);
+}
+.tx-hs {
+  position: absolute;
+  left: calc(50% + 3px);
+  width: 45%;
+  bottom: 2px;
+  height: 6px;
   border-radius: 3px;
-}
-.tx-t [data-w="del"] {
-  background: color-mix(in srgb, var(--bt-error) 46%, var(--bt-bg));
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--bt-error) 46%, var(--bt-bg));
-}
-.tx-t [data-w="add"] {
-  background: color-mix(in srgb, var(--bt-success) 46%, var(--bt-bg));
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--bt-success) 46%, var(--bt-bg));
+  background: color-mix(in srgb, var(--bt-fg) 38%, var(--bt-bg));
 }
 @container pn (max-width: 900px) {
   .tx-in {
     grid-template-columns: 186px minmax(0, 1fr);
   }
-  .tx-k,
-  .tx-k2 {
+  .tx-hints {
     display: none;
   }
   .pn .tx-tab {
@@ -932,548 +1444,1456 @@
   }
 }
 
-/* ── dockerpen ── */
+/* ── dockerpen ──
+   After the page of dockerpen/src/view at 5877215, drawn headless in the kit's dark palette (see the page of
+   `make compare PEN=dockerpen`): the sizes are the pen's (dockerpen/src/view/lib/sizes.lua and the parts: a rail
+   188 wide, a row 32, a title 46, a button 24, a field 28, the detail 46 % of what is not the rail, a card with its
+   chart 54 high) and its words 12.5, 11.5, 11 and 10.5 points at a px each, in Menlo. */
+.pn--dock {
+  font-size: 12.5px;
+  line-height: 14px;
+  /* The kit draws a ring over the ground and fills inside it, so a ring's colour is the border's alpha over the ground, not over the fill. */
+  --ln: color-mix(in srgb, var(--bt-fg) 10.8%, var(--bt-bg));
+  --ln7: color-mix(in srgb, var(--bt-fg) 12.6%, var(--bt-bg));
+  --ln9: color-mix(in srgb, var(--bt-fg) 16.2%, var(--bt-bg));
+  --r1: color-mix(in srgb, var(--bt-fg) 4%, var(--bt-bg));
+  --r2: color-mix(in srgb, var(--bt-fg) 8%, var(--bt-bg));
+  --eng: color-mix(in srgb, var(--bt-fg) 2.1%, var(--bt-bg));
+  --acc13: color-mix(in srgb, var(--bt-accent) 13%, transparent);
+}
+.dk-i {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Pull (the first of the two verbs): the picture's arrow stands 0.4 to the left and half a pixel above where the browser puts it, and a hair less ink (1.85 puts the mass at +5 %; the browser's mass jumps from +5 % to -14 % between 1.85 and 1.83). */
+.dk-head .dk-verb:nth-last-child(2) > .dk-i {
+  transform: translate(-0.4px, -0.5px);
+  stroke-width: 1.85;
+}
 .dk-in {
   flex: 1;
   min-height: 0;
-  overflow: hidden;
-  display: grid;
-  grid-template: minmax(0, 1fr) / 160px minmax(0, 1fr) auto;
+  display: flex;
   position: relative;
+  overflow: hidden;
 }
-.dk-nav {
+/* The rail. */
+.dk-rail {
+  flex: none;
+  width: 189px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 10px 8px;
-  color: var(--bt-dim);
-  min-width: 0;
+  padding: 10px 8px 8px;
+  background: var(--r1);
+  border-right: 1px solid var(--ln);
+  position: relative;
 }
-/* The chosen section is a pill: a light ground of the accent colour and a thin frame, no line at
-   the side (dockerpen/src/view/parts/rail.lua: accent 0.13 ground, 0.24 frame, corner 6). */
-.dk-nav > span {
+.dk-ri {
+  position: relative;
+  flex: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   height: 30px;
-  padding: 0 10px;
+  padding: 0 8px;
   border-radius: 6px;
+  color: var(--bt-dim);
+  box-sizing: border-box;
   white-space: nowrap;
 }
-.dk-nav > span i {
-  font-size: 11px;
-  opacity: 0.7;
+/* The picture's rail icons stand half a pixel higher than the row's centre, their words half a pixel lower. */
+.dk-ri > .dk-i {
+  transform: translateY(-0.5px);
 }
-.dk-nav > .is-on {
-  background: color-mix(in srgb, var(--bt-accent) 13%, transparent);
+.dk-ri.is-on {
   color: var(--bt-fg);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bt-accent) 24%, transparent);
+  background: var(--acc13);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bt-accent) 34%, var(--r1));
 }
-.dk-nav .pn-pill {
-  padding: 3px 6px;
+.dk-rt {
+  flex: 1;
+  min-width: 0;
 }
-.dk-host {
+.dk-ri i {
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--bt-quiet);
+}
+.dk-badge {
+  flex: none;
+  min-width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border-radius: 8px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--bt-error);
+  color: var(--bt-bg);
+  font-size: 10px;
+  font-weight: 650;
+}
+.dk-dot2 {
+  display: none;
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bt-error);
+}
+.dk-eng {
   margin-top: auto;
-  display: grid;
-  gap: 7px;
-  padding: 0 10px 4px;
-  font-size: 11px;
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px;
+  border-radius: 8px;
+  background: var(--eng);
+  border: 1px solid var(--ln);
 }
-.dk-host span {
+.dk-eng__n {
+  position: relative;
+  top: 1px;
   display: flex;
   align-items: center;
   gap: 7px;
+  font-size: 11px;
+  color: var(--bt-dim);
+  height: 13px;
 }
-.dk-host span:first-child {
-  color: var(--bt-fg);
+.dk-halo {
+  flex: none;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--bt-success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bt-success) 19%, transparent);
+  margin: 3px;
+  /* The picture's host dot stands a pixel higher than the row's centre. */
+  position: relative;
+  top: -1px;
 }
+.dk-meter {
+  position: relative;
+  top: -1px;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 6px;
+  height: 14px;
+  font-size: 10.5px;
+}
+.dk-meter u {
+  flex: none;
+  width: 26px;
+  text-decoration: none;
+  color: var(--bt-quiet);
+}
+.dk-meter .dk-sp {
+  justify-self: end;
+  width: 80%;
+  height: 14px;
+}
+.dk-meter em {
+  flex: none;
+  font-style: normal;
+  font-weight: 500;
+  color: var(--bt-dim);
+}
+.dk-eng p {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 12.2px;
+  color: var(--bt-quiet);
+  max-width: 148px;
+}
+/* Charts: a step line of the last readings with its fill, as the kit draws a spark. */
+.dk-sp,
+.dk-g {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+/* A chart is boxes, as the pen draws it (dockerpen.js chart): the line is a filled box per column, not a stroke. */
+.dk-sp path,
+.dk-g path {
+  shape-rendering: auto;
+}
+.dk-sp .pn-spark-l,
+.dk-g .pn-spark-l {
+  fill: var(--bt-accent);
+  stroke: none;
+}
+.dk-sp .pn-spark-f,
+.dk-g .pn-spark-f {
+  fill: color-mix(in srgb, var(--bt-accent) 19%, transparent);
+  stroke: none;
+}
+/* The host card's flat memory chart: the picture's top line is one crisp row (673), the browser's straddles two, so the chart is drawn half a pixel lower. */
+.dk-sp--ok {
+  transform: translateY(0.5px);
+}
+.dk-sp--ok .pn-spark-l,
+.dk-g--ok .pn-spark-l {
+  fill: var(--bt-success);
+}
+.dk-sp--ok .pn-spark-f,
+.dk-g--ok .pn-spark-f {
+  fill: color-mix(in srgb, var(--bt-success) 19%, transparent);
+}
+.dk-g--info .pn-spark-l {
+  fill: var(--bt-info);
+}
+.dk-g--info .pn-spark-f {
+  fill: color-mix(in srgb, var(--bt-info) 19%, transparent);
+}
+.dk-g--warn .pn-spark-l {
+  fill: var(--bt-warning);
+}
+.dk-g--warn .pn-spark-f {
+  fill: color-mix(in srgb, var(--bt-warning) 19%, transparent);
+}
+/* The list. */
 .dk-list {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  container: dk / inline-size;
+  container: dkl / inline-size;
+  position: relative;
 }
 .dk-head {
   flex: none;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 12px 8px 14px;
+  min-height: 46px;
+  box-sizing: border-box;
+  padding: 10px 14px 8px;
 }
 .dk-head strong {
-  font-size: 15px;
-  font-weight: 500;
-}
-.dk-filter {
+  font-size: 13.5px;
+  font-weight: 650;
   flex: none;
-  display: flex;
-  gap: 10px;
-  padding: 6px 12px 10px 14px;
 }
-.dk-filter .pn-field {
-  flex: 0 1 220px;
-  min-width: 60px;
+.dk-sub {
+  font-size: 11.5px;
+  color: var(--bt-quiet);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
-.dk-filter .pn-seg button {
-  transition:
-    color 0.15s ease,
-    background-color 0.15s ease;
+.dk-b {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 24px;
+  min-width: 24px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  color: var(--bt-dim);
+  white-space: nowrap;
 }
-.dk-filter .pn-seg button:hover {
+.dk-b:hover {
   color: var(--bt-fg);
+  background: color-mix(in srgb, var(--bt-fg) 6%, transparent);
 }
+.dk-b:not(:has(span)) {
+  padding: 0;
+}
+.dk-b--d {
+  /* A bordered button takes the border's room (kit be57c8a): a point more of padding each side, each box two wider than before. */
+  padding: 0 9px;
+  color: var(--bt-fg);
+  background: var(--r2);
+  box-shadow: inset 0 0 0 1px var(--ln9);
+}
+.dk-rm {
+  color: var(--bt-error);
+}
+/* The trash of the detail head: the picture's icon stands on a half pixel (its two inner strokes are a band of half-lit columns, not two lit lines). */
+.dk-rm > .dk-i {
+  transform: translate(-0.5px, -0.5px);
+}
+.dk-bar {
+  flex: none;
+  display: grid;
+  grid-template-columns: 220px auto auto auto;
+  grid-template-areas: "f s g o";
+  justify-content: start;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px 8px;
+}
+.dk-field {
+  grid-area: f;
+}
+.dk-segs {
+  grid-area: s;
+  justify-self: start;
+}
+.dk-grp {
+  grid-area: g;
+}
+.dk-sort {
+  grid-area: o;
+  justify-self: start;
+}
+.dk-field {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 0 5px 0 9px;
+  border-radius: 6px;
+  background: var(--r1);
+  box-shadow: inset 0 0 0 1px var(--ln);
+  color: var(--bt-quiet);
+  min-width: 0;
+}
+.dk-ph {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 12.5px;
+}
+.dk-kb {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--r2);
+  box-shadow: inset 0 0 0 1px var(--ln7);
+  font-size: 10.5px;
+  color: var(--bt-dim);
+}
+.dk-kb--s {
+  min-width: 19px;
+  height: 18px;
+}
+.dk-grp {
+  padding: 0;
+}
+.dk-grp.is-sel {
+  color: var(--bt-fg);
+  background: var(--acc13);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bt-accent) 58%, transparent);
+}
+.dk-segs {
+  display: flex;
+  gap: 1px;
+  padding: 2px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--ln);
+  background: var(--r1);
+  height: 28px;
+  box-sizing: border-box;
+}
+.dk-segs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 6px;
+  color: var(--bt-dim);
+  white-space: nowrap;
+}
+/* The picture's second word stands a pixel nearer the first pill and its track ends a pixel after the last word. */
+.dk-segs button:nth-child(2) {
+  padding-left: 8px;
+}
+.dk-segs button:last-child {
+  padding-right: 8px;
+}
+.dk-segs button[aria-pressed="true"] {
+  color: var(--bt-fg);
+  background: var(--r2);
+  box-shadow: inset 0 0 0 1px var(--ln9);
+}
+.dk-segs i {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--bt-quiet);
+}
+.dk-segs button[aria-pressed="true"] i:not(.pn-err) {
+  color: var(--bt-dim);
+}
+.dk-segs i.pn-err {
+  color: var(--bt-error);
+}
+/* The heads of the columns and the rows share a grid: dot, name, [image], cpu, memory, [ports], status. */
 .dk-row {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1.25fr) minmax(0, 1.15fr) 82px 56px;
   align-items: center;
   column-gap: 10px;
-}
-.dk-cpu {
-  display: none;
+  height: 32px;
+  box-sizing: border-box;
+  grid-template-columns: 18px minmax(100px, 1fr) 96px 110px 128px;
+  --im: none;
 }
 .dk-cols {
   flex: none;
-  padding: 0 20px 6px 36px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  padding: 0 16px;
+  height: 28px;
+  font-size: 10.5px;
+  color: var(--bt-quiet);
+  border-bottom: 1px solid var(--ln);
+  box-sizing: content-box;
+  background: none;
+}
+.dk-cols > span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  white-space: nowrap;
+  font-size: 10.5px;
+  color: var(--bt-quiet);
+}
+.dk-cols > .dk-n {
   color: var(--bt-dim);
+}
+.dk-cols > .dk-me,
+.dk-cols > .dk-cpu {
+  justify-content: flex-start;
+}
+.dk-row > .dk-im,
+.dk-row > .dk-po {
+  display: none;
 }
 .dk-rows {
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  padding: 0 8px;
+  padding: 6px 8px 0;
 }
-.pn .dk-group,
-.pn .dk-c {
-  width: 100%;
-  height: 32px;
-  border-radius: 7px;
-  transition: background-color 0.15s ease;
-}
-.pn .dk-group {
+.dk-grow {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 12px 0 8px;
+  width: 100%;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border-radius: 6px;
+  text-align: left;
+  margin-top: 6px;
+  font-size: 12.5px;
+  position: relative;
 }
-.dk-group b {
-  font-weight: 500;
+.dk-rows > .dk-grow:first-child {
+  margin-top: 0;
 }
-.pn .dk-c {
-  padding: 0 12px 0 28px;
-  box-shadow: inset 0 0 0 1px transparent;
-}
-.dk-c.is-sel {
-  background: color-mix(in srgb, var(--bt-selection) 75%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bt-accent) 45%, transparent);
-}
-.dk-c.is-off b {
-  color: var(--bt-dim);
-}
-@media (hover: hover) {
-  .dk-group:hover,
-  .dk-c:not(.is-sel):hover {
-    background: var(--softer);
-  }
-}
-.dk-tw {
-  display: grid;
-  place-items: center;
-  width: 14px;
-  color: var(--bt-dim);
-  transition: transform 0.2s var(--ease-out);
-}
-.dk-tw svg {
-  width: 11px;
-  height: 11px;
-}
-.dk-tw.is-open {
-  transform: rotate(90deg);
-}
-.dk-dot {
-  display: block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+.dk-grow b {
+  font-weight: 650;
   flex: none;
 }
-.dk-dot--ok {
-  background: var(--bt-success);
-}
-.dk-dot--warn {
-  background: var(--bt-warning);
-}
-.dk-dot--err {
-  background: var(--bt-error);
-}
-.is-off .dk-dot--err,
-.dk-dh .dk-dot--err.is-ring {
-  background: none;
-  box-shadow: inset 0 0 0 2px var(--bt-error);
-}
-.dk-dot--off {
-  box-shadow: inset 0 0 0 2px var(--bt-quiet);
-}
-.dk-ok {
-  color: var(--bt-success);
-}
-.dk-warn {
-  color: var(--bt-warning);
-}
-.dk-err {
-  color: var(--bt-error);
-}
-.dk-off {
+.dk-gc {
+  flex: none;
+  width: 18px;
   color: var(--bt-dim);
+  padding: 0 2px;
+  box-sizing: border-box;
 }
 .dk-bars {
-  display: inline-flex;
+  display: flex;
   gap: 2px;
+  align-items: center;
+  flex: none;
 }
 .dk-bars i {
-  width: 4px;
-  height: 12px;
+  display: block;
+  width: 5px;
+  height: 10px;
   border-radius: 2px;
-  background: currentColor;
+}
+.dk-bars .dk-ok {
+  background: var(--bt-success);
+}
+.dk-bars .dk-err {
+  background: var(--bt-error);
 }
 .dk-bars .dk-off {
-  color: var(--bt-quiet);
+  background: color-mix(in srgb, var(--bt-quiet) 40%, transparent);
 }
-.dk-cpu {
+.dk-gs {
+  font-size: 11.5px;
+  color: var(--bt-quiet);
+  white-space: nowrap;
+}
+.dk-rv {
+  position: relative;
+  left: 1px;
+  display: inline-flex;
+  gap: 2px;
+  color: var(--bt-dim);
+}
+.dk-rv svg {
+  box-sizing: content-box;
+  padding: 6px;
+}
+/* A group's two verbs are further apart than a container's five (the picture puts the box 32 from the arrow, not 26). */
+.dk-grow .dk-rv {
+  left: 0;
+  gap: 8px;
+}
+.dk-grow.is-sel,
+.dk-r.is-sel.is-list {
+  background: var(--acc13);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bt-accent) 58%, transparent);
+}
+.dk-r {
+  width: 100%;
+  text-align: left;
+  padding: 0 8px;
+  border-radius: 6px;
+}
+.dk-r.is-sel {
+  background: color-mix(in srgb, var(--bt-fg) 7%, transparent);
+  box-shadow: inset 0 0 0 1px var(--ln9);
+}
+.dk-d {
+  display: grid;
+  place-items: center;
+}
+.dk-dot,
+.dk-ring {
+  display: block;
+  box-sizing: border-box;
+}
+.dk-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: radial-gradient(circle, var(--c) 0 5px, var(--h) 5.5px);
+  --c: var(--bt-success);
+  --h: color-mix(in srgb, var(--bt-success) 19%, transparent);
+}
+.dk-dot--err {
+  --c: var(--bt-error);
+  --h: color-mix(in srgb, var(--bt-error) 20%, transparent);
+}
+.dk-dot--warn {
+  --c: var(--bt-warning);
+  --h: color-mix(in srgb, var(--bt-warning) 20%, transparent);
+}
+.dk-ring {
+  --c: var(--bt-quiet);
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  /* A border of 1.5 is cut to one pixel; the picture's ring is a stroke of 1.5 or more, which a shadow keeps. */
+  box-shadow: inset 0 0 0 1.7px var(--c);
+}
+.dk-ring--err {
+  --c: var(--bt-error);
+}
+.dk-nm .dk-tag {
+  display: none;
+}
+@container dkl (min-width: 675px) {
+  .dk-nm .dk-tag {
+    display: inline-flex;
+  }
+}
+.dk-nm {
+  display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding-left: 14px;
+  font-weight: 600;
+}
+.dk-nm b {
+  font-weight: inherit;
+}
+.dk-r.is-off .dk-nm {
+  color: var(--bt-dim);
+  font-weight: 500;
+}
+.dk-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 10.5px;
+  background: var(--r2);
+  color: var(--bt-dim);
+  white-space: nowrap;
+}
+.dk-tag--ok {
+  color: var(--bt-success);
+  background: color-mix(in srgb, var(--bt-success) 13%, transparent);
+}
+.dk-tag--warn {
+  color: var(--bt-warning);
+  background: color-mix(in srgb, var(--bt-warning) 13%, transparent);
+}
+.dk-tag--err {
+  color: var(--bt-error);
+  background: color-mix(in srgb, var(--bt-error) 13%, transparent);
+}
+.dk-tag--info {
+  color: var(--bt-info);
+  background: color-mix(in srgb, var(--bt-info) 13%, transparent);
+}
+.dk-tag--off {
+  color: var(--bt-dim);
+}
+.dk-cpu,
+.dk-me {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
   gap: 6px;
+  min-width: 0;
+  font-size: 11.5px;
+  color: var(--bt-dim);
+}
+.dk-cpu em,
+.dk-me em {
+  font-style: normal;
 }
 .dk-cpu em {
-  font-variant-numeric: tabular-nums;
+  flex: none;
+  width: 42px;
+  text-align: right;
 }
-.dk-cpu .pn-spark {
-  width: 44px;
+.dk-cpu .dk-sp {
+  width: 35.2px;
   height: 14px;
+  margin-left: 8.8px;
 }
-@container dk (min-width: 620px) {
+.dk-cpu u,
+.dk-me u {
+  text-decoration: none;
+  color: var(--bt-quiet);
+}
+.dk-me em {
+  flex: none;
+  min-width: 42px;
+  text-align: right;
+}
+.dk-mb {
+  flex: 0 1 62px;
+  min-width: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--r2);
+  display: block;
+}
+.dk-mb i {
+  display: block;
+  height: 100%;
+  width: max(var(--v), 2px);
+  /* The pen's meter: the fill is as round as the bar is high (rounded(height / 2)), at 3 % of the track at the least (ui.lua P.meter). */
+  border-radius: 2px;
+  background: var(--bt-accent);
+}
+.dk-st {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 11.5px;
+  min-width: 0;
+}
+.dk-pt {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--bt-info);
+  background: color-mix(in srgb, var(--bt-info) 11%, transparent);
+}
+.dk-po {
+  gap: 4px;
+}
+/* More room in the list: the columns the pen gives it. */
+@container dkl (min-width: 675px) {
   .dk-row {
-    grid-template-columns: 18px minmax(0, 1.25fr) minmax(0, 1.15fr) 82px 104px 56px;
+    grid-template-columns: 18px minmax(120px, 1.5fr) minmax(80px, 1fr) 96px 110px 128px;
   }
-  .dk-cpu {
+  .dk-row > .dk-im {
     display: flex;
   }
 }
-/* The detail: beside the list in a wide pane, above it in a narrow one. "auto" goes by the pane's
-   width: it starts open in a wide pane and closed in a narrow one. */
-.dk-detail {
-  width: 430px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  border-left: 1px solid var(--ln);
-  background: color-mix(in srgb, var(--bt-fg) 2.5%, var(--bt-bg));
+@container dkl (min-width: 875px) {
+  .dk-row {
+    grid-template-columns: 18px minmax(120px, 1.5fr) minmax(90px, 1fr) 96px 110px minmax(64px, 0.8fr) 128px;
+  }
+  .dk-row > .dk-po {
+    display: flex;
+  }
 }
-.dk-detail[data-open="false"] {
+@container dkl (max-width: 484px) {
+  .dk-row {
+    grid-template-columns: 18px minmax(90px, 1fr) 96px 128px;
+  }
+  .dk-row > .dk-me {
+    display: none;
+  }
+}
+/* The detail. */
+.dk-detail {
+  flex: none;
   display: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  position: relative;
+  width: max(340px, min(calc((100cqw - 189px) * 0.46), calc(100cqw - 189px - 380px)));
+}
+.dk-detail::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--ln);
+}
+.dk-list:has(+ .dk-detail:is([data-open="auto"], [data-open="true"])) {
+  padding-right: 1px;
+}
+.dk-detail[data-open="auto"],
+.dk-detail[data-open="true"] {
+  display: flex;
 }
 .dk-dh {
   flex: none;
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 12px 12px 8px 16px;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 4px 14px 0;
 }
 .dk-dh strong {
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 650;
+  flex: 1;
+  min-width: 0;
 }
-.pn-pill--off {
-  color: var(--bt-dim);
-  background: var(--soft);
-}
-.dk-sub {
-  flex: none;
-  padding: 2px 16px 10px;
-  font-size: 11.5px;
-}
-.dk-do {
+.dk-ds {
   flex: none;
   display: flex;
-  gap: 6px;
-  padding: 0 12px 10px 16px;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding: 0 14px;
+  overflow: hidden;
+  font-size: 11.5px;
+  white-space: nowrap;
 }
-.dk-rm {
-  color: var(--bt-error);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bt-error) 55%, transparent);
+.dk-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--bt-dim);
+}
+.dk-id svg {
+  color: var(--bt-quiet);
+}
+.dk-dv {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 0 14px;
 }
 .dk-tabs {
   flex: none;
   display: flex;
-  gap: 20px;
-  padding: 0 16px;
+  align-items: flex-end;
+  gap: 2px;
+  height: 34px;
+  margin-top: 4px;
+  padding: 0 10px;
   border-bottom: 1px solid var(--ln);
-  color: var(--bt-dim);
-  white-space: nowrap;
-  overflow: hidden;
+  box-sizing: content-box;
 }
 .dk-tabs span {
-  padding: 8px 0 9px;
+  display: flex;
+  align-items: center;
+  height: 34px;
+  box-sizing: border-box;
+  padding: 0 9px;
+  color: var(--bt-dim);
+  position: relative;
 }
-.dk-tabs .is-on {
+.dk-tabs span.is-on {
   color: var(--bt-fg);
-  font-weight: 600;
-  box-shadow: inset 0 -2px 0 var(--bt-accent);
+}
+.dk-tabs span.is-on::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--bt-accent);
 }
 .dk-scroll {
   flex: 1;
   min-height: 0;
-  overflow: hidden;
-  padding: 10px 12px 0 16px;
-  display: grid;
-  grid-auto-rows: max-content;
-  gap: 8px;
-  align-content: start;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+.dk-detail::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  top: 137px;
+  width: 6px;
+  height: calc((100% - 136px) * 0.6735);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--bt-fg) 28.3%, var(--bt-bg));
+  pointer-events: none;
+}
+.dk-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px 14px 18px;
 }
 .dk-cards {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 .dk-card {
-  position: relative;
-  display: grid;
-  gap: 8px;
-  align-content: start;
-  min-height: 108px;
-  padding: 11px 12px;
-  border-radius: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--r1);
   box-shadow: inset 0 0 0 1px var(--ln);
-  overflow: hidden;
+  min-width: 0;
+}
+.dk-card u svg,
+.dk-id svg,
+.dk-pr .dk-b svg {
+  /* The pen draws these on a 2x raster and brings them down: a stroke of one pixel lands on one pixel row, where Chrome's would straddle two. Half a pixel across puts it there. */
+  transform: translate(0.5px, 0.5px);
+}
+.dk-card u svg {
+  transform: translate(0, 0);
+  /* The picture's stroke is a little firmer than a pixel: 0.9 of its ink in the plain one. */
+  stroke-width: 2.15;
+}
+.dk-card:nth-child(even) u svg {
+  transform: translate(0.5px, 0);
+}
+.dk-id svg {
+  transform: translate(-0.5px, -0.5px);
 }
 .dk-card u {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  color: var(--bt-dim);
+  gap: 6px;
+  line-height: normal;
+  text-decoration: none;
+  font-size: 10.5px;
+  color: var(--bt-quiet);
 }
-.dk-card strong {
+.dk-cv {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  line-height: normal;
   font-size: 17px;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
+  font-weight: 600;
   white-space: nowrap;
 }
-.dk-card > span {
+.dk-cv .dk-of {
   font-size: 11px;
+  font-weight: 400;
+  color: var(--bt-quiet);
 }
-.dk-card--wide {
-  min-height: 0;
+.dk-cv em {
+  font-style: normal;
 }
-.dk-g {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 10px;
-  width: auto;
-  height: 30px;
-}
-.dk-fill {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 10px;
-  height: 30px;
-  background: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--bt-accent) 26%, transparent) calc(var(--v) * 100% + 30%),
-    transparent 0
-  );
-  border-top: 0;
-}
-.dk-fill::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(var(--v) * 100% + 30%);
-  height: 1.2px;
-  background: var(--bt-accent);
-}
-.dk-kv {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 12px 10px;
-  padding: 8px 2px 0;
-  font-size: 11.5px;
-}
-.dk-kv u {
-  grid-column: 1 / -1;
-  font-size: 10px;
+.dk-dn,
+.dk-up {
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  color: var(--bt-dim);
 }
-.dk-kv span {
-  color: var(--bt-dim);
+.dk-dn {
+  color: var(--bt-info);
 }
-.dk-kv b {
+.dk-up {
+  color: var(--bt-warning);
+  margin-left: 9px;
+}
+.dk-card .dk-g {
+  margin: 0 0.4px 0 auto;
+  width: calc(80% - 1.75px);
+  height: 54px;
+}
+/* The memory area starts half a pixel later than the others in the picture. */
+.dk-card .dk-g--ok {
+  width: calc(80% - 1.9px);
+}
+.dk-card .dk-g--over {
+  margin-top: -54px;
+}
+.dk-dk {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  column-gap: 14px;
+  font-size: 12px;
+}
+.dk-dk span {
+  display: flex;
+  align-items: center;
+  height: 22px;
+}
+.dk-dk span:nth-child(odd) {
+  font-size: 12px;
+  color: var(--bt-quiet);
+}
+.dk-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dk-sec--kv {
+  gap: 6px;
+}
+.dk-st2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 16px;
+  margin-bottom: 3px;
+  text-decoration: none;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--bt-quiet);
+}
+.dk-st2 .dk-b {
+  margin-left: auto;
   font-weight: 400;
 }
-
-@container pn (max-width: 900px) {
-  .dk-in {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+.dk-pr {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--r1);
+  font-size: 12px;
+  min-width: 0;
+}
+/* The picture's text rows of the detail (ports, container, restarts, disk) sit a pixel lower than the line boxes put them. */
+.dk-pv,
+.dk-pr--n span,
+.dk-pr--m span,
+.dk-kv > span,
+.dk-kv > div,
+.dk-dk span {
+  position: relative;
+  top: 1px;
+}
+.dk-pv {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+.dk-pv b {
+  font-weight: 700;
+}
+.dk-pv i {
+  font-style: normal;
+  color: var(--bt-quiet);
+}
+.dk-pr--n b {
+  font-weight: 700;
+}
+.dk-pr--n span,
+.dk-pr--m span {
+  flex: 1;
+  min-width: 0;
+}
+.dk-pr--n i {
+  font-style: normal;
+  color: var(--bt-quiet);
+}
+.dk-ago {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--bt-quiet);
+}
+.dk-kv {
+  display: flex;
+  gap: 14px;
+  min-height: 20px;
+  align-items: flex-start;
+  font-size: 12px;
+}
+.dk-kv > span {
+  flex: none;
+  width: 92px;
+  color: var(--bt-quiet);
+  line-height: 14px;
+}
+.dk-kv > div {
+  flex: 1;
+  min-width: 0;
+  line-height: 14px;
+}
+.dk-kv i {
+  font-style: normal;
+  color: var(--bt-quiet);
+}
+/* The line of keys. */
+.dk-keys {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 27px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  background: var(--r1);
+  border-top: 1px solid var(--ln);
+  font-size: 11.2px;
+  color: var(--bt-quiet);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.dk-hints {
+  display: flex;
+  align-items: center;
+  gap: 3.5px;
+}
+.dk-keys > .dk-hints:last-child .dk-hint + .dk-hint {
+  margin-left: 4.5px;
+}
+/* The picture's third hint stands a pixel on (the words are measured a half pixel apart from the browser's), and so do the ones after it. */
+.dk-keys > .dk-hints:first-child .dk-hint:nth-child(3) {
+  margin-left: 1px;
+}
+.dk-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 4px;
+}
+.dk-hint .dk-kb {
+  min-width: 16px;
+  font-size: 10px;
+}
+/* The box of `space` is two wider in the new picture (the border takes room, be57c8a); the one-letter boxes stay at their least width. */
+.dk-hints > .dk-hint:last-child .dk-kb {
+  padding: 0 5px;
+}
+/* The picture sets each verb a pixel lower than its key's centre and a pixel closer to it. */
+.dk-hint {
+  gap: 4.5px;
+}
+.dk-hint > span:not(.dk-kb) {
+  position: relative;
+  top: 1px;
+}
+.dk-eh {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 4px 0 8px;
+}
+/* A narrow page: the rail is its icons alone, the verbs are icons, the bar keeps to one line. */
+@container pn (max-width: 779px) {
+  .dk-rail {
+    width: 53px;
   }
-  .dk-nav {
-    flex-direction: row;
-    gap: 2px;
-    padding: 8px 8px 0;
-    overflow: hidden;
+  .dk-rt,
+  .dk-ri i,
+  .dk-badge,
+  .dk-eng {
+    display: none;
   }
-  .dk-nav > span {
-    padding: 0 10px;
+  .dk-ri {
+    justify-content: center;
+    padding: 0;
   }
-  .dk-nav > span i,
-  .dk-host,
-  .dk-k {
+  .dk-dot2 {
+    display: block;
+  }
+  .dk-ri.is-on .dk-dot2 {
+    display: block;
+  }
+  .dk-ri:not(.is-on) .dk-dot2 {
     display: none;
   }
   .dk-detail {
+    width: max(340px, calc(100cqw - 53px - 380px));
+  }
+}
+@container pn (max-width: 759px) {
+  .dk-verb span {
+    display: none;
+  }
+  .dk-verb {
+    padding: 0;
+  }
+  .dk-sort span {
+    display: none;
+  }
+  .dk-sort {
+    padding: 0;
+  }
+  .dk-segs button {
+    padding: 0 7px;
+  }
+  /* A pixel off the second word's left, as in the wide bar (the last word keeps its seven: the track ends where the picture's does). */
+  .dk-segs button:nth-child(2) {
+    padding-left: 6px;
+  }
+  .dk-segs button:last-child {
+    padding-right: 7px;
+  }
+}
+/* A page that cannot put the detail beside the list puts it over. */
+@container pn (max-width: 1048px) {
+  .dk-detail {
     position: absolute;
-    inset: 38px 0 0 0;
+    inset: 0 0 0 189px;
     width: auto;
-    border-left: 0;
     background: var(--bt-bg);
+    z-index: 2;
   }
   .dk-detail[data-open="auto"] {
     display: none;
   }
-}
-@container pn (max-width: 600px) {
-  .dk-head .pn-btn {
+  .dk-detail::before {
     display: none;
   }
-  .dk-filter .pn-field {
-    display: none;
-  }
-  .dk-filter .pn-seg > * {
-    padding: 6px 8px;
-  }
-  .dk-row {
-    grid-template-columns: 14px minmax(0, 1.3fr) minmax(0, 1fr) 70px;
-    column-gap: 8px;
-  }
-  .dk-row > :last-child {
-    display: none;
-  }
-  .pn .dk-c {
-    padding: 0 8px 0 20px;
-  }
-  .dk-cols {
-    padding: 0 16px 6px 28px;
-  }
-  .dk-tabs {
-    gap: 14px;
+  .dk-list:has(+ .dk-detail) {
+    padding-right: 0;
   }
 }
-
-/* ── sqlpen ── */
+@container pn (max-width: 779px) {
+  .dk-detail {
+    inset: 0 0 0 53px;
+  }
+}
+/* The list's own bar has two lines where the list is too narrow for one; on a narrow page it keeps to one, the
+   field giving way. */
+@container dkl (max-width: 689px) {
+  .dk-bar {
+    grid-template-columns: minmax(120px, 220px) 24px 1fr;
+    grid-template-areas: "f g o" "s s s";
+    row-gap: 6px;
+  }
+}
+@container pn (max-width: 759px) {
+  .dk-bar {
+    grid-template-columns: minmax(90px, 1fr) auto auto auto;
+    grid-template-areas: "f s g o";
+    justify-content: stretch;
+  }
+}
+/* ── sqlpen ──
+   After sqlpen/docs/grid.png: the sizes are the pen's (sqlpen/src/view/lib/kit.lua SIZE: heading 40, sidebar 248, toolbar 34,
+   grid heading 40, a row 24, the line of keys 24; a button 26, a pill 20), its words 12.5 points (this pen is drawn at a px to the point), its
+   tokens the shot palette's (a bar is Raised(1), a button at rest Raised(2), a key cap Raised(3)). */
+.pn--sql {
+  font-size: 12.5px;
+  --ln: color-mix(in srgb, var(--bt-fg) 18%, var(--bt-bg));
+  --r1: color-mix(in srgb, var(--bt-fg) 4%, var(--bt-bg));
+  --r2: color-mix(in srgb, var(--bt-fg) 8%, var(--bt-bg));
+  --r3: color-mix(in srgb, var(--bt-fg) 12%, var(--bt-bg));
+}
+.sq-i {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .sq-bar {
   flex: none;
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 46px;
-  padding: 0 10px 0 16px;
+  height: 41px;
+  box-sizing: border-box;
+  padding: 0 14px 1px;
   border-bottom: 1px solid var(--ln);
   white-space: nowrap;
-}
-.sq-bar strong {
-  font-size: 13px;
 }
 .sq-db {
   display: grid;
   color: var(--bt-accent);
 }
-.sq-db svg {
-  width: 16px;
-  height: 16px;
+.sq-bar strong {
+  font-weight: 600;
+}
+/* The picture sets the database's name and its place a pixel and a half lower than the line boxes do. */
+.sq-bar strong:not(.sq-name),
+.sq-bar .pn-dim.sq-opt {
+  position: relative;
+  top: 1px;
+}
+.sq-bar .sq-name {
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.sq-pill {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 650;
+}
+.sq-bar .sq-pill {
+  padding-top: 2px;
+}
+.sq-pill--info {
+  color: var(--bt-ansi6);
+  background: color-mix(in srgb, var(--bt-ansi6) 16%, transparent);
+}
+.sq-pill--warn {
+  color: var(--bt-warning);
+  background: color-mix(in srgb, var(--bt-warning) 16%, transparent);
+}
+.sq-pill--ok {
+  color: var(--bt-success);
+  background: color-mix(in srgb, var(--bt-success) 16%, transparent);
+}
+.sq-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 26px;
+  padding: 0 10.5px;
+  border-radius: 6px;
+  background: var(--r2);
+  color: var(--bt-dim);
+  white-space: nowrap;
+}
+.sq-btn b {
+  position: relative;
+  top: 1px;
+  font-weight: 500;
+  color: var(--bt-fg);
+}
+/* The picture's Explain and Run have their sign and their key a pixel nearer their word's two sides: the sign a pixel left, the key a pixel left of where the gap puts it. */
+.sq-btn:not(.sq-btn--s) > svg {
+  transform: translateX(-1px);
+}
+/* Copy and CSV: the picture's sign is a pixel and a bit right of the box's start and a touch firmer. */
+.sq-btn--s > svg {
+  transform: translateX(1px);
+  stroke-width: 2.2;
+}
+.sq-btn--s:not(:last-child) > svg {
+  transform: translate(1px, -0.5px);
+}
+.sq-btn--s:last-child > svg {
+  transform: translate(1.5px, -0.5px);
+  stroke-width: 2.15;
+}
+.sq-btn i {
+  position: relative;
+  left: -1px;
+  top: 1px;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--bt-quiet);
+}
+.pn .sq-btn:hover {
+  background: var(--r3);
+}
+.sq-btn:not(.sq-btn--go):not(.sq-btn--s) {
+  padding: 0 9.3px 0 10.7px;
+}
+.sq-btn--go {
+  background: var(--bt-accent);
+  color: var(--bt-bg);
+  padding: 0 9.1px 0 10.2px;
+}
+.sq-btn--go b {
+  margin-left: 0.4px;
+}
+.sq-btn--go b {
+  font-weight: 650;
+  color: var(--bt-bg);
+}
+.sq-btn--go i {
+  color: color-mix(in srgb, var(--bt-bg) 72%, transparent);
+}
+.pn .sq-btn--go:hover {
+  background: color-mix(in srgb, var(--bt-accent) 88%, var(--bt-fg));
+}
+.sq-btn--s {
+  height: 24px;
+  padding: 0 7.8px 0 7.6px;
+  gap: 7.2px;
 }
 .sq-in {
   flex: 1;
   min-height: 0;
   overflow: hidden;
   display: grid;
-  grid-template: minmax(0, 1fr) / 236px minmax(0, 1fr);
+  grid-template: minmax(0, 1fr) / 249px minmax(0, 1fr);
+}
+.pn--sql .pn-keys {
+  margin-top: 0;
+  height: 25px;
+  box-sizing: border-box;
+  gap: 14px;
+  padding: 0 14px;
+  background: var(--r1);
+  border-top: 1px solid var(--ln);
+  font-size: 11px;
+  color: var(--bt-quiet);
+}
+.pn--sql .pn-keys > * {
+  gap: 4px;
+}
+/* The status line's keys are plain text (no cap): the key in the dim ink, its word in the quiet one (measured in the picture). */
+/* ⇧⌘E: in the picture the three signs stand at 0.25, 0.26 and 0.49 of a pixel to the left of where the browser puts them (⇧ the same Menlo glyph, same ink: 2208 against 2118), the words after them where they were. */
+.sq-sh {
+  display: inline-block;
+  transform: translateX(-0.25px);
+}
+.pn--sql .pn-keys .sq-k--sh {
+  letter-spacing: -0.25px;
+  margin-right: 0.75px;
+}
+.pn--sql .pn-keys .sq-k {
+  font-style: normal;
+  color: var(--bt-dim);
 }
 .sq-tables {
   min-width: 0;
-  padding: 6px 8px;
-  border-right: 1px solid var(--ln);
   overflow: hidden;
+  box-sizing: border-box;
+  border-right: 1px solid var(--ln);
+  background: var(--r1);
 }
 .sq-th {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 36px;
-  padding: 0 8px;
+  height: 32px;
+  padding: 0 19px 0 14px;
+  margin-bottom: 4px;
 }
 .sq-th strong {
-  font-size: 12.5px;
+  font-size: 12px;
+  font-weight: 700;
 }
-.pn .sq-t {
+.sq-th span {
+  font-size: 11px;
+  color: var(--bt-quiet);
+}
+.sq-t {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  box-sizing: border-box;
   width: 100%;
-  height: 28px;
-  padding: 0 8px;
-  border-radius: 6px;
+  height: 26px;
+  padding: 0 14px 0 14px;
+  border-radius: 5px;
+  text-align: left;
 }
-.sq-t > .pn-ic {
-  color: var(--bt-accent);
+.sq-t > span:nth-child(3) {
+  flex: 1;
+  min-width: 0;
 }
-.sq-view > .pn-ic {
-  color: var(--bt-ansi5);
-}
-.sq-t .pn-r {
-  margin-left: auto;
+.sq-t .pn-dim {
   font-size: 11px;
+  color: var(--bt-quiet);
 }
 .sq-tw {
   display: grid;
-  color: var(--bt-dim);
-  transition: transform 0.2s var(--ease-out);
+  color: var(--bt-quiet);
+  transition: transform 0.15s ease;
 }
 .sq-tw svg {
-  width: 11px;
-  height: 11px;
+  stroke-width: 2.11;
 }
 .sq-t[aria-expanded="true"] .sq-tw {
   transform: rotate(90deg);
 }
+.sq-t > .sq-i:first-of-type {
+  color: var(--bt-accent);
+}
+.sq-view > .sq-i:last-of-type {
+  color: var(--bt-ansi5);
+}
+.sq-t:is(button) {
+  cursor: pointer;
+}
 @media (hover: hover) {
   .pn button.sq-t:hover {
-    background: var(--soft);
+    background: color-mix(in srgb, var(--bt-fg) 5%, transparent);
   }
 }
 .sq-cols {
   display: grid;
-  padding: 2px 8px 6px 49px;
+  padding: 0 8px 4px 30px;
 }
 .sq-cols span {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
+  gap: 6px;
   height: 22px;
+  padding: 0 6px;
   align-items: center;
 }
 .sq-cols i {
+  font-style: normal;
   font-size: 11px;
+  color: var(--bt-quiet);
 }
 .sq-work {
   display: flex;
@@ -1482,33 +2902,45 @@
   min-height: 0;
 }
 .sq-code {
-  flex: none;
-  padding: 8px 0 6px;
+  flex: 0 0 42%;
+  min-height: 0;
   overflow: hidden;
+  box-sizing: border-box;
+  padding-top: 8px;
+}
+.sq-split {
+  flex: none;
+  height: 7px;
+  background: linear-gradient(var(--ln), var(--ln)) 0 2px / 100% 1px no-repeat;
 }
 .sq-code > div {
+  position: relative;
   display: flex;
-  height: 19px;
   align-items: center;
+  height: 21px;
   white-space: pre;
 }
-.sq-code > .is-at {
-  background: var(--softer);
+.sq-code > div.is-at {
+  background: color-mix(in srgb, var(--bt-fg) 5%, transparent);
 }
 .sq-ln {
   flex: none;
-  width: 44px;
-  padding-right: 8px;
+  width: 24px;
+  box-sizing: border-box;
+  padding-right: 0;
   text-align: right;
   color: var(--bt-quiet);
 }
-.sq-code > .is-at .sq-ln {
-  color: var(--bt-fg);
+.is-at > .sq-ln {
+  color: var(--bt-dim);
 }
 .sq-fold {
   flex: none;
-  width: 22px;
-  font-size: 9px;
+  box-sizing: border-box;
+  width: 28px;
+  padding-right: 5px;
+  text-align: center;
+  font-size: 12.5px;
   color: var(--bt-dim);
 }
 .sq-kw {
@@ -1516,7 +2948,7 @@
   font-weight: 600;
 }
 .sq-fn {
-  color: var(--bt-info);
+  color: var(--bt-ansi6);
 }
 .sq-str {
   color: var(--bt-success);
@@ -1528,86 +2960,162 @@
   color: var(--bt-dim);
   font-style: italic;
 }
-.sq-caret,
-.tx-caret {
-  display: inline-block;
+.sq-code > div > span:last-child {
+  position: relative;
+  align-self: stretch;
+  line-height: 21px;
+}
+.sq-caret {
+  position: absolute;
+  left: 0;
+  top: 0;
   width: 2px;
-  height: 15px;
-  margin: 0 -1px;
-  vertical-align: -3px;
-  background: var(--bt-accent);
+  height: 21px;
+  margin: 0;
+  /* The pen's caret is the bright blue of the palette (#79c0ff in the dark one). */
+  background: var(--bt-ansi12, var(--bt-accent));
 }
 .sq-rh {
   flex: none;
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 40px;
-  padding: 0 10px 0 16px;
-  border-block: 1px solid var(--ln);
+  height: 34px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--ln);
+  background: var(--r1);
+  white-space: nowrap;
 }
 .sq-rh strong {
-  font-size: 12.5px;
+  font-weight: 700;
+}
+.sq-rh .pn-dim {
+  color: var(--bt-dim);
+}
+.sq-rh .pn-quiet {
+  position: relative;
+  top: 1px;
+  font-size: 11.5px;
 }
 .sq-grid {
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 .sq-gh,
 .sq-gr {
   display: grid;
-  column-gap: 16px;
   align-items: center;
-  padding-right: 16px;
+  padding-right: 8px;
 }
 .sq-gh {
-  height: 42px;
+  flex: none;
+  height: 41px;
+  box-sizing: border-box;
   border-bottom: 1px solid var(--ln);
+  background: var(--r1);
+}
+/* The result grid has its scroll thumb now (sqlpen b12555b's pictures, the 1100 and the 600 wide): a pill 6 wide and 20 high, two points in from the window's edge and two under the header's line, drawn on the header's box so that it follows the grid's top; there only when there is more than the grid shows (`has-thumb`, set in sqlpen.js). */
+.sq-gh {
+  position: relative;
+}
+.sq-grid.has-thumb .sq-gh::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  top: calc(100% + 3px);
+  width: 6px;
+  height: 20px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--bt-fg) 42%, transparent);
+  z-index: 2;
 }
 .sq-gh > span,
 .sq-gr > :first-child {
   text-align: right;
+  padding-right: 13px;
   font-size: 11px;
   color: var(--bt-quiet);
 }
+/* The picture sets the "#" of the header on the row of the types, not between the name and the type. */
+.sq-gh > span:first-child {
+  position: relative;
+  top: 9px;
+}
+.sq-gr > :first-child {
+  position: relative;
+  top: 1px;
+}
+.sq-gr > span:not(:first-child) {
+  position: relative;
+  top: -1px;
+}
 .sq-gh button {
   display: grid;
-  gap: 5px;
+  gap: 2px;
   min-width: 0;
+  padding: 0 8px;
 }
 .sq-gh b {
   display: flex;
   align-items: center;
   gap: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--bt-fg) 92%, var(--bt-bg));
 }
 .sq-gh .pn-r b {
   justify-content: flex-end;
 }
 .sq-gh small {
+  position: relative;
+  top: 0.5px;
   font-size: 10.5px;
-  color: var(--bt-dim);
+  color: var(--bt-quiet);
 }
 .sq-gh svg {
+  display: none;
   width: 11px;
   height: 11px;
   color: var(--bt-accent);
-  opacity: 0;
   transform: rotate(180deg);
   transition: transform 0.2s var(--ease-out);
 }
 .sq-gh .is-on svg {
-  opacity: 1;
+  display: block;
+}
+.sq-gh button {
+  position: relative;
+  align-self: stretch;
+  align-content: center;
+}
+.sq-gh button::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 10px;
+  bottom: 9px;
+  width: 1px;
+  background: color-mix(in srgb, var(--bt-fg) 11.2%, var(--r1));
 }
 .sq-gh .is-down svg {
   transform: none;
 }
 .sq-gr {
+  flex: none;
   height: 24px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+.sq-gr > span:not(:first-child) {
+  padding: 0 8px;
+  min-width: 0;
+}
 .sq-gr:nth-child(odd) {
-  background: var(--softer);
+  background: color-mix(in srgb, var(--bt-fg) 2%, transparent);
 }
 .sq-gr.is-new {
   animation: sq-row 0.3s var(--ease-out) both;
@@ -1635,7 +3143,7 @@
   }
   .sq-tables,
   .sq-opt2,
-  .sq-rh .pn-btn {
+  .sq-rh .sq-btn {
     display: none;
   }
   .sq-bar {
@@ -1650,39 +3158,95 @@
   }
 }
 
-/* ── pickpen ── */
-.pk-title {
+/* ── pickpen ──
+   After the page of pickpen/src/view at df524b9, drawn headless in the kit's dark palette (Menlo and SF; see the page of
+   `make compare PEN=pickpen`): the sizes are the pen's (pickpen/src/view/lib.lua SIZE: a row 22, the heading 26,
+   the box 30, the bar 34, the tabs 30, the room at each side of a cell 8), its words 12 and 12.5 points (this pen is drawn at a px to the point),
+   its columns as wide as their longest cell (a character 7.5, and 20 around) and its panel 32 % of the page. */
+.pn--pick {
+  font-size: 12px;
+  --ln: color-mix(in srgb, var(--bt-fg) 18%, var(--bt-bg));
+  --ln2: color-mix(in srgb, var(--bt-fg) 10.8%, var(--bt-bg));
+  --chrome: color-mix(in srgb, var(--bt-fg) 1.2%, var(--bt-bg));
+}
+.pk-i {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pk-acc {
+  color: var(--bt-accent);
+}
+.pk-top {
   flex: none;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 16px 4px;
-  font-size: 13px;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 10px 5px;
+  background: var(--chrome);
+  border-bottom: 1px solid var(--ln);
 }
-.pk-title .pn-ic {
+.pk-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 0 1px;
+}
+.pk-title b {
+  font-weight: 600;
+  line-height: 14px;
+}
+.pk-mark {
   display: block;
 }
 .pk-query {
-  flex: none;
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 38px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--ln);
+  height: 24px;
   white-space: nowrap;
 }
-.pk-query .pn-ic {
-  width: 11px;
-  height: 11px;
-  display: block;
+.pk-query > b {
+  font-size: 15px;
+  font-weight: 700;
+}
+.pk-ph {
+  position: relative;
+  /* The picture's hint is narrower than it was (the text ends at x 502 where it ended at 522: about 7,15 a letter, was 7,45, so a size of 12 for 12,45) and stands a point lower in its box; the box and the caret stay where they were. The kit's input now sets a hint in the text of the box the field is in; that this is the cause is not read. */
+  font-size: 11.95px;
+  padding: 2px 0 0 0.75px;
+  color: var(--bt-quiet);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The caret the picture draws at the start of the empty filter (a blue bar of the line's height). */
+.pk-ph::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 14px;
+  margin-top: -7px;
+  background: var(--bt-accent);
+}
+.pk-query .pn-dim {
+  color: var(--bt-dim);
+}
+.pk-query .pn-dim + [data-n]::before {
+  content: " · ";
+  color: var(--bt-accent);
 }
 .pk-in {
   flex: 1;
   min-height: 0;
   overflow: hidden;
   display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr) 380px;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) 384px;
 }
 .pk-table {
   display: flex;
@@ -1692,19 +3256,43 @@
 }
 .pk-row {
   display: grid;
-  grid-template-columns: 16px minmax(0, 1.55fr) 54px minmax(0, 1fr) minmax(0, 0.9fr) 50px;
-  column-gap: 14px;
+  grid-template-columns: 30px 215px 73px 140px 103px 58px;
   align-items: center;
+  font-size: 12.5px;
+}
+.pk-row > span {
+  min-width: 0;
+  padding: 0 8px;
+}
+.pk-row > span:first-child {
+  display: grid;
+  place-items: center;
+  padding: 0;
 }
 .pk-head {
   flex: none;
-  height: 32px;
-  padding: 0 16px 0 14px;
+  height: 27px;
+  box-sizing: border-box;
   border-bottom: 1px solid var(--ln);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.03em;
   color: var(--bt-dim);
+}
+.pk-head > span {
+  position: relative;
+}
+.pk-head > span:not(:first-child) {
+  top: 1px;
+}
+.pk-head > span:not(:first-child)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  height: 12px;
+  margin-top: -7.5px;
+  width: 1px;
+  background: var(--ln);
 }
 .pk-rows {
   flex: 1;
@@ -1713,183 +3301,292 @@
 }
 .pn .pk-rows .pk-row {
   width: 100%;
-  height: 26px;
-  padding: 0 16px 0 14px;
+  height: 22px;
   box-shadow: inset 2px 0 0 transparent;
 }
+.pk-rows .pk-row > span:not(:first-child) {
+  position: relative;
+  top: 0.7px;
+  padding-bottom: 3px;
+  margin-bottom: -3px;
+}
 .pk-rows .pk-row.is-on {
-  background: color-mix(in srgb, var(--bt-accent) 11%, transparent);
+  background: color-mix(in srgb, var(--bt-accent) 9%, transparent);
 }
 .pk-rows .pk-row.is-at {
+  background: color-mix(in srgb, var(--bt-accent) 16%, transparent);
   box-shadow: inset 2px 0 0 var(--bt-accent);
 }
+.pk-rows .pk-row.is-on.is-at {
+  background: color-mix(in srgb, var(--bt-accent) 24%, transparent);
+}
 @media (hover: hover) {
-  .pk-rows .pk-row:not(.is-on):hover {
-    background: var(--softer);
+  .pk-rows .pk-row:not(.is-on):not(.is-at):hover {
+    background: color-mix(in srgb, var(--bt-fg) 5%, transparent);
   }
 }
 .pk-box {
   display: grid;
   place-items: center;
+  box-sizing: border-box;
   width: 14px;
   height: 14px;
   border-radius: 4px;
-  box-shadow: inset 0 0 0 1.3px var(--bt-quiet);
+  /* The picture's outline is a stroke of 1.5; a border of that width is cut to a whole pixel, a shadow is not. */
+  /* The pen's stroke is the ink at 0.22 over what is behind it (rows.lua tick), so it is lighter on the focused row's blue: 64,79,96 there, 55,60,66 on the page. */
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--bt-fg) 22%, transparent);
   transition:
     background-color 0.12s ease,
     box-shadow 0.12s ease;
 }
 .pk-box svg {
-  width: 11px;
-  height: 11px;
-  stroke-width: 2;
-  color: var(--bt-on-accent);
+  stroke-width: 2.2;
+  /* The picture's icon is drawn at whole device pixels, half a point up and left of where this centres it. */
+  transform: translate(-0.5px, -0.5px);
+  color: var(--bt-bg);
   opacity: 0;
 }
 .is-on > span > .pk-box,
 .pk-box.is-all,
 .pk-box.is-some {
   background: var(--bt-accent);
-  box-shadow: none;
+  box-shadow: inset 0 0 0 1.5px var(--bt-accent);
 }
 .is-on > span > .pk-box svg {
   opacity: 1;
 }
 .pk-box.is-some::after {
   content: "";
-  width: 7px;
+  /* The picture's minus is an icon stroke of about a point and 7 points long, half a pixel off the 1x grid at both ends and in height: two rows at half strength and the end columns at about a quarter. */
+  width: 8px;
   height: 2px;
-  border-radius: 1px;
-  background: var(--bt-on-accent);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--bt-bg) 27%, var(--bt-accent)) 0 1px,
+    color-mix(in srgb, var(--bt-bg) 50%, var(--bt-accent)) 1px 7px,
+    color-mix(in srgb, var(--bt-bg) 27%, var(--bt-accent)) 7px 8px
+  );
 }
 .pk-out {
   min-width: 0;
   display: flex;
   flex-direction: column;
   border-left: 1px solid var(--ln);
+  background: var(--chrome);
 }
 .pk-tabs {
   flex: none;
   display: flex;
-  align-items: center;
-  gap: 18px;
-  height: 40px;
-  padding: 0 14px 0 16px;
+  align-items: stretch;
+  gap: 2px;
+  height: 31px;
+  box-sizing: border-box;
+  padding: 0 6px;
   border-bottom: 1px solid var(--ln);
   color: var(--bt-dim);
   white-space: nowrap;
 }
-.pk-tabs span:not(.pn-sp) {
+.pk-tabs span:not(.pn-sp):not(.pk-ic) {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 100%;
+  gap: 5px;
+  padding: 0 8px 2px;
+  font-size: 12px;
 }
 .pk-tabs .is-on {
+  position: relative;
   color: var(--bt-fg);
-  font-weight: 600;
-  box-shadow: inset 0 -2px 0 var(--bt-accent);
 }
-.pk-tabs kbd {
+.pk-tabs .is-on::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 2px;
+  background: var(--bt-accent);
+}
+.pk-tabs kbd,
+.pk-keys kbd {
   background: none;
+  box-shadow: none;
+  border: 0;
   padding: 0;
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--bt-quiet);
+}
+.pk-ic {
+  display: grid;
+  place-items: center;
+  color: var(--bt-quiet);
+}
+/* From Column on the picture's tabs stand a pixel further left (0.9 to 1.1 at 1x). */
+.pk-tabs > span:nth-child(1) {
+  margin-right: -1px;
+}
+/* The panel's close (L.icon_button "pclose", "x", 13, 20): the picture's cross is 13 points, on the half pixel up and left of where the box centres it. */
+.pk-tabs .pk-ic svg {
+  transform: translate(-0.5px, -0.5px);
+}
+.pk-tabs .pk-ic {
+  margin-right: -1px;
+  width: 22px;
+  align-self: center;
+  height: 22px;
 }
 .pk-sec {
-  display: grid;
-  gap: 10px;
-  padding: 14px 14px 14px 16px;
-  border-bottom: 1px solid var(--ln);
+  display: flex;
+  flex-direction: column;
+  line-height: 14px;
+  padding: 10px 12px 10px 11px;
+  border-bottom: 1px solid var(--ln2);
 }
 .pk-sec > b {
+  display: block;
+  line-height: 13.5px;
+  padding-bottom: 6px;
   font-size: 11.5px;
+  font-weight: 600;
+  color: var(--bt-dim);
 }
 .pk-sec > b span {
+  margin-left: -2.5px;
   font-weight: 400;
+  color: var(--bt-quiet);
 }
 .pk-cmd {
   display: flex;
-  gap: 10px;
+  gap: 6px;
   align-items: flex-start;
-  padding: 10px 12px;
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 1px var(--ln);
-  line-height: 1.5;
+  box-sizing: border-box;
+  /* The border takes room in the box as the padding does (kit 95067f0): what is in it stands a point further in, the box two higher. */
+  padding: 6px 7px 6px 8px;
+  border-radius: 6px;
+  background: var(--bt-bg);
+  border: 1px solid var(--ln2);
 }
 .pk-cmd span:first-child {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
+  line-height: 14px;
+}
+.pk-cmd .pk-ic {
+  width: 22px;
+  height: 22px;
+  margin: 0 4px 0 0;
 }
 .pk-sec p {
   margin: 0;
+  padding-top: 6px;
   display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  line-height: 1.5;
-  font-size: 11.5px;
+  align-items: center;
+  gap: 4px;
 }
-.pk-sec p .pn-ic {
-  margin-top: 2px;
+.pk-sec p .pk-i {
+  flex: none;
+}
+.pk-sec p[hidden] {
+  display: none;
 }
 .pk-sec--out {
-  flex: 1;
-  min-height: 0;
+  flex: none;
   border-bottom: 0;
-  grid-template-rows: auto auto minmax(0, 1fr);
 }
 .pk-chip {
-  justify-self: start;
+  line-height: 1;
+  align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 4px 8px 4px 10px;
-  border-radius: 999px;
-  background: var(--soft);
-  font-size: 11.5px;
+  gap: 4px;
+  box-sizing: border-box;
+  height: 18px;
+  padding: 0 3px 0 7px;
+  margin-bottom: 6px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--bt-fg) 7%, transparent);
+  font-size: 11px;
 }
-.pk-chip .pn-ic {
-  width: 10px;
-  height: 10px;
-  color: var(--bt-dim);
+.pk-chip .pk-ic {
+  width: 15px;
+  height: 15px;
+}
+.pk-chip .pk-ic svg {
+  transform: translate(-0.5px, -1px);
+  stroke-width: 2.3;
 }
 .pk-list {
-  display: grid;
-  grid-auto-rows: 20px;
-  align-content: start;
-  gap: 0;
-  padding: 8px 12px;
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 1px var(--ln);
+  flex: none;
+  box-sizing: border-box;
+  padding: 6px 8px 6px 9px;
+  border-radius: 6px;
+  background: var(--bt-bg);
+  border: 1px solid var(--ln2);
   overflow: hidden;
 }
 .pk-list span {
-  line-height: 20px;
+  display: block;
+  line-height: 14px;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  transform: translateX(-0.5px);
 }
-.pk-keys {
-  height: 44px;
-  padding-right: 8px;
+.pn--pick .pk-keys {
+  flex: none;
+  height: 35px;
+  box-sizing: border-box;
+  margin-top: 0;
+  gap: 2px;
+  padding: 4px 8px;
+  border-top: 1px solid var(--ln);
+  background: var(--chrome);
+  font-size: 12px;
 }
-.pn .pk-none {
+.pn--pick .pk-keys > span:not(.pn-sp) {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border-radius: 7px;
-  font-size: 12px;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
 }
-.pn .pk-none:hover {
+.pk-keys kbd + kbd {
+  margin-left: -4px;
+}
+.pk-keys .pk-btn + .pk-btn {
+  margin-left: 4px;
+}
+.pn .pk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--bt-dim);
+}
+.pn .pk-btn:hover {
   color: var(--bt-fg);
-  background: var(--soft);
+  background: color-mix(in srgb, var(--bt-fg) 5%, transparent);
 }
-.pk-keys .pn-btn--go {
-  padding: 8px 10px 8px 12px;
-  font-size: 12px;
+.pn .pk-btn--go {
+  padding: 0 10px;
+  background: var(--bt-accent);
+  color: var(--bt-bg);
   font-weight: 600;
 }
-.pk-keys .pn-btn--go:disabled {
+.pn .pk-btn--go:hover {
+  color: var(--bt-bg);
+  background: color-mix(in srgb, var(--bt-accent) 88%, var(--bt-fg));
+}
+.pk-btn--go kbd {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+  color: color-mix(in srgb, var(--bt-bg) 70%, transparent);
+}
+.pk-btn--go:disabled {
   opacity: 0.45;
   cursor: default;
 }
@@ -1898,8 +3595,7 @@
     grid-template-columns: minmax(0, 1fr) 290px;
   }
   .pk-row {
-    grid-template-columns: 16px minmax(0, 1.5fr) 44px minmax(0, 1fr) 46px;
-    column-gap: 10px;
+    grid-template-columns: 30px 216px 73px 140px 58px;
   }
   .pk-row > :nth-child(5),
   .pk-k {
@@ -1911,14 +3607,14 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .pk-out,
-  .pk-query .pn-cut {
+  .pk-ph {
     display: none;
   }
   .pk-keys > span:not(.pn-sp) {
     display: none;
   }
   .pk-row {
-    grid-template-columns: 16px minmax(0, 1.6fr) minmax(0, 1fr) 44px;
+    grid-template-columns: 30px minmax(0, 1fr) 140px 58px;
   }
   .pk-row > :nth-child(3) {
     display: none;
@@ -1984,25 +3680,28 @@
 }
 .lp-tab,
 .lp-more {
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   height: 22px;
-  padding: 0 9px;
+  padding: 0 10px;
   border-radius: 6px;
   white-space: pre;
   color: color-mix(in srgb, var(--bt-fg) 72%, transparent);
 }
 .lp-tab i {
   font-style: normal;
+  font-weight: 400;
   margin-right: 5.8px;
-  color: var(--bt-dim);
+  /* The picture draws a tab's number at 60 % of the ink on the ground (not the dim tone: #8b949e). */
+  color: color-mix(in srgb, var(--bt-fg) 60%, var(--bt-bg));
 }
 .lp-tab.is-on {
   background: var(--soft);
   color: var(--bt-fg);
 }
 .lp-tab.is-on b {
-  font-weight: 600;
+  font-weight: 700;
 }
 .lp-pip {
   width: 6px;
@@ -2012,7 +3711,7 @@
   background: var(--bt-accent);
 }
 .lp-more {
-  padding: 0 7.5px 0 8px;
+  padding: 0 9px;
   gap: 9px;
   background: var(--soft);
   color: var(--bt-fg);
@@ -2029,7 +3728,7 @@
   white-space: nowrap;
 }
 .lp-lists b {
-  font-weight: 600;
+  font-weight: 700;
 }
 .lp-chev {
   flex: none;
@@ -2070,7 +3769,7 @@
 .lp-q {
   position: absolute;
   left: 0;
-  top: 0;
+  top: -1.4px;
   width: 124.6%;
   height: 100%;
   transform: scale(0.8025);
@@ -2128,12 +3827,13 @@
 }
 /* A button: Refresh, New issue, the ones over an issue, in the bar. 22 high. */
 .lp-btn {
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   gap: 8.5px;
   flex: none;
   height: 22px;
-  padding: 0 8.5px 0 8px;
+  padding: 0 9px;
   border-radius: 6px;
   background: var(--soft);
   white-space: nowrap;
@@ -2144,7 +3844,9 @@
 }
 .lp-btn i {
   font-style: normal;
-  color: var(--bt-dim);
+  font-weight: 400;
+  /* A key hint is the ink at 60 % over what is under it (measured in the pictures), not the dim role. */
+  color: color-mix(in srgb, var(--bt-fg) 60%, transparent);
 }
 .lp-refresh,
 .lp-new {
@@ -2156,12 +3858,12 @@
 }
 .lp-btn--go {
   background: var(--bt-accent);
-  color: var(--bt-on-accent);
+  color: var(--bt-bg);
   box-shadow: none;
   font-weight: 600;
 }
 .lp-btn--go i {
-  color: color-mix(in srgb, var(--bt-on-accent) 58%, transparent);
+  color: color-mix(in srgb, var(--bt-bg) 58%, transparent);
   font-weight: 400;
 }
 .pn button.lp-btn:hover {
@@ -2185,6 +3887,10 @@
 }
 .lp-off {
   fill: color-mix(in srgb, var(--bt-fg) 25%, transparent);
+}
+/* The three dots of "no priority" are drawn at 35 %, the unlit bars of a priority at 25 % (measured in the pictures). */
+.lp-nopri {
+  fill: color-mix(in srgb, var(--bt-fg) 35%, transparent);
 }
 .lp-urgent {
   fill: var(--bt-warning);
@@ -2225,11 +3931,11 @@
   width: 100%;
   height: 34px;
   margin-top: 4px;
-  padding: 0 18px;
+  padding: 0 18px 0 19px;
   white-space: nowrap;
 }
 .lp-group b {
-  font-weight: 600;
+  font-weight: 700;
 }
 .lp-group.is-shut b {
   color: var(--bt-dim);
@@ -2251,7 +3957,7 @@
   width: calc(100% - 18px);
   height: 34px;
   margin: 0 9px;
-  padding: 0 9px;
+  padding: 0 10px;
   border-radius: 7px;
   white-space: nowrap;
 }
@@ -2277,13 +3983,12 @@
   width: 14px;
   height: 14px;
   border-radius: 4px;
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--bt-fg) 38%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bt-fg) 45%, transparent);
 }
 .lp-box svg {
-  width: 11px;
-  height: 11px;
-  stroke-width: 2;
-  color: var(--bt-on-accent);
+  width: 14px;
+  height: 14px;
+  color: var(--bt-bg);
   opacity: 0;
 }
 .lp-row.is-at .lp-box,
@@ -2311,28 +4016,34 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  /* A taller clip than the line, the margin giving the room back: a g or a y is not cut at the foot. */
+  padding-bottom: 3px;
+  margin-bottom: -3px;
 }
 .lp-agent {
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 6.5px;
+  gap: 5.1px;
   height: 22px;
-  padding: 0 7px 0 7.5px;
+  padding: 0 6.7px 0 7.3px;
   font-size: 13.34px;
   border-radius: 6px;
   color: var(--bt-accent);
-  background: color-mix(in srgb, var(--bt-accent) 12%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bt-accent) 50%, transparent);
+  /* The kit's button over a selected row: the ink at 6.5 % for the fill and a line of it at 16 % (measured in the pictures), the words in the accent. */
+  background: color-mix(in srgb, var(--bt-fg) 6.5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bt-fg) 10%, transparent);
 }
 .lp-ring {
   width: 12px;
   height: 12px;
+  /* The pen's picture of a turn is taken at some moment of it: the open side of the arc at the lower left (190 to 280 degrees from the top). */
+  transform: translate(-1px, -0.1px) rotate(189deg);
   animation: lp-turn 1s linear infinite;
 }
 @keyframes lp-turn {
   to {
-    transform: rotate(360deg);
+    transform: translate(-1px, -0.1px) rotate(549deg);
   }
 }
 .lp-labels {
@@ -2354,25 +4065,28 @@
   flex: none;
   width: 52px;
   text-align: right;
+  /* The picture puts its glyphs on whole pixels: the space between the month and the day is a pixel wider than the font's. */
+  word-spacing: 1.2px;
   color: var(--bt-dim);
 }
 /* What stands beside the list, from the top of the page to the line of keys. */
 .lp-side {
   flex: none;
   box-sizing: border-box;
-  width: calc(var(--lp-side, 433px) + 7px);
+  /* In be57c8a the kit's split lays its 7 point grip over the line and takes no room for it (kit structure.luau: "taking no" room), so the panel is its width and a line of 1; the pictures' divider stands on the panel's first column, 846 at 1280 (843 before). The layout rules in linearpen.js keep the pen's `edge = 7` (sizes.lua at 4defe01 still says so). */
+  width: calc(var(--lp-side, 433px) + 1px);
   min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
   position: relative;
-  padding: 0 16px 0 23px;
+  padding: 0 16px 0 17px;
   overflow: hidden;
 }
 .lp-side::before {
   content: "";
   position: absolute;
-  left: 3px;
+  left: 0;
   top: 0;
   bottom: 0;
   width: 1px;
@@ -2400,11 +4114,22 @@
   height: 22px;
   white-space: nowrap;
 }
+/* The scroll box runs to the side's edges, its padding being the side's, so that the line under the chips (.lp-rule, which the
+   pen draws from the pane's divider to the window's edge) is not cut at the words' margins. */
 .lp-scroll {
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  padding-bottom: 12px;
+  margin: 0 -16px 0 -17px;
+  padding: 0 16px 12px 17px;
+}
+.is-covered .lp-scroll {
+  margin-left: -16px;
+  padding-left: 16px;
+}
+.lp-share {
+  height: 24px;
+  padding-right: 8px;
 }
 .lp-idrow {
   display: flex;
@@ -2415,12 +4140,15 @@
 }
 .lp-id {
   color: var(--bt-dim);
+  /* The pen sets it in its `small` (13); this font is drawn at 0.974 of its size. */
+  font-size: 13.35px;
 }
 .lp-title {
-  margin-top: 4px;
+  margin-top: 1px;
+  padding-bottom: 3px;
   font-size: 16.43px;
   line-height: 22px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: normal;
 }
 .lp-chips {
@@ -2434,10 +4162,13 @@
   align-items: center;
   gap: 7px;
   height: 28px;
-  padding: 0 10px;
+  padding: 0 10.3px 0 10px;
+  /* The picture's chips are a few tenths wider than the browser's (it rounds each text up to half a pixel: the chip's right edge lands a pixel further at 1x on four of eight); 0.3 more width, taken back from the gap, so the next chip stays where it stood. */
+  margin-right: -0.3px;
   border-radius: 7px;
   background: var(--soft);
   white-space: nowrap;
+  font-size: 13.34px;
 }
 .lp-chip .lp-chev {
   width: 10px;
@@ -2472,6 +4203,7 @@
 }
 .lp-near > span {
   font-size: 13.3px;
+  padding-left: 1px;
   display: grid;
   grid-template-columns: 96px 22px 67px minmax(0, 1fr);
   align-items: center;
@@ -2493,22 +4225,26 @@
   color: var(--bt-dim);
 }
 .lp-pr {
+  /* A pixel right of where the flow puts it: the picture's two poles stand on the columns after. */
+  position: relative;
+  left: 1px;
   width: 14px;
   height: 14px;
+  color: color-mix(in srgb, var(--bt-fg) 75%, transparent);
 }
 .lp-p {
   font-size: 13.83px;
-  margin-top: 16px;
+  margin-top: 14px;
   margin-right: 22px;
   line-height: 16px;
   white-space: normal;
-  color: color-mix(in srgb, var(--bt-fg) 90%, transparent);
+  color: var(--bt-fg);
 }
 .lp-p + .lp-p {
   margin-top: 7px;
 }
 .lp-h {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--bt-fg);
 }
 .lp-li {
@@ -2520,7 +4256,7 @@
   padding-left: 7px;
   line-height: 16px;
   white-space: normal;
-  color: color-mix(in srgb, var(--bt-fg) 90%, transparent);
+  color: var(--bt-fg);
 }
 .lp-h + .lp-li {
   margin-top: 8px;
@@ -2528,31 +4264,43 @@
 .lp-li::before {
   content: "";
   flex: none;
-  width: 5px;
-  height: 5px;
-  margin-top: 5.5px;
+  width: 5.6px;
+  height: 5.6px;
+  margin-top: 6.7px;
   border-radius: 50%;
   background: var(--bt-dim);
 }
 .lp-code {
   padding: 0;
-  border-radius: 4px;
-  background: var(--soft);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--bt-fg) 8%, transparent);
 }
 .lp-acts {
   display: flex;
   gap: 8px;
-  margin-top: 18px;
+  margin-top: 20px;
 }
 .lp-acts .lp-btn {
   font-size: 13.83px;
-  height: 21px;
+  height: 22px;
+  gap: 9px;
+}
+.lp-acts .lp-sh {
+  width: 0.58em;
+}
+/* The pen's button is 22 high with a 1 px border round 8 of padding (kit.lua button: h 22, px 8, border 1, gap 9); the pictures' boxes are 139 and 166 wide (863-1001, 1010-1175 at 1x). */
+.lp-acts .lp-btn:first-child {
+  padding-right: 8px;
+}
+.lp-acts .lp-btn:last-child {
+  padding: 0 10px;
+  gap: 8px;
 }
 .lp-acts .lp-btn i {
   font-size: 12.84px;
 }
 .lp-caps {
-  margin-top: 22px;
+  margin-top: 21px;
   font-size: 12.35px;
   line-height: 12px;
   color: var(--bt-dim);
@@ -2565,69 +4313,75 @@
   line-height: 16px;
 }
 .lp-caps + .lp-c {
-  margin-top: 19.5px;
+  margin-top: 17.5px;
 }
 .lp-c .pn-dim {
   font-size: 12.35px;
 }
 .lp-c + .lp-c {
-  margin-top: 14px;
+  margin-top: 13px;
 }
 .lp-c b {
   font-size: 13.1px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .lp-c .lp-p {
   margin-top: 5.5px;
 }
 .lp-comment {
-  margin-top: 11.5px;
+  margin-top: 15.5px;
   box-sizing: border-box;
   height: 76px;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  padding: 8.5px 8px 0 8.5px;
+  padding: 9.5px 9px 0 9.5px;
   border-radius: 7px;
+  background: var(--lp-field);
   box-shadow: inset 0 0 0 1px var(--ln);
   color: var(--bt-quiet);
 }
 .lp-hint {
   font-size: 13.83px;
   line-height: 16px;
-  padding-top: 1.5px;
+  padding-top: 0.5px;
 }
 .lp-comment .lp-key {
   color: var(--bt-dim);
   font-size: 11.86px;
+  /* The pen's keys stand 4.8 from the box's top, 8 from its right edge less a pixel (1x: centre 712.8 against the browser's 715.7). */
+  margin: -2px 0.4px 0 0;
 }
 .lp-comment kbd {
+  font-weight: 400;
   background: var(--lp-cap);
   display: inline-grid;
   place-items: center;
   min-width: 16px;
   height: 16px;
-  padding: 0 2.45px;
+  padding: 2px 4px 0;
   box-sizing: border-box;
-  font-size: 11.86px;
+  /* The kit's key cap: text 10.5 (its `tiny`), 4 each side, 16 at the least; the font here is drawn at 0.974 of its size. */
+  font-size: 10.78px;
   line-height: 1;
 }
 /* Work on: the form in the place of the issue. */
-.lp-wt {
+/* `.pn b` (600) is more specific than a lone class, so the 700 this line had was never in force: the pen's title is 15 pt at 700. */
+.pn .lp-wt {
   font-size: 15.4px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .lp-sub {
   flex: none;
-  margin-top: 8px;
-  color: color-mix(in srgb, var(--bt-fg) 90%, transparent);
+  margin-top: 7px;
+  color: var(--bt-fg);
 }
 .lp-rule--form {
   flex: none;
-  margin-top: 14px;
+  margin-top: 14.5px;
 }
 .lp-form {
-  padding-top: 6px;
+  padding-top: 4.8px;
 }
 .lp-field {
   display: flex;
@@ -2644,39 +4398,75 @@
   color: var(--bt-dim);
 }
 .lp-field .pn-seg {
-  padding: 1px;
+  padding: 2px 1.75px;
+  position: relative;
+  top: 0.6px;
 }
 .lp-field .pn-seg > * {
-  padding: 2.75px 10.6px;
+  box-sizing: border-box;
+  height: 16px;
+  padding: 2.5px 10.6px 0;
+  font-weight: 500;
+}
+/* What is chosen sits in the group as a second wash of the same ink (6.4 % over 6.4 %), in bold. */
+.lp-field .pn-seg > .is-on {
+  background: var(--soft);
+  font-weight: 600;
 }
 .lp-field--prompt {
   align-items: flex-start;
   height: auto;
-  margin-top: 7.5px;
+  margin-top: 8.7px;
 }
 .lp-field--prompt > span:first-child {
-  padding-top: 12px;
+  padding-top: 11.6px;
+}
+/* Three options (Agent): the picture puts the second word and the track's end a pixel on, twice. */
+.lp-field .pn-seg > :nth-child(2):not(:last-child) {
+  padding-left: 11.6px;
+}
+.lp-field .pn-seg > :nth-child(3):last-child {
+  padding-right: 11.6px;
 }
 .lp-prompt {
   flex: 1;
   box-sizing: border-box;
   min-height: 38px;
-  padding: 9px 8px;
+  padding: 9px 8px 9px 9px;
   border-radius: 7px;
   position: relative;
-  background: var(--lp-field);
-  box-shadow: inset 0 0 0 1px var(--ln);
+  isolation: isolate;
   color: var(--bt-quiet);
   white-space: normal;
   line-height: 16px;
+}
+/* The pen's box stands half a pixel lower than a whole row (the picture's top and bottom edges are two rows each, at 44-49 of the ring's
+   75, not one bright row), so its ground and ring are drawn on a layer moved by half a pixel; the words and the caret stay where they were. */
+.lp-prompt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 5.5px;
+  box-sizing: border-box;
+  border: 1px solid var(--ln);
+  background: var(--lp-field);
+  background-clip: padding-box;
+  transform: translateY(0.5px);
 }
 .lp-prompt em {
   font-style: normal;
 }
 .lp-prompt.is-typed {
-  min-height: 75px;
+  min-height: 76px;
   color: var(--bt-fg);
-  box-shadow: inset 0 0 0 1px var(--lp-ring);
+}
+.lp-prompt.is-typed::after {
+  border-color: var(--lp-ring);
+}
+/* In the short window the picture's box stands at the other half: its top and bottom edges are at 196.5 and 234.5. */
+.is-short .lp-prompt::after {
+  transform: translateY(-0.5px);
 }
 /* The line the caret is in is a shade lighter. */
 .lp-prompt.is-typed::before {
@@ -2684,7 +4474,7 @@
   position: absolute;
   left: 1px;
   right: 1px;
-  top: 8.5px;
+  top: 9px;
   height: 19px;
   background: color-mix(in srgb, var(--bt-fg) 5%, transparent);
 }
@@ -2695,25 +4485,27 @@
   display: inline-block;
   width: 2px;
   height: 18px;
-  margin: 0 0 -4.5px 1px;
+  margin: 0 0 -4.5px 0;
   background: var(--bt-cursor);
+  /* The picture's caret covers 0.25, 1 and 0.75 of three columns: two pixels wide, a quarter pixel to the left. */
+  transform: translateX(-0.25px);
 }
 .is-short .lp-form {
-  padding-top: 10px;
+  padding-top: 8.4px;
 }
 .is-short .lp-field {
   margin-top: 2px;
 }
 .is-short .lp-field--prompt {
-  margin-top: 5px;
+  margin-top: 6.1px;
 }
 .is-short .lp-start {
   margin-top: 12px;
 }
 .lp-start {
-  margin-top: 21px;
+  margin-top: 21.4px;
   height: 22px;
-  padding: 0 8px;
+  padding: 0 9px;
   gap: 8.5px;
 }
 .lp-start i {
@@ -2725,7 +4517,9 @@
   height: 22.5px;
   display: flex;
   background: var(--lp-surface);
-  font-size: 11.86px;
+  font-size: 11.78px;
+  /* The words under the page: the picture's rasterizer puts 7 to 11 % less ink in these dim words than Chrome's does at 400 (eight words measured); the faces are variable, so 360 brings the mass to within -1 and +4 % of the picture's (size, colour and advance are the pen's: 11.5 pt, `dim`, the same runs). */
+  font-weight: 360;
   color: var(--bt-dim);
   white-space: nowrap;
   overflow: hidden;
@@ -2739,6 +4533,10 @@
   gap: 16px;
   padding: 0 12px;
 }
+/* The space that pushes the last key to the right edge takes no gap of its own: with no room left the last key follows its neighbour a gap away. */
+.lp-keys > .pn-sp {
+  margin-left: -16px;
+}
 .lp-key {
   display: inline-flex;
   align-items: center;
@@ -2746,14 +4544,15 @@
   flex: none;
 }
 .lp-foot kbd {
+  font-weight: 400;
   background: var(--lp-cap);
   display: inline-grid;
   place-items: center;
   min-width: 16px;
   height: 16px;
-  padding: 0 2.45px;
+  padding: 2px 4px 0;
   box-sizing: border-box;
-  font-size: 11.86px;
+  font-size: 10.78px;
   line-height: 1;
 }
 .lp-key.is-chord kbd + kbd {
@@ -2778,19 +4577,43 @@
   padding: 0 8px;
 }
 .lp-bar b {
-  font-size: 12.58px;
-  margin-right: 8px;
+  font-size: 13px;
+  margin-right: 6px;
   color: var(--bt-accent);
-  font-weight: 600;
+  font-weight: 700;
 }
 .lp-bar .lp-btn {
+  font-weight: 600;
   font-size: 12.35px;
   height: 18px;
   gap: 6.5px;
-  padding: 0 8px;
+  padding: 0 8.8px;
   border-radius: 5px;
   background: var(--soft);
   color: var(--bt-fg);
+}
+@container pn (min-width: 760px) {
+  .lp-bar {
+    padding-right: 7px;
+  }
+  /* The right group (More, Clear): the picture's boxes stand a pixel further right than the words they hold (More 1120-1184 round words at 1127-1177, Clear 1191-1271 round 1198-1263 at 1x). */
+  .lp-bar .pn-sp ~ .lp-btn:not(:last-child) {
+    padding-left: 7.8px;
+    margin-right: -1px;
+  }
+  .lp-bar .pn-sp ~ .lp-btn:last-child {
+    padding: 0 9.8px 0 8.8px;
+  }
+  /* The left group's last two boxes (the page shows all six): the picture's Project ends at 546 and its Cycle runs 553-627 at 1x (be57c8a's pictures). */
+  .lp-bar > .lp-btn:nth-child(6):not(.pn-sp ~ *),
+  .lp-bar > .lp-btn:nth-child(7):not(.pn-sp ~ *) {
+    padding-right: 7.8px;
+  }
+}
+@container pn (max-width: 759px) {
+  .lp-bar .pn-sp ~ .lp-btn:last-child {
+    padding-left: 7.8px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .lp-ring {
