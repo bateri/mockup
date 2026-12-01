@@ -6,6 +6,8 @@
 //   english   no Turkish letter and no Turkish function word in any text file
 //   pages     every file a page loads exists; every page of tools/moments.txt opens in headless Chrome with no
 //             uncaught error, no console error, no failed load and no "no variant" warning
+//             (a page that has not finished loading in 15 s, or a command Chrome does not answer in 20 s, fails by the
+//             page's name; the run ends if four commands go unanswered)
 //   --push    (the pre-push hook) the same two scans over every object about to be pushed, not the working tree
 //
 // The name list: personal names (a username, a machine, a private project) must not be written into a public
@@ -160,6 +162,7 @@ async function openPages(list) {
     chrome.stderr.on('data', d => { buf += d; const m = buf.match(/ws:\/\/\S+/); if (m) { clearTimeout(t); ok(m[0]); } });
     chrome.on('exit', () => no(new Error('Chrome exited')));
   });
+  let chromeGone = false;
   const ws = new WebSocket(wsUrl);
   await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
   let id = 0;
@@ -170,15 +173,37 @@ async function openPages(list) {
     if (m.id && waiting.has(m.id)) { const { ok, no } = waiting.get(m.id); waiting.delete(m.id); m.error ? no(new Error(m.error.message)) : ok(m.result); }
     else for (const l of listeners) l(m);
   };
+  // A command Chrome does not answer (a page whose main thread is busy does not answer the one that closes it) is
+  // dropped after COMMAND_MS and named, so one page cannot hold the whole check.
+  const COMMAND_MS = 20000;
+  let timeouts = 0;
   const send = (method, params = {}, sessionId) => new Promise((ok, no) => {
-    const n = ++id; waiting.set(n, { ok, no });
+    if (chromeGone) return no(new Error('Chrome exited'));
+    const n = ++id;
+    const timer = setTimeout(() => { waiting.delete(n); timeouts++; no(new Error(`${method} got no answer in ${COMMAND_MS / 1000} s`)); }, COMMAND_MS);
+    waiting.set(n, { ok: v => { clearTimeout(timer); ok(v); }, no: e => { clearTimeout(timer); no(e); } });
     ws.send(JSON.stringify({ id: n, method, params, sessionId }));
   });
+  chrome.on('exit', () => { chromeGone = true; for (const { no } of waiting.values()) no(new Error('Chrome exited')); waiting.clear(); });
 
   async function openOne({ name, url }) {
-    const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
-    const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
     const problems = [];
+    let targetId, on;
+    try {
+      ({ targetId } = await send('Target.createTarget', { url: 'about:blank' }));
+      const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
+      await visit(sessionId, url, problems, f => { on = f; });
+    } catch (e) {
+      problems.push(e.message);
+    }
+    if (on) listeners.delete(on);
+    if (targetId && !chromeGone) {
+      try { await send('Target.closeTarget', { targetId }); } catch (e) { problems.push(`${e.message} (the page is left open)`); }
+    }
+    for (const p of problems) fail(`${name} (${url}): ${p}`);
+  }
+
+  async function visit(sessionId, url, problems, keep) {
     let loaded;
     const done = new Promise(ok => { loaded = ok; });
     const on = m => {
@@ -193,22 +218,27 @@ async function openPages(list) {
       else if (m.method === 'Page.loadEventFired') loaded();
     };
     listeners.add(on);
+    keep(on);
     await send('Runtime.enable', {}, sessionId);
     await send('Log.enable', {}, sessionId);
     await send('Page.enable', {}, sessionId);
     await send('Page.navigate', { url: url.startsWith('@SERVE@') ? server.url + url.slice(7) : 'file://' + join(root, url) }, sessionId);
-    await Promise.race([done, new Promise(r => setTimeout(r, 15000))]);
+    const late = Symbol();
+    if (await Promise.race([done, new Promise(r => setTimeout(() => r(late), 15000))]) === late) problems.push('did not finish loading in 15 s');
     await new Promise(r => setTimeout(r, 1500));
-    listeners.delete(on);
-    await send('Target.closeTarget', { targetId });
-    for (const p of problems) fail(`${name} (${url}): ${p}`);
   }
 
+  // Chrome that stops answering would cost 20 s a page for the rest of the list: after four commands unanswered
+  // (a page each for the four workers) the pages left are named and the run ends.
   const queue = list.slice();
-  await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await openOne(queue.shift()); }));
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    while (queue.length && !chromeGone && timeouts < 4) await openOne(queue.shift());
+  }));
+  if (queue.length) fail(`${queue.length} page(s) not opened, ${chromeGone ? 'Chrome exited' : `Chrome left ${timeouts} commands unanswered`}: ${queue.slice(0, 8).map(m => m.name).join(', ')}${queue.length > 8 ? ', …' : ''}`);
   ws.close();
-  const gone = new Promise(ok => chrome.on('exit', ok));
+  const gone = new Promise(ok => { if (chromeGone) ok(); else chrome.on('exit', ok); });
   chrome.kill();
+  setTimeout(() => chrome.kill('SIGKILL'), 5000).unref();
   await gone;
   if (server) await server.close();
   try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch { /* a temp directory, left for the system */ }
