@@ -43,19 +43,19 @@ const RECENT = [
   ["Docs - local", "http://localhost:5173/docs"],
   ["Dashboard", "http://localhost:3000/"],
 ];
-// The small pages of the made-up local machine, which a window can show in the room (`site: "dashboard"`): what a dev server of an
-// app would serve, in a light page of its own (a web page is the page's, not the terminal's). `text` is what `bateri browser text` would
-// read off the page, top to bottom, one line each; a window that prints it takes it from here, so that the words in the pane are the ones
-// the page draws.
+// The small pages of the made-up local machine, which a window can show in the room (`site: "dashboard"`): what a dev server of an app
+// would serve, a docs server and a file server, as pages of their own (a web page is the page's, not the terminal's). What
+// `bateri browser text` would read off the one in front is `el.pageText()`: the text the browser would give of the page that is drawn.
 export const PAGES = {
-  dashboard: {
-    url: "localhost:3000", title: "Dashboard",
-    text: ["acme-app dev", "Dashboard", "Last 24 hours", "Requests 1,284", "Errors 3", "Build time 0.8 s", "Recent builds", "#212 passed 0.8 s", "#211 passed 0.9 s", "#210 failed 2.1 s", "Rebuild"],
-  },
-  docs: {
-    url: "localhost:5173/docs", title: "Docs - local",
-    text: ["acme-app docs", "Getting started", "Run the dev server, then open this page to read what changed.", "Install", "Configure", "Deploy"],
-  },
+  dashboard: { url: "localhost:3000", title: "Dashboard" },
+  docs: { url: "localhost:5173/docs", title: "Docs - local" },
+  files: { url: "localhost:8080", title: "Directory listing for /" },
+};
+// What the machine of a window lists in a blank tab: the programs that listen, and the addresses the profile has been to. They are the
+// pages above, so that every row of a window has a page to open (the pictures' own, a search and a repository, have none here).
+export const MACHINE = {
+  ports: [[3000, "next-server"], [5173, "vite"], [8080, "python3"]],
+  recent: [["Dashboard", "http://localhost:3000/"], ["Docs - local", "http://localhost:5173/docs"], ["Directory listing for /", "http://localhost:8080/"]],
 };
 // What the page shows of an address: no scheme (and no http://localhost's slash at the end: lib/address.lua `display`).
 const shown = (url) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -184,6 +184,7 @@ function toolbar() {
 }
 
 // ── the made-up pages ──
+const SERIF = '"Times New Roman",Times,serif';
 const SANS = '-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif';
 const web = (style, kids) => h("div", `display:flex;flex-direction:column;font-family:${SANS} !important;${style}`, null, kids);
 const wtxt = (text, style) => h("span", `font-family:${SANS} !important;white-space:normal;${style || ""}`, null, [text]);
@@ -210,7 +211,15 @@ function docsPage(W) {
     web(`flex:none;box-sizing:border-box;width:${W < 420 ? 112 : 150}px;padding:18px 16px;gap:4px;border-right:1px solid #e4e7ec;background:#fafafb`, [wtxt("acme-app docs", "font-size:13px;font-weight:650;padding-bottom:8px"), link("Getting started", true), link("Install"), link("Configure"), link("Deploy")]),
     web(`flex:1 1 0;min-width:0;box-sizing:border-box;padding:${W < 420 ? 16 : 24}px;gap:8px`, [wtxt("Getting started", "font-size:21px;font-weight:650;line-height:1.2"), wtxt("Run the dev server, then open this page to read what changed.", "font-size:13px;color:#475467")])]);
 }
-const SITES = { dashboard: dashboardPage, docs: docsPage };
+// A server that lists a folder (python3 -m http.server): the page a browser makes of a bare list, in its own default face.
+function filesPage() {
+  const link = (words) => h("li", `font-family:${SERIF} !important;font-size:16px;color:#0000ee;text-decoration:underline;list-style:disc;margin-left:20px;padding:1px 0;white-space:pre`, null, [words]);
+  return h("div", `flex:1 1 0;min-height:0;overflow:hidden;box-sizing:border-box;padding:8px;background:#fff;color:#000;font-family:${SERIF} !important`, null, [
+    h("div", `font-family:${SERIF} !important;font-size:32px;font-weight:700;line-height:1.2;margin:21px 0`, null, ["Directory listing for /"]),
+    h("div", "height:2px;border-top:1px solid #9a9a9a;border-bottom:1px solid #eee;margin:8px 0"),
+    h("ul", "margin:16px 0;padding:0", null, [link("dist/"), link("logs/"), link("report.pdf")])]);
+}
+const SITES = { dashboard: dashboardPage, docs: docsPage, files: filesPage };
 
 // ── the room ──
 function listRow(title, hint, o) {
@@ -218,13 +227,22 @@ function listRow(title, hint, o) {
   return row(`flex:none;box-sizing:border-box;height:${SIZE.row}px;padding:0 ${SIZE.pad}px;gap:8px;border-radius:6px;cursor:pointer;` + (o.on ? `background:${T.selection}` : ""),
     [o.port ? txt(title, { weight: 600 }) : cut(title, { fixed: true, max: 360 }), hint ? cut(hint, { color: T.dim, auto: true }) : null], { "data-row": o.key || title });
 }
+// A blank tab (suggest.lua `page`): the ports and the addresses, narrowed to what is typed in the field (a port's words are `:3000 vite
+// localhost`, an address's its title and its address), at most 8 and 10 listed (4 and 6 once something is typed); a heading stands where a
+// list has a row, and nothing to show says so.
 function blankPage() {
+  const query = (M.field.value || "").trim().toLowerCase();
+  const has = (words) => query === "" || words.toLowerCase().includes(query);
+  const limit = query === "" ? { ports: 8, recent: 10 } : { ports: 4, recent: 6 };
+  const ports = (M.ports || PORTS).filter(([port, name]) => has(`:${port} ${name} localhost`)).slice(0, limit.ports);
+  const recent = (M.recent || RECENT).filter(([title, url]) => has(`${title} ${url}`)).slice(0, limit.recent);
   const box = col(`width:100%;max-width:${SIZE.list}px;box-sizing:border-box;padding:0 ${SIZE.pad}px`);
   const heading = (words) => box.appendChild(txt(words, { size: SIZE.small, color: QUIET, style: `;padding:8px ${SIZE.pad}px 2px` }));
-  heading("Ports");
-  (M.ports || PORTS).forEach(([port, name]) => box.appendChild(listRow(":" + port, name, { port: true, key: "port:" + port, on: M.cursor === "port:" + port })));
-  heading("Recent");
-  (M.recent || RECENT).forEach(([title, url]) => box.appendChild(listRow(title, shown(url), { key: url, on: M.cursor === url })));
+  if (ports.length) heading("Ports");
+  ports.forEach(([port, name]) => box.appendChild(listRow(":" + port, name, { port: true, key: "port:" + port, on: M.cursor === "port:" + port })));
+  if (recent.length) heading("Recent");
+  recent.forEach(([title, url]) => box.appendChild(listRow(title, shown(url), { key: url, on: M.cursor === url })));
+  if (!ports.length && !recent.length) box.appendChild(txt(query === "" ? "Type an address, a port or a search" : "No ports or addresses match", { color: QUIET, style: `;padding:8px ${SIZE.pad}px` }));
   return col(`flex:1 1 0;min-height:0;align-items:center;padding-top:${SIZE.list_top}px;background:${T.bg}`, [box]);
 }
 const sentence = (words) => h("div", `max-width:420px;text-align:center;white-space:normal;color:${T.dim};font-size:${SIZE.body}px;line-height:${FLOW}px`, null, [words]);
@@ -368,7 +386,7 @@ export function browserpen(stage, moment) {
   // A pointer, for a page that lets the pen be touched: a port or an address in a blank tab opens the page of this machine that it names
   // (the made-up ones, PAGES; any other opens a tab whose room is empty, as the pictures have it), a tab comes to the front with what it
   // showed, and + opens a blank one. Nothing else is wired.
-  const OPEN = { "port:3000": "dashboard", "port:5173": "docs", "http://localhost:3000/": "dashboard", "http://localhost:5173/docs": "docs" };
+  const OPEN = { "port:3000": "dashboard", "port:5173": "docs", "port:8080": "files", "http://localhost:3000/": "dashboard", "http://localhost:5173/docs": "docs", "http://localhost:8080/": "files" };
   const kept = {};
   const keep = () => { kept[state.active] = { address: state.address, site: state.site, blank: state.blank, card: state.card, back: state.back, focus: state.focus, find: undefined }; };
   el.addEventListener("click", (ev) => {
@@ -379,7 +397,7 @@ export function browserpen(stage, moment) {
       const site = OPEN[hit.dataset.row], page = site ? PAGES[site] : null;
       const title = page ? page.title : hit.dataset.row.replace(/^port:/, "localhost:").replace(/^https?:\/\//, "").replace(/\/$/, "");
       tabs[state.active || 0] = title;
-      return el.show({ tabs, blank: false, focus: false, cursor: undefined, address: page ? page.url : title, site, back: true, card: undefined });
+      return el.show({ tabs, blank: false, focus: false, cursor: undefined, address: page ? page.url : title, site, back: false, card: undefined });
     }
     if (name.startsWith("tab-")) {
       const at = +name.slice(4);
@@ -393,6 +411,11 @@ export function browserpen(stage, moment) {
       return el.show({ tabs, active: tabs.length - 1, blank: true, focus: true, address: "", site: undefined, card: undefined, back: false, find: undefined, palette: undefined, confirm: undefined });
     }
   });
+  // What `bateri browser text` reads off the page in front: the text the browser gives of it, line by line.
+  el.pageText = () => {
+    const room = el.querySelector('[data-slot="room"]');
+    return room ? room.innerText.split("\n").map((l) => l.trim()).filter(Boolean) : [];
+  };
   if (typeof ResizeObserver === "function") new ResizeObserver(draw).observe(el);
   return el;
 }
