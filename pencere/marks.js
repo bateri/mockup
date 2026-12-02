@@ -1,7 +1,7 @@
 // The marks the pens carry on a tab and in a pane's title. dockerpen's and textpen's the mockup
-// knows (bateri/icons.js); toppen's four bars, pickpen's three lines, linearpen's ring and ghpen's pull request are
+// knows (bateri/icons.js); toppen's four bars, pickpen's three lines, linearpen's ring, ghpen's pull request and browserpen's window are
 // here, at the measures of tools/icon.mjs in their repos (from the 24 box to the 12 one, where it was not drawn in it). Their colours are in the site's
-// stylesheet (--pp-toppen, --pp-pickpen, --pp-linearpen, --pp-ghpen: one for a dark ground, one for a light). sqlpen carries
+// stylesheet (--pp-toppen, --pp-pickpen, --pp-linearpen, --pp-ghpen, --pp-browserpen: one for a dark ground, one for a light). sqlpen carries
 // no picture of its own: it wears bateri's database mark.
 // bateri's own scripts set up BM; a page that already has them (the stage) is not given them twice.
 if (!globalThis.BM?.ICONS) {
@@ -30,8 +30,14 @@ BM.ICONS.ghpen = { lines: [
   ["M6.9 2.5 5.8 3.6 6.9 4.7", 1.3, GH, 1],
 ] };
 
+// browserpen's mark: a window, the strip of tabs above and the page under it (browserpen/tools/icon.mjs: two rounded rectangles in
+// the 24-unit box, the strip whole and the page at 0.55, here in the 12-unit box). Its colour is --pp-browserpen where a site sets it
+// (#6ed0a8 on a dark ground, #0f7a5a on a light one, the icon's own), else the theme's green.
+const BP = "var(--pp-browserpen, var(--bt-ansi2))";
+BM.ICONS.browserpen = { rects: [[1.45, 2.15, 9.1, 1.8, 0.9, 1], [1.45, 4.75, 9.1, 5.4, 1.2, 0.55]].map(([x, y, w, hh, r, a]) => [x, y, w, hh, r, `color-mix(in srgb, ${BP} ${a * 100}%, transparent)`]) };
+
 // A pen's name, then its mark's name.
-export const MARK = { toppen: "toppen", dockerpen: "dockerpen", sqlpen: "db", textpen: "textpen", pickpen: "pickpen", linearpen: "linearpen", ghpen: "ghpen" };
+export const MARK = { toppen: "toppen", dockerpen: "dockerpen", sqlpen: "db", textpen: "textpen", pickpen: "pickpen", linearpen: "linearpen", ghpen: "ghpen", browserpen: "browserpen" };
 
 // The same mark as text: put in place when a page is built (the pills and cards of the list page),
 // so it shows without waiting for a script. Its colours are CSS variables (--bt-*, --pp-*): the

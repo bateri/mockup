@@ -5,5 +5,5 @@
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
-  "files": ["bateri/", "pencere/", "dockerpen/", "ghpen/", "linearpen/", "pickpen/", "sqlpen/", "textpen/", "toppen/"]
+  "files": ["bateri/", "pencere/", "browserpen/", "dockerpen/", "ghpen/", "linearpen/", "pickpen/", "sqlpen/", "textpen/", "toppen/"]
 }

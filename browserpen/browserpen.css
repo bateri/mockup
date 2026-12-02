@@ -1,0 +1,14 @@
+/* browserpen's page: its root, and nothing more. Every other part is styled where the page draws it (browserpen.js). The colours are the
+   theme's (--bt-*), which the host sets on the element, and the face is the terminal's (Menlo here, as bateri draws it). */
+.bp {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bt-bg);
+  color: var(--bt-fg);
+  font-family: Menlo, monospace;
+  font-size: 12.8px;
+  line-height: 1.17;
+  cursor: default;
+}

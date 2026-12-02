@@ -147,3 +147,15 @@ pen-dockerpen-containers	@SERVE@/stage.html?pen=dockerpen&moment=containers&bare
 pen-dockerpen-narrow	@SERVE@/stage.html?pen=dockerpen&moment=narrow&bare=1&w=680&h=440&shot=1
 pen-sqlpen-grid	@SERVE@/stage.html?pen=sqlpen&moment=grid&bare=1&w=1100&h=720&shot=1
 pen-pickpen-confirm	@SERVE@/stage.html?pen=pickpen&moment=confirm&bare=1&w=1200&h=700&shot=1
+pen-browserpen-empty-tab-wide	@SERVE@/stage.html?pen=browserpen&moment=empty-tab-wide&bare=1&w=1100&h=720&shot=1
+pen-browserpen-empty-tab-narrow	@SERVE@/stage.html?pen=browserpen&moment=empty-tab-narrow&bare=1&w=480&h=640&shot=1
+pen-browserpen-three-tabs-wide	@SERVE@/stage.html?pen=browserpen&moment=three-tabs-wide&bare=1&w=1100&h=720&shot=1
+pen-browserpen-find-bar-wide	@SERVE@/stage.html?pen=browserpen&moment=find-bar-wide&bare=1&w=1100&h=720&shot=1
+pen-browserpen-commands-wide	@SERVE@/stage.html?pen=browserpen&moment=commands-wide&bare=1&w=1100&h=720&shot=1
+pen-browserpen-commands-clear-narrow	@SERVE@/stage.html?pen=browserpen&moment=commands-clear-narrow&bare=1&w=480&h=640&shot=1
+pen-browserpen-clear-site-confirm-port-wide	@SERVE@/stage.html?pen=browserpen&moment=clear-site-confirm-port-wide&bare=1&w=1100&h=720&shot=1
+pen-browserpen-certificate-wide	@SERVE@/stage.html?pen=browserpen&moment=certificate-wide&bare=1&w=1100&h=720&shot=1
+pen-browserpen-nothing-listening-narrow	@SERVE@/stage.html?pen=browserpen&moment=nothing-listening-narrow&bare=1&w=480&h=640&shot=1
+pen-browserpen-crashed-wide	@SERVE@/stage.html?pen=browserpen&moment=crashed-wide&bare=1&w=1100&h=720&shot=1
+pen-browserpen-unsupported-narrow	@SERVE@/stage.html?pen=browserpen&moment=unsupported-narrow&bare=1&w=480&h=640&shot=1
+pen-browserpen-window	@SERVE@/stage.html?pen=browserpen&moment=empty-tab-wide
