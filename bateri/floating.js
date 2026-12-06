@@ -16,6 +16,7 @@
   const FP = {
     shadow: 0,      // the card's footing alone, as the app draws it (card.rs); a multiplier for trying a shadow of its own
     edge: 0,        // the app's card has a frame of its own (card.rs: FrameBox), no extra ink; try one with the kit
+    rest: 0.22,     // card.rs REST_EDGE: the line round a card at rest, a share of the ink (floating_footing)
     ms: 240,        // a motion's time (from 240 ms, bateri's design rules)
     newW: 55, newH: 60, // a new floating pane, % of the tab
     shrink: 80,     // a floated pane, % of the place it had
@@ -129,8 +130,9 @@
     // a card's footing, and over it the floating card's own shadow; flush panes give it a hairline edge
     const shadow = [lit ? 'var(--bt-foot-focus)' : 'var(--bt-foot-rest)',
       `0 ${10 * s}px ${30 * s}px rgba(0,0,0,${0.16 * s})`, `0 ${2 * s}px ${6 * s}px rgba(0,0,0,${0.10 * s})`];
-    // its edge: on a dark ground a card's shadow does not part it from the pane under it
-    shadow.push(carded ? `0 0 0 0.5px ${BM.ink(T.fg, FP.edge)}` : `0 0 0 1px ${T.sep}`);
+    // its edge: at rest a line in the ink, a point wide, which tells the card from the pane under it (its
+    // ground is that pane's own); the focused card has the focus frame
+    shadow.push(!lit ? `0 0 0 1px ${BM.ink(T.fg, FP.rest)}` : carded ? `0 0 0 0.5px ${BM.ink(T.fg, FP.edge)}` : `0 0 0 1px ${T.sep}`);
     const card = h('div', `position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;background:${T.bg};border-radius:${K.CORNER - 8}px;box-shadow:${shadow.join(',')};overflow:hidden;z-index:${10 + k}`, { class: 'pcard fpcard' });
     card.dataset.pid = f.p.id;
     card.dataset.fpid = f.p.id;
@@ -611,6 +613,7 @@
         { key: 'capMaxW', label: 'Capsule max width', min: 120, max: 320, step: 4, unit: ' pt' },
         { key: 'place', label: 'Capsule place', choices: [['Strip', 'strip'], ['Top right', 'top_right']] },
         { key: 'edge', label: 'Floating edge', min: 0, max: 0.4, step: 0.02 },
+        { key: 'rest', label: 'Edge at rest', min: 0, max: 0.6, step: 0.02 },
         { buttons: [
           ['New Floating Pane', act('new')],
           ['Float / Dock  ⌥⌘↩', act('float')],
