@@ -44,7 +44,9 @@ const PERSONAL = [
 // Generated data, where a Turkish letter may be part of a font's own name.
 const LETTERS_OK = new Set(['bateri/settings/font-features.js']);
 const TEXT = /\.(js|mjs|html|css|md|txt|sh|json|py|rs|toml|yml|yaml)$|(^|\/)(Makefile|LICENSE|\.gitignore)$/;
-const SKIP_WORDS = new Set(['tools/check.mjs', 'LICENSE', 'bateri/settings/fonts.js', 'bateri/settings/font-features.js', 'bateri/themes.js', 'bateri/settings/licenses/OFL.txt']);
+// Where a Turkish word may stand: this file (its own list of them), the licences (the fonts' own texts) and the generated data.
+const SKIP_WORDS = new Set(['tools/check.mjs', 'LICENSE', 'bateri/settings/fonts.js', 'bateri/settings/font-features.js', 'bateri/themes.js']);
+const skipWords = (path) => SKIP_WORDS.has(path) || path.startsWith('bateri/settings/licenses/');
 
 function denylist() {
   let dir;
@@ -63,7 +65,7 @@ function scanText(path, text, report, label = path) {
     for (const [re, what] of PERSONAL) if (re.test(line)) report(`${at}: ${what}`);
     if (NAMES && NAMES.test(line)) report(`${at}: a name from the name list`);
     if (!LETTERS_OK.has(path) && TR_LETTERS.test(line)) report(`${at}: a Turkish letter`);
-    if (!SKIP_WORDS.has(path) && TR_WORDS.test(line)) report(`${at}: a Turkish word (${line.match(TR_WORDS)[0]})`);
+    if (!skipWords(path) && TR_WORDS.test(line)) report(`${at}: a Turkish word (${line.match(TR_WORDS)[0]})`);
   });
 }
 
@@ -224,7 +226,9 @@ async function openPages(list) {
     await send('Page.enable', {}, sessionId);
     await send('Page.navigate', { url: url.startsWith('@SERVE@') ? server.url + url.slice(7) : 'file://' + join(root, url) }, sessionId);
     const late = Symbol();
-    if (await Promise.race([done, new Promise(r => setTimeout(() => r(late), 60000))]) === late) problems.push('did not finish loading in 60 s');
+    let giveUp;
+    if (await Promise.race([done, new Promise(r => { giveUp = setTimeout(() => r(late), 60000); })]) === late) problems.push('did not finish loading in 60 s');
+    clearTimeout(giveUp);
     await new Promise(r => setTimeout(r, 1500));
   }
 
