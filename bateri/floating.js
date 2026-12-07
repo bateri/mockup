@@ -1,4 +1,4 @@
-// Floating panes (set 093, shipped in 0.26.0): a tab's panes on cards
+// Floating panes (shipped in 0.26.0): a tab's panes on cards
 // over its splits, the pane bar's Float/Dock and Minimize, the capsules a minimized pane leaves (in a
 // strip under the splits, or at the tab's top right: a setting), and the motions between them. A floating pane is one of the tab's panes (it is in
 // panesList, after the splits' panes), so its header, mark and tools are the window's own; it is not in
@@ -63,7 +63,7 @@
   Win.toolsFor = n => n > 1 ? ['right', 'down', 'float', 'tab', 'close'] : ['right', 'down', 'float', 'close'];
   const FLOAT_TOOLS = ['right', 'down', 'dock', 'min', 'close'];
 
-  // Decision 3 on a split pane's own gestures: the splits' only pane does not leave them for a tab of its
+  // A split pane's own gestures: the splits' only pane does not leave them for a tab of its
   // own, and carrying its header carries the tab, as with a tab's only pane.
   const lone = (t, p) => !!t && !floatOf(t, p) && tiled(t).length < 2;
   const armCarry = Win.prototype.armCarry;
@@ -354,7 +354,7 @@
     win.render();
   }
 
-  // Decision 6: the pane lands where its middle would drop it, beside the split pane under it.
+  // The pane lands where its middle would drop it, beside the split pane under it.
   function dockPane(win, t, f) {
     const lp = win.lastPanes, area = lp.area, r = rectOf(f, area);
     const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
@@ -524,7 +524,7 @@
     return { d: n.d, a: replaceLeaf(n.a, p, by), b: replaceLeaf(n.b, p, by), r: n.r };
   }
 
-  // Decision 3: the splits keep a pane. Closing the last one lands the card in front, or the last one
+  // The splits keep a pane. Closing the last one lands the card in front, or the last one
   // minimized, in its place.
   const closePane = Win.prototype.closePane;
   Win.prototype.closePane = function (t, p) {

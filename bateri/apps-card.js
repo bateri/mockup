@@ -1,4 +1,4 @@
-// The question a new server asks once (set 095): the programs of the person's list that are not on the
+// The question a new server asks once: the programs of the person's list that are not on the
 // machine bateri just connected to. A card over the top right of the server's pane, where a terminal's oldest
 // lines are and not its input: it takes no keyboard but ⌘Enter and ⌘Esc (Shell ▸ Install Programs Here), so the
 // person keeps typing, and it waits until it is answered (apps_card.rs). Only on a server with shell

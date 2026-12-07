@@ -3,9 +3,9 @@
 `../../settings.html`: bateri's Settings window as it is in the app (`main` `ea67b02`). The **Settings** button at the top of `../../index.html` opens it too; a setting changed there goes to the terminal window beside it. No build step: double-click the file to open it.
 
 - `app.js`: every row of the window in one table (in `pages.rs` order), the theme colors (`look.rs`), the theme gallery, the examples, search, the scenarios.
-- `apps.js`: the Apps page and the key/Remove sheets, with their own scenarios (sets 094, 095).
+- `apps.js`: the Apps page and the key/Remove sheets, with their own scenarios.
 - `keyboard.js`: the Keyboard page's table: every command in menu order, generated from `table.rs` and `menu.rs`.
-- `fonts.js`: the eight families bateri bundles (set 091) and the symbol font, as `data:` URLs. Chrome refuses to load fonts from `file://`, hence this.
+- `fonts.js`: the eight families bateri bundles and the symbol font, as `data:` URLs. Chrome refuses to load fonts from `file://`, hence this.
 - `font-features.js`: each font's `ss`/`cv`/`zero` options, the names the font gives them and the letters they change; read from the font's own GSUB and `name` tables.
 - Themes come from `../themes.js` (the same dump as the window mockup).
 

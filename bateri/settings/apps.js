@@ -1,5 +1,5 @@
 // Settings ▸ Apps: the programs bateri follows, the Add field, and the sheets that approve a key and
-// remove a program (sets 094 and 095; settings_window/apps.rs). A page of its own file, as in the app:
+// remove a program (settings_window/apps.rs). A page of its own file, as in the app:
 // `app.js` holds the rows that are settings.toml keys, this one the list that is written only by its
 // own buttons. `app.js` makes it once it has its helpers: BS.createApps({ h, svg, render }).
 (() => {

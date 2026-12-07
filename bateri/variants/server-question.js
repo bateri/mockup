@@ -1,6 +1,6 @@
-// The first connection's question on a plate of its own: a trial over bateri/server-setup.js (set 099, Decision 13
-// reopened). While bateri asks, the dock's row grows into a plate that says what bateri is, what it leaves on
-// the server and what each answer does; on the answer it goes back to one row, today's setup row.
+// The first connection's question on a plate of its own: a trial over bateri/server-setup.js. While bateri
+// asks, the dock's row grows into a plate that says what bateri is, what it leaves on the server and what
+// each answer does; on the answer it goes back to one row, today's setup row.
 //
 //   Set up bateri on rasp?
 //   Terminals here keep running if the connection drops.
@@ -349,7 +349,7 @@
     { group: 'Narrow: 2×2 mixed tab' },
     { id: 'mix', label: 'The question, in the bottom right pane', tab: 'mix', play: [['login'], [700, 'ask']] },
     { id: 'mix-setup', label: '⌘Enter: setup', tab: 'mix', play: [['login'], [700, 'ask'], [1900, 'answer', 'setUp']] },
-    { group: 'Today (approved row, Decision 13)' },
+    { group: 'Today (approved row)' },
     { id: 'today', label: 'Today\'s row, single pane', tab: 'repo', today: true, play: [['login'], [700, 'ask']] },
     { id: 'today-mix', label: 'Today\'s row, 2×2', tab: 'mix', today: true, play: [['login'], [700, 'ask']] }
   ];

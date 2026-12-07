@@ -25,7 +25,7 @@
   }
   const svg = (inner, vb = '0 0 16 16') => h('span', { html: `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>` }).firstChild;
 
-  // ---------- fonts (set 091: eight families and the symbol font ship inside the app) ----------
+  // ---------- fonts (eight families and the symbol font ship inside the app) ----------
   for (const f of BS.FONT_FILES) document.fonts.add(new FontFace(f.family, `url(${f.src})`, { weight: f.weight }));
   const BUNDLED = ['Cascadia Code', 'Fira Code', 'Geist Mono', 'IBM Plex Mono', 'JetBrains Mono', 'Maple Mono', 'Monaspace Neon', 'Obel Mono'];
   const LOCAL = ['Andale Mono', 'Courier New', 'Menlo', 'Monaco', 'PT Mono', 'SF Mono'];
@@ -411,7 +411,7 @@
           { custom: agentWhere },
         ] },
       ] },
-    // The programs bateri follows (set 094, 095): a list written only by its own buttons, in apps.js.
+    // The programs bateri follows: a list written only by its own buttons, in apps.js.
     { id: 'apps', title: 'Apps', icon: '<rect x="2.2" y="2.2" width="4.6" height="4.6" rx="1.3"/><rect x="9.2" y="2.2" width="4.6" height="4.6" rx="1.3"/><rect x="2.2" y="9.2" width="4.6" height="4.6" rx="1.3"/><rect x="9.2" y="9.2" width="4.6" height="4.6" rx="1.3"/>', apps: true },
   ];
   const pageOf = id => PAGES.find(p => p.id === id);
@@ -954,7 +954,7 @@
         h('li', {}, 'Buttons are verbs: Open settings.toml, Change…, Show in Finder, Clear Now, Show All (42).')),
       h('h2', {}, 'Font display'),
       h('ul', {},
-        h('li', {}, 'The example is drawn with the real font (the eight families in the bundle, set 091). When an option is turned on, the example changes at once.'),
+        h('li', {}, 'The example is drawn with the real font (the eight families in the bundle). When an option is turned on, the example changes at once.'),
         h('li', {}, 'Ligatures, Hide Secrets and Slashed Zero are rows, with a before → after sample. The font’s letter options are tiles: the letter it changes on top, the name the font gives it below (or its tag if it has none).'),
         h('li', {}, 'The letters on the tiles were read from the font’s own table (GSUB); “in context” is an option that depends on the surrounding text.'),
         h('li', {}, 'The font list has two sections: Included with bateri and On this computer; each name is written in its own font.'),

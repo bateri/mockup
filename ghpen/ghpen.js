@@ -290,7 +290,7 @@ const DIFF = [
   ['+', null, 74, '        let limiter = Limiter::new(Store::memory(), Duration::from_secs(60));']
 ];
 
-// The diffs of #235 (set 003's moments): its new file, and a file changed in two places.
+// The diffs of #235 (the review's moments): its new file, and a file changed in two places.
 const DIFFS = {
   'acme/api#235': {
     0: [
@@ -1131,7 +1131,7 @@ function reviewForm(id) {
   el.appendChild(formTop(`Review ${r.repo} #${r.n}`, r.title));
   const body = col('flex:none;padding:0 16px');
   body.appendChild(sep('margin:14px -16px 4px'));
-  // (Set 003: the comments waiting in your review, and Discard review; on your own pull request GitHub
+  // (The comments waiting in your review, and Discard review; on your own pull request GitHub
   // takes a comment alone, so the other two are dim and say why.)
   const n = M.pending;
   if (n) body.appendChild(row('flex:none;gap:9px;height:28px;margin-top:12px', [G.talk(T.fg), txt(String(n), { size: 13.5, weight: 700, color: T.accent }), txt(`pending comment${n > 1 ? 's' : ''} in your review`, { size: 13.5 }), gap(),
@@ -1262,7 +1262,7 @@ function diffView(g, at) {
   return el;
 }
 
-// ── review in the diff (set 003): the proposal ──
+// ── review in the diff ──
 // The diff over the whole page as today, with the files of the pull request in a column at its left,
 // the conversations under their lines, the field of a comment under the lines it is on, and one column
 // or two sides. The top line is the pull request's (Back, how many comments wait in your review (GitHub's

@@ -1,4 +1,4 @@
-// The first `ssh` to a server bateri has not set up (set 099): the login is ssh's own, in the grid; then the
+// The first `ssh` to a server bateri has not set up: the login is ssh's own, in the grid; then the
 // pane's dock asks and bateri goes up there, in the upload's row (bt-core dock.rs, dock/footer.rs, shell.rs
 // `Transfer`; the pane's keys in bt-shell-macos setup_row.rs).
 //
