@@ -720,11 +720,14 @@ export function textpen(stage, moment) {
   // The names a state is told in: `open` (a path), `tabs`, `shut` (folders), `compare`, `press` ("diff"), `hot` (the change the
   // pointer is over) and `peek` (the change whose peek is open); -1 for none. `find` is a PDF's search, `{ q, at }`, or null.
   function show(state) {
-    const { open: path, ...rest } = state;
+    const { open: path, hot, peek, ...rest } = state;
     if (rest.tabs) rest.tabs = [...rest.tabs];
     if (rest.shut) rest.shut = new Set(rest.shut);
     Object.assign(S, rest);
     if (path) open(path);
+    // Opening a file puts the pointer's change and the peek away; what the state itself says of them comes after.
+    if (hot !== undefined) S.hot = hot;
+    if (peek !== undefined) S.peek = peek;
     draw();
   }
   show(MOMENTS[moment]?.state || {});
