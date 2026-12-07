@@ -340,7 +340,7 @@
         ] },
       ] },
     { id: 'motion', title: 'Motion', icon: '<path d="M2 6h7.5a2 2 0 1 0-2-2M2 9.5h10a2 2 0 1 1-2 2M2 13h4"/>',
-      // not in the app yet: set 092 phase 5 waits for a decision, so only its scenario shows it
+      // not in the app yet, so only its scenario shows it
       specimen: () => S.scenario === 'motion-sample' ? motionSpecimen() : null,
       groups: [
         { rows: [
@@ -909,7 +909,7 @@
     { grp: 'Other', id: 'theme-one', t: 'One theme (not Match System)', d: 'The Light and Dark rows go away, the example becomes a single card.', run: () => { S.page = 'appearance'; S.v['appearance.theme'] = 'nord'; } },
     { grp: 'Other', id: 'contrast', t: 'Minimum contrast: Strongest', d: 'The faint line in the example is adjusted until it reads; the ratio is below.', run: () => { S.page = 'appearance'; S.v['appearance.minimum_contrast'] = 7; } },
     { grp: 'Other', id: 'tabs-side', t: 'Side column, details always', d: 'The example window draws its tabs on the left, with a second line.', run: () => { S.page = 'tabs'; S.v['appearance.tab_position'] = 'side'; S.v['appearance.tab_details'] = 'always'; S.v['appearance.split_style'] = 'lines'; S.v['appearance.dim_unfocused_splits'] = true; } },
-    { grp: 'Other', id: 'motion-sample', t: 'Live Motion example (not in the app yet)', d: 'Set 092 phase 5, waiting for a decision: the dock types and deletes.', run: () => { S.page = 'motion'; } },
+    { grp: 'Other', id: 'motion-sample', t: 'Live Motion example (not in the app yet)', d: 'Not in the app yet: the dock types and deletes.', run: () => { S.page = 'motion'; } },
     { grp: 'Other', id: 'reduce', t: 'Reduce motion on', d: 'The delete and scroll rows are off, with the reason under them.', run: () => { S.page = 'motion'; S.v['motion.reduce_motion'] = 'on'; } },
     { grp: 'Other', id: 'blocks', t: 'Shell integration: Blocks only', d: 'No dock; the dock rows are off, with the reason in the heading.', run: () => { S.page = 'shell'; S.v['shell.integration'] = 'blocks'; } },
     { grp: 'Other', id: 'capsules', t: 'Minimized floating pane: top right', d: 'Tabs and Panes ▸ Split tabs: capsules at the tab’s top right.', run: () => { S.page = 'tabs'; S.v['appearance.minimized_panes'] = 'top_right'; } },

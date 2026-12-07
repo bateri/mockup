@@ -2,7 +2,7 @@
 
 bateri's two windows, the terminal and Settings, redrawn in a browser. It draws `main` at `ea67b02` (0.26.0 plus what is not released yet: an agent's last reply, followed programs). The measures are copied from bateri's code; a comment names the constant each one comes from. The themes are dumped from the app's own code (`bateri/themes.js`).
 
-There is no build step. Open a page with a double click.
+There is no build step. `index.html`, `stage.html` and `settings.html` open with a double click; a pen's page loads ES modules, so it is served (`make serve`).
 
 Everything in it is made up: the people, machines, projects and agents' words in the sample windows are examples, and the repository holds no real session.
 
@@ -185,7 +185,7 @@ compare/bateri/ the mockup's side of the comparison with the app
 tools/          the checks, the moments, the theme dump, screenshots, the theme sweep
 ```
 
-The load order is the one in `stage.html`. Each file adds itself to `globalThis.BM`, so they work as plain `<script>`s and as `import '…/lib/x.js'` in Vite or Astro.
+The load order is the one in `stage.html`. Each file adds itself to `globalThis.BM`, so they work as plain `<script>`s and as `import '…/bateri/x.js'` in Vite or Astro.
 
 ## API
 
