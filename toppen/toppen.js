@@ -458,10 +458,11 @@ export function toppen(stage, moment) {
 
   body.addEventListener("pointerenter", () => (held = true));
   body.addEventListener("pointerleave", () => (held = false));
+  // A press that began in the table holds its rows still until it is let go, wherever the pointer is let go: that is heard on the
+  // window while the element runs (start and stop below), so that a page which makes and drops elements leaves nothing on it.
   let down = false;
+  const release = () => (down = false);
   body.addEventListener("pointerdown", () => (down = true));
-  addEventListener("pointerup", () => (down = false));
-  addEventListener("pointercancel", () => (down = false));
 
   function tick() {
     for (const c of cards) {
@@ -516,11 +517,17 @@ export function toppen(stage, moment) {
 
   let timer = 0;
   el.start = () => {
-    if (!timer) timer = setInterval(() => paused || tick(), 1000);
+    if (timer) return;
+    down = false;
+    addEventListener("pointerup", release);
+    addEventListener("pointercancel", release);
+    timer = setInterval(() => paused || tick(), 1000);
   };
   el.stop = () => {
     clearInterval(timer);
     timer = 0;
+    removeEventListener("pointerup", release);
+    removeEventListener("pointercancel", release);
   };
   return el;
 }
