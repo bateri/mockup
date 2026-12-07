@@ -12,8 +12,8 @@
 // loaded; no picture has one, and every picture's moment leaves its room as the picture has it.
 //
 // The page is the one of browserpen/src/view (page.lua and its parts), drawn the way a kit page is: the terminal's type, the theme's
-// roles, no colour of its own. The page can be touched (the end of this file): a port or a recent address in the blank tab opens it, the
-// tabs and Back, Forward and Reload answer, New Tab opens a blank tab, and what is typed in the address field is gone to.
+// roles, no colour of its own. The page can be touched (the end of this file): a port or a recent address in the blank tab opens it, a tab
+// comes to the front with what it showed, and + opens a blank tab. Back, Forward, Reload, the address field and find are drawn and not wired.
 import "../pencere/marks.js";
 
 const BM = globalThis.BM;
@@ -387,8 +387,14 @@ export function browserpen(stage, moment) {
   // (the made-up ones, PAGES; any other opens a tab whose room is empty, as the pictures have it), a tab comes to the front with what it
   // showed, and + opens a blank one. Nothing else is wired.
   const OPEN = { "port:3000": "dashboard", "port:5173": "docs", "port:8080": "files", "http://localhost:3000/": "dashboard", "http://localhost:5173/docs": "docs", "http://localhost:8080/": "files" };
+  // A tab keeps what it showed: its page, the buttons' state, the zoom, the loading line, the caret and the list's cursor. A tab that
+  // was not shown before begins as a fresh one, with none of the one it comes from.
   const kept = {};
-  const keep = () => { kept[state.active] = { address: state.address, site: state.site, blank: state.blank, card: state.card, back: state.back, focus: state.focus, find: undefined }; };
+  const FRESH = { address: "", site: undefined, card: undefined, back: false, forward: false, reload: undefined, loading: false, zoom: undefined, hint: undefined, caret: false, cursor: undefined, focus: false };
+  const keep = () => {
+    const { address, site, blank, card, back, forward, reload, loading, zoom, hint, caret, cursor, focus } = state;
+    kept[state.active || 0] = { address, site, blank, card, back, forward, reload, loading, zoom, hint, caret, cursor, focus };
+  };
   el.addEventListener("click", (ev) => {
     const named = ev.target.closest("[data-slot]"), name = named ? named.dataset.slot : "";
     const hit = ev.target.closest("[data-row]");
@@ -403,12 +409,12 @@ export function browserpen(stage, moment) {
       const at = +name.slice(4);
       if (at === (state.active || 0)) return;
       keep();
-      return el.show({ active: at, find: undefined, palette: undefined, confirm: undefined, ...(kept[at] || { address: "", site: undefined, blank: tabs[at] === "New Tab", card: undefined, back: false, focus: false }) });
+      return el.show({ active: at, find: undefined, palette: undefined, confirm: undefined, ...(kept[at] || { ...FRESH, blank: tabs[at] === "New Tab" }) });
     }
     if (name === "new-tab") {
       keep();
       tabs.push("New Tab");
-      return el.show({ tabs, active: tabs.length - 1, blank: true, focus: true, address: "", site: undefined, card: undefined, back: false, find: undefined, palette: undefined, confirm: undefined });
+      return el.show({ ...FRESH, tabs, active: tabs.length - 1, blank: true, focus: true, find: undefined, palette: undefined, confirm: undefined });
     }
   });
   // What `bateri browser text` reads off the page in front: the text the browser gives of it, line by line.
