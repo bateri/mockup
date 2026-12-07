@@ -439,6 +439,10 @@ export const MOMENTS = {
 
 export function linearpen(stage, moment) {
   const from = MOMENTS[moment] ?? {};
+  // Each element has its own issues: Start Claude moves one into In Progress, and another pen on the page
+  // (or the next moment this page draws) begins from the issues as they are in the pictures.
+  const issues = ISSUES.map((i) => ({ ...i }));
+  const issue = Object.fromEntries(issues.map((i) => [i.id, i]));
   const S = {
     cursor: from.cursor ?? "ACM-412",
     open: "open" in from ? from.open : "ACM-412",
@@ -451,7 +455,7 @@ export function linearpen(stage, moment) {
   };
   // As Start Claude leaves the page: the issue in In Progress, its line wearing the agent's button.
   if (from.agent) {
-    const i = ISSUE[from.agent];
+    const i = issue[from.agent];
     if (i.state === "todo" || i.state === "backlog") i.state = "progress";
     S.shut.delete(i.state);
     S.agent = { id: i.id, since: Date.now() };
@@ -466,7 +470,7 @@ export function linearpen(stage, moment) {
           <span class="lp-tabs">
             <span class="lp-tab lp-look is-on"><i>1</i><b>My issues</b></span><span class="lp-tab lp-look"><i>2</i>All issues</span><span class="lp-tab lp-look"><i>3</i>Inbox<u class="lp-pip"></u></span><span class="lp-tab lp-look"><i>4</i>Projects</span><span class="lp-more lp-look">More${CHEVRON}</span>
           </span>
-          <span class="lp-lists lp-look"><b>My issues</b><span class="pn-dim">${ISSUES.length}</span>${CHEVRON}</span>
+          <span class="lp-lists lp-look"><b>My issues</b><span class="pn-dim">${issues.length}</span>${CHEVRON}</span>
           <span class="pn-sp"></span>
           <label class="lp-find"><span class="lp-qw"><input class="lp-q" type="text" placeholder="Filter issues" aria-label="Filter issues" autocomplete="off" spellcheck="false"></span><span class="pn-dim" data-qn></span><button type="button" class="lp-unq" data-act="unq" aria-label="Clear the filter" hidden>${ICON.close}</button><span class="pn-dim" data-slash>/</span></label>
           <span class="lp-btn lp-look lp-refresh">Refresh <i>⌘R</i></span>
@@ -489,7 +493,7 @@ export function linearpen(stage, moment) {
   const matches = (i) =>
     !S.q || [i.title, i.id, ...i.labels].some((t) => t.toLowerCase().includes(S.q.toLowerCase()));
   const inGroup = (g) =>
-    ISSUES.filter((i) => i.state === g && matches(i)).sort((a, b) => b.day - a.day);
+    issues.filter((i) => i.state === g && matches(i)).sort((a, b) => b.day - a.day);
   const shown = () => GROUPS.flatMap(([g]) => (S.shut.has(g) ? [] : inGroup(g))).map((i) => i.id);
   const narrow = () => !!L.covered; // an issue over the whole pane
 
@@ -511,8 +515,8 @@ export function linearpen(stage, moment) {
   };
   const paintList = keep(() => {
     const top = list.scrollTop;
-    const matched = ISSUES.filter(matches).length;
-    $("[data-qn]").textContent = S.q ? `${matched} of ${ISSUES.length}` : "";
+    const matched = issues.filter(matches).length;
+    $("[data-qn]").textContent = S.q ? `${matched} of ${issues.length}` : "";
     $("[data-slash]").hidden = !!S.q || document.activeElement === field;
     $(".lp-unq").hidden = !S.q;
     // Nothing in the list has the words: the way to look for them in all of Linear.
@@ -620,7 +624,7 @@ export function linearpen(stage, moment) {
     el.classList.toggle("has-side", !!what);
     side.hidden = !what;
     side.innerHTML =
-      what === "form" ? workForm(ISSUE[S.form]) : what === "issue" ? issuePanel(ISSUE[S.open]) : "";
+      what === "form" ? workForm(issue[S.form]) : what === "issue" ? issuePanel(issue[S.open]) : "";
     shifted(side);
     layout();
   });
@@ -747,7 +751,7 @@ export function linearpen(stage, moment) {
     reach();
   }
   function pick(id) {
-    if (!ISSUE[id]) return;
+    if (!issue[id]) return;
     S.picked.has(id) ? S.picked.delete(id) : S.picked.add(id);
     mark();
     paintFoot();
@@ -755,7 +759,7 @@ export function linearpen(stage, moment) {
   function fold(g) {
     const shut = !S.shut.has(g);
     shut ? S.shut.add(g) : S.shut.delete(g);
-    if (shut && ISSUE[S.cursor]?.state === g) S.cursor = shown()[0] ?? S.cursor;
+    if (shut && issue[S.cursor]?.state === g) S.cursor = shown()[0] ?? S.cursor;
     paintList();
   }
   function back() {
@@ -778,7 +782,7 @@ export function linearpen(stage, moment) {
   // The issue goes to Claude: the form goes, the issue is put in In Progress where it had not begun,
   // its line says Claude is on it, and the window splits for Claude's pane.
   function start() {
-    const i = ISSUE[S.form];
+    const i = issue[S.form];
     if (!i) return;
     if (i.state === "todo" || i.state === "backlog") i.state = "progress";
     S.shut.delete(i.state);
