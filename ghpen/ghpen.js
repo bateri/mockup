@@ -1226,7 +1226,7 @@ function newIssueForm(parentId) {
 
 // ── a file's diff, over the whole page ──
 function diffView(g, at) {
-  const id = M.at, r = findRow(id), d = DETAIL[id];
+  const id = M.at, r = findRow(id), d = detailOf(id);
   const f = d.files[at];
   const first = at === 0, last = at === d.files.length - 1;
   const el = col('flex:1 1 0;min-height:0');
@@ -1688,7 +1688,7 @@ function page(root, W, H) {
   }
   if (M.diff != null) {
     root.appendChild(diffView(g, M.diff));
-    const large = (() => { const f = DETAIL[M.at].files[M.diff]; return f[2] + f[3] > 2000; })();
+    const large = (() => { const f = detailOf(M.at).files[M.diff]; return f[2] + f[3] > 2000; })();
     root.appendChild(foot(large ? [['⌘R', 'refresh']] : [[['↑', '↓'], 'scroll'], ['Space', 'page down'], ['⌘R', 'refresh']], { tight: g.narrow }));
     return root;
   }
@@ -1760,13 +1760,17 @@ export function ghpen(stage, moment) {
   // A pointer, for a page that lets the pen be touched: a row opens what it is beside the list (a pull request, or an issue that has
   // its words; any other row only takes the cursor), a tab goes to its list (where the page has the list's button instead, the button goes to the next), Work on opens its form, Start sends the agent
   // and Close puts the panel away. Nothing else is wired.
-  const GONE = { panel: undefined, scroll: undefined, log: undefined, focus: undefined, dialog: undefined, toast: undefined };
+  // What an action puts away: the panel, what it scrolled and logged, and every menu and card over the page.
+  const GONE = { panel: undefined, scroll: undefined, log: undefined, focus: undefined, dialog: undefined, toast: undefined,
+    taskMenu: undefined, rowMenu: undefined, closeMenu: undefined, more: undefined, keys: undefined };
+  // Another list begins as its own: not with the issues' grouping a moment put on the page.
+  const OTHER = { ...GONE, groups: undefined, closed: undefined, unfold: undefined };
   el.addEventListener('click', ev => {
     const named = ev.target.closest('[data-slot]'), name = named ? named.dataset.slot : '';
     if (name === 'close') return el.show(GONE);
     if (name.startsWith('tab-') || name === 'lists') {
       const keys = Object.keys(LISTS), key = name === 'lists' ? keys[(keys.indexOf(state.list) + 1) % keys.length] : name.slice(4);
-      return el.show({ ...GONE, list: key, at: keyOf(LISTS[key][0].rows[0]) });
+      return el.show({ ...OTHER, list: key, at: keyOf(LISTS[key][0].rows[0]) });
     }
     if (name === 'work' && state.panel === 'pr') return el.show({ panel: 'work' });
     if (name === 'submit' && state.panel === 'work') return el.show({ ...GONE, agents: (state.agents || []).concat(state.at) });
