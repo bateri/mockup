@@ -159,3 +159,11 @@ pen-browserpen-nothing-listening-narrow	@SERVE@/stage.html?pen=browserpen&moment
 pen-browserpen-crashed-wide	@SERVE@/stage.html?pen=browserpen&moment=crashed-wide&bare=1&w=1100&h=720&shot=1
 pen-browserpen-unsupported-narrow	@SERVE@/stage.html?pen=browserpen&moment=unsupported-narrow&bare=1&w=480&h=640&shot=1
 pen-browserpen-window	@SERVE@/stage.html?pen=browserpen&moment=empty-tab-wide
+# Pen: lspen
+pen-lspen-list	@SERVE@/stage.html?pen=lspen&moment=list&bare=1&w=1280&h=800&shot=1
+pen-lspen-tree	@SERVE@/stage.html?pen=lspen&moment=tree&bare=1&w=1280&h=800&shot=1
+pen-lspen-narrow	@SERVE@/stage.html?pen=lspen&moment=narrow&bare=1&w=340&h=800&shot=1
+pen-lspen-image	@SERVE@/stage.html?pen=lspen&moment=image&bare=1&w=1280&h=800&shot=1
+pen-lspen-pdf	@SERVE@/stage.html?pen=lspen&moment=pdf&bare=1&w=1280&h=800&shot=1
+pen-lspen-columns	@SERVE@/stage.html?pen=lspen&moment=columns&bare=1&w=1280&h=800&shot=1
+pen-lspen-icons	@SERVE@/stage.html?pen=lspen&moment=icons&bare=1&w=1280&h=800&shot=1
