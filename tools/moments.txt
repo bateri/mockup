@@ -167,3 +167,5 @@ pen-lspen-image	@SERVE@/stage.html?pen=lspen&moment=image&bare=1&w=1280&h=800&sh
 pen-lspen-pdf	@SERVE@/stage.html?pen=lspen&moment=pdf&bare=1&w=1280&h=800&shot=1
 pen-lspen-columns	@SERVE@/stage.html?pen=lspen&moment=columns&bare=1&w=1280&h=800&shot=1
 pen-lspen-icons	@SERVE@/stage.html?pen=lspen&moment=icons&bare=1&w=1280&h=800&shot=1
+pen-lspen-drag	@SERVE@/stage.html?pen=lspen&moment=drag&bare=1&w=1280&h=800&shot=1
+pen-lspen-drag-copy	@SERVE@/stage.html?pen=lspen&moment=drag-copy&bare=1&w=1280&h=800&shot=1

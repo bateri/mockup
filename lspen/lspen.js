@@ -317,9 +317,9 @@ function bar(
 
 // The places down the side of the list and the columns: where a person goes most, the projects (folders with git), and
 // the computer the pen is on.
-function side() {
+function side(over = null) {
   const place = (ic, name, on = false) =>
-    `<span class="fp-pl${on ? " is-on" : ""}">${ti(ic, 15)}<span class="pn-cut">${name}</span></span>`;
+    `<span class="fp-pl${on ? " is-on" : ""}${over === name ? " fp-over" : ""}">${ti(ic, 15)}<span class="pn-cut">${name}</span></span>`;
   const project = (name, dot, on = false) =>
     `<span class="fp-pl${on ? " is-on" : ""}"><i class="fp-g fp-g--accent">${ti(on ? "folder-open" : "folder", 15)}</i><span class="pn-cut">${name}</span>${dot ? `<em class="fp-dot fp-${dot}"></em>` : ""}</span>`;
   return `
@@ -340,14 +340,16 @@ function side() {
 }
 
 // The list: Finder's columns and git's word on each name.
-function list(entries, sel) {
+function list(entries, sel, drag = null) {
   const head = `<div class="fp-lh"><span class="fp-c-name">Name <i class="fp-sort">${ti("forward", 11)}</i></span><span class="fp-c-git"></span><span class="fp-c-at">Modified</span><span class="fp-c-size">Size</span><span class="fp-c-kind">Kind</span></div>`;
   const rows = entries
     .map((e) => {
       const kind = e.dir
         ? "Folder"
         : (KINDS[kindOf(e.name)] || [, , "File"])[2];
-      return `<div class="fp-r${e.name === sel ? " is-on" : ""}${faint(e)}${gitCls(e)}">
+      const carried = drag && drag.names.includes(e.name);
+      const over = drag && drag.over === e.name;
+      return `<div class="fp-r${e.name === sel || carried ? " is-on" : ""}${carried ? " fp-carried" : ""}${over ? " fp-over" : ""}${faint(e)}${gitCls(e)}">
       <span class="fp-c-name">${icon(e)}<span class="pn-cut fp-n">${esc(e.name)}</span>${e.ignored ? `<em class="fp-tag">ignored</em>` : ""}</span>
       <span class="fp-c-git">${e.git ? `<b>${e.git}</b>` : e.dot ? `<em class="fp-dot"></em>` : ""}</span>
       <span class="fp-c-at">${e.at}</span><span class="fp-c-size">${e.size}</span><span class="fp-c-kind">${kind}</span>
@@ -543,6 +545,20 @@ function icons(sel) {
   return `<div class="fp-tiles">${tiles}</div>`;
 }
 
+// What goes with the pointer while names are dragged in the view: the carry's own card (bateri's: 30 high, 12 in, the
+// end of a long line faded, 14 from the pointer), the names it carries on it, and a plus where alt makes it a copy.
+// It is the same card the system's drag shows when the pointer leaves the view.
+function dragCard({ x, y, names, copy }) {
+  const many = names.length > 1;
+  const first = { name: names[0] };
+  const words = many ? `${names.length} items` : names[0];
+  const stack = many
+    ? `<span class="fp-dc-stack">${icon(first, false, 15)}</span>`
+    : icon(first, false, 15);
+  const hand = `<svg class="fp-hand" viewBox="0 0 24 24" width="22" height="22"><path d="M8 13v-6a1.5 1.5 0 0 1 3 0v5M11 11.5v-6a1.5 1.5 0 0 1 3 0v6M14 11.5v-4a1.5 1.5 0 0 1 3 0v6.5a6 6 0 0 1 -6 6h-1.2a6 6 0 0 1 -4.9 -2.6l-2.6 -3.9a1.6 1.6 0 0 1 2.5 -2l1.2 1.4v-3.4a1.5 1.5 0 0 1 3 0" fill="var(--bt-bg)" stroke="var(--bt-fg)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+  return `<div class="fp-drag" style="left:${x}px;top:${y}px">${hand}<div class="fp-dc">${stack}<span class="fp-dc-w">${esc(words)}</span>${copy ? `<b class="fp-dc-plus">+</b>` : ""}</div></div>`;
+}
+
 export const MOMENTS = {
   // Finder's way: the places, the folder as a list with git's word on each name, the preview of the file chosen.
   list: { size: [1280, 800] },
@@ -558,6 +574,11 @@ export const MOMENTS = {
   columns: { size: [1280, 800] },
   // Icons: a tile for each name, a picture where there is one.
   icons: { size: [1280, 800] },
+  // Two names marked and dragged onto a folder of the list: they are faint where they were, the card goes with the
+  // pointer, the folder that takes them is marked.
+  drag: { size: [1280, 800] },
+  // The same with alt held, onto a place of the side: a copy, the plus on the card.
+  "drag-copy": { size: [1280, 800] },
 };
 
 export function lspen(stage, moment) {
@@ -566,7 +587,14 @@ export function lspen(stage, moment) {
     body = `${bar("tree", { narrow: true, side: false })}<div class="fp-in fp-in--narrow">${tree("src/server.ts")}</div>${keys({ narrow: true })}`;
   else if (moment === "tree")
     body = `${bar("tree", { side: false })}<div class="fp-in fp-in--tree">${tree("src/server.ts")}${code()}</div>${keys({ items: "src · 4 items" })}`;
-  else if (moment === "columns")
+  else if (moment === "drag" || moment === "drag-copy") {
+    const copy = moment === "drag-copy";
+    const drag = {
+      names: ["package.json", "README.md"],
+      over: copy ? null : "docs",
+    };
+    body = `${bar("list")}<div class="fp-in fp-in--list">${side(copy ? "Documents" : null)}${list(ROOT, null, drag)}${readme()}</div>${keys()}${dragCard(copy ? { x: 104, y: 146, names: drag.names, copy } : { x: 330, y: 182, names: drag.names, copy })}`;
+  } else if (moment === "columns")
     body = `${bar("columns", { path: ["code", "lantern", "src", "lib"] })}<div class="fp-in fp-in--list">${side()}${columns()}${code("src/lib/format.ts")}</div>${keys({ items: "2 items" })}`;
   else if (moment === "icons")
     body = `${bar("icons", { path: ["code", "lantern", "docs"] })}<div class="fp-in fp-in--list">${side()}${icons("architecture.png")}${picture()}</div>${keys({ items: "8 items" })}`;
