@@ -157,6 +157,7 @@ const PATHS = {
     "M11 15v6h1a2 2 0 0 0 2 -2v-2a2 2 0 0 0 -2 -2h-1",
   ],
   down: ["M6 9l6 6l6 -6"],
+  close: ["M18 6l-12 12", "M6 6l12 12"],
   icons: ["M4 4h6v6h-6z", "M14 4h6v6h-6z", "M4 14h6v6h-6z", "M14 14h6v6h-6z"],
   sidebar: [
     "M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z",
@@ -545,6 +546,18 @@ function icons(sel) {
   return `<div class="fp-tiles">${tiles}</div>`;
 }
 
+// What a drag out of the view came to, as a strip above the line of keys: while it goes, one bar for the whole drag and
+// Stop; after it, what became of it (what was sent, what was stopped, what was left out of a folder) until the person
+// closes it. The bar is the accent's, the result's tone is a word of the theme's.
+function strip({ tone, head, lines = [], bar = null, stop = false }) {
+  const progress = bar === null ? "" : `<div class="fp-bar" role="progress"><i style="width:${bar}%"></i></div>`;
+  const list = lines.map((l) => `<span class="fp-out-l">${esc(l)}</span>`).join("");
+  const action = stop
+    ? `<span class="fp-btn">Stop</span>`
+    : `<span class="fp-ib fp-ib--s" title="Close">${ti("close", 14)}</span>`;
+  return `<div class="fp-out fp-out--${tone}"><div class="fp-out-w"><span class="fp-out-h">${esc(head)}</span>${progress}${list}</div>${action}</div>`;
+}
+
 // What goes with the pointer while names are dragged in the view: the carry's own card (bateri's: 30 high, 12 in, the
 // end of a long line faded, 14 from the pointer), the names it carries on it, and a plus where alt makes it a copy.
 // It is the same card the system's drag shows when the pointer leaves the view.
@@ -579,6 +592,10 @@ export const MOMENTS = {
   drag: { size: [1280, 800] },
   // The same with alt held, onto a place of the side: a copy, the plus on the card.
   "drag-copy": { size: [1280, 800] },
+  // A folder and a file let go on Finder: one bar for both and Stop at the foot of the pane, while they are written.
+  "drag-out": { size: [1280, 800] },
+  // What it came to when a folder had files in it that could not be read: sent, with what was left out, until it is closed.
+  "drag-out-done": { size: [1280, 800] },
 };
 
 export function lspen(stage, moment) {
@@ -594,6 +611,10 @@ export function lspen(stage, moment) {
       over: copy ? null : "docs",
     };
     body = `${bar("list")}<div class="fp-in fp-in--list">${side(copy ? "Documents" : null)}${list(ROOT, null, drag)}${readme()}</div>${keys()}${dragCard(copy ? { x: 104, y: 146, names: drag.names, copy } : { x: 330, y: 182, names: drag.names, copy })}`;
+  } else if (moment === "drag-out") {
+    body = `${bar("list")}<div class="fp-in fp-in--list">${side()}${list(ROOT, null)}${readme()}</div>${strip({ tone: "info", head: "Sending 2 of 2", bar: 62, stop: true })}${keys({ items: "14 items" }).replace(`<span>${kbd("⌘", "J")}terminal here</span>`, `<span>${kbd("Esc")}cancel</span>`)}`;
+  } else if (moment === "drag-out-done") {
+    body = `${bar("list")}<div class="fp-in fp-in--list">${side()}${list(ROOT, null)}${readme()}</div>${strip({ tone: "warn", head: "Sent docs, with 2 left out", lines: ["docs/notes/draft.key could not be read", "docs/build.sock is not a file or a folder"] })}${keys()}`;
   } else if (moment === "columns")
     body = `${bar("columns", { path: ["code", "lantern", "src", "lib"] })}<div class="fp-in fp-in--list">${side()}${columns()}${code("src/lib/format.ts")}</div>${keys({ items: "2 items" })}`;
   else if (moment === "icons")
