@@ -158,6 +158,12 @@ const PATHS = {
   ],
   down: ["M6 9l6 6l6 -6"],
   close: ["M18 6l-12 12", "M6 6l12 12"],
+  check: ["M5 12l5 5l10 -10"],
+  warning: [
+    "M12 9v4",
+    "M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z",
+    "M12 16h.01",
+  ],
   icons: ["M4 4h6v6h-6z", "M14 4h6v6h-6z", "M4 14h6v6h-6z", "M14 14h6v6h-6z"],
   sidebar: [
     "M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z",
@@ -546,16 +552,20 @@ function icons(sel) {
   return `<div class="fp-tiles">${tiles}</div>`;
 }
 
-// What a drag out of the view came to, as a strip above the line of keys: while it goes, one bar for the whole drag and
-// Stop; after it, what became of it (what was sent, what was stopped, what was left out of a folder) until the person
-// closes it. The bar is the accent's, the result's tone is a word of the theme's.
+// What the drags out of the view come to, as the one line above the line of keys (it is never more than one, and the
+// drags that go at once share it): while they go, one bar and one Stop; after them, what became of them. What went
+// whole is "Sent" in the success tone with a check, and goes by itself after a few seconds; what is amiss (left out,
+// failed, stopped) is in the warning or error tone with a mark, stays until the next drag out takes its place, and has
+// the cross for whoever wants it gone. The bar is the accent's, the tone is a word of the theme's.
 function strip({ tone, head, lines = [], bar = null, stop = false }) {
   const progress = bar === null ? "" : `<div class="fp-bar" role="progress"><i style="width:${bar}%"></i></div>`;
   const list = lines.map((l) => `<span class="fp-out-l">${esc(l)}</span>`).join("");
+  const mark = tone === "ok" ? ti("check", 14) : tone === "info" ? "" : ti("warning", 14);
+  const lead = mark === "" ? "" : `<span class="fp-out-i">${mark}</span>`;
   const action = stop
     ? `<span class="fp-btn">Stop</span>`
     : `<span class="fp-ib fp-ib--s" title="Close">${ti("close", 14)}</span>`;
-  return `<div class="fp-out fp-out--${tone}"><div class="fp-out-w"><span class="fp-out-h">${esc(head)}</span>${progress}${list}</div>${action}</div>`;
+  return `<div class="fp-out fp-out--${tone}">${lead}<div class="fp-out-w"><span class="fp-out-h">${esc(head)}</span>${progress}${list}</div>${action}</div>`;
 }
 
 // What goes with the pointer while names are dragged in the view: the carry's own card (bateri's: 30 high, 12 in, the
@@ -592,9 +602,13 @@ export const MOMENTS = {
   drag: { size: [1280, 800] },
   // The same with alt held, onto a place of the side: a copy, the plus on the card.
   "drag-copy": { size: [1280, 800] },
-  // A folder and a file let go on Finder: one bar for both and Stop at the foot of the pane, while they are written.
+  // Two drags let go on Finder, the second begun while the first is written: one line at the foot of the pane, one
+  // bar and one Stop for both.
   "drag-out": { size: [1280, 800] },
-  // What it came to when a folder had files in it that could not be read: sent, with what was left out, until it is closed.
+  // What it came to when it went whole: "Sent" in the success tone, which goes by itself after a few seconds.
+  "drag-out-sent": { size: [1280, 800] },
+  // What it came to when a folder had a file in it that could not be read: sent, with what was left out, in the warning
+  // tone. It stays, with no need to close it, until the next drag out takes its place.
   "drag-out-done": { size: [1280, 800] },
 };
 
@@ -612,9 +626,11 @@ export function lspen(stage, moment) {
     };
     body = `${bar("list")}<div class="fp-in fp-in--list">${side(copy ? "Documents" : null)}${list(ROOT, null, drag)}${readme()}</div>${keys()}${dragCard(copy ? { x: 104, y: 146, names: drag.names, copy } : { x: 330, y: 182, names: drag.names, copy })}`;
   } else if (moment === "drag-out") {
-    body = `${bar("list")}<div class="fp-in fp-in--list">${side()}${list(ROOT, null)}${readme()}</div>${strip({ tone: "info", head: "Sending 2 of 2", bar: 62, stop: true })}${keys({ items: "14 items" }).replace(`<span>${kbd("⌘", "J")}terminal here</span>`, `<span>${kbd("Esc")}cancel</span>`)}`;
+    body = `${bar("list")}<div class="fp-in fp-in--list">${side()}${list(ROOT, null)}${readme()}</div>${strip({ tone: "info", head: "Sending 3 items", bar: 62, stop: true })}${keys({ items: "14 items" })}`;
+  } else if (moment === "drag-out-sent") {
+    body = `${bar("list")}<div class="fp-in fp-in--list">${side()}${list(ROOT, null)}${readme()}</div>${strip({ tone: "ok", head: "Sent docs" })}${keys()}`;
   } else if (moment === "drag-out-done") {
-    body = `${bar("list")}<div class="fp-in fp-in--list">${side()}${list(ROOT, null)}${readme()}</div>${strip({ tone: "warn", head: "Sent docs, with 2 left out", lines: ["docs/notes/draft.key could not be read", "docs/build.sock is not a file or a folder"] })}${keys()}`;
+    body = `${bar("list")}<div class="fp-in fp-in--list">${side()}${list(ROOT, null)}${readme()}</div>${strip({ tone: "warn", head: "Sent docs \u2014 2 left out", lines: ["docs/notes/draft.key could not be read", "docs/build.sock is not a file or a folder"] })}${keys()}`;
   } else if (moment === "columns")
     body = `${bar("columns", { path: ["code", "lantern", "src", "lib"] })}<div class="fp-in fp-in--list">${side()}${columns()}${code("src/lib/format.ts")}</div>${keys({ items: "2 items" })}`;
   else if (moment === "icons")

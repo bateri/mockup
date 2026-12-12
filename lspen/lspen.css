@@ -922,8 +922,9 @@
   line-height: 1;
 }
 
-/* What a drag out came to, above the line of keys: the bar and Stop while it goes, the result and a close after. The
-   tone is the strip's own colour (the theme's accent, success, warning or error). */
+/* The one line the drags out come to, above the line of keys: the bar and Stop while they go, the result and a close
+   after. The tone is the line's own colour (the theme's accent, success, warning or error), with a check or a mark
+   before the words where the drags are over. */
 .fp-out {
   --tone: var(--bt-accent);
   display: flex;
@@ -942,6 +943,12 @@
 }
 .fp-out--bad {
   --tone: var(--bt-error);
+}
+.fp-out-i {
+  display: flex;
+  align-items: center;
+  height: 18px;
+  color: var(--tone);
 }
 .fp-out-w {
   flex: 1;
