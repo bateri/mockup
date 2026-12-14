@@ -722,17 +722,18 @@ const CARRY = {
     },
   },
   // Between two servers a file waits whole on this computer on its way, so this computer's free room less 1 GiB is the
-  // most that can go (212 GB free here).
+  // most that can go (212 GB free, as its side says in the other moments). Neither pane is this computer's, so the line
+  // says both numbers.
   "carry-too-big": {
-    from: { machine: RASP, here: "/home/you/backups", entries: BACKUPS, git: null, cursor: "lantern-db.dump" },
+    from: { machine: RASP, here: "/home/you/dumps", entries: BACKUPS, git: null, cursor: "lantern-db.dump" },
     to: {
       ...ONTO,
       strip: {
         tone: "bad",
-        head: "lantern-db.dump is too big to go between computers now",
+        head: "lantern-db.dump, 240 GB, is too big to go between computers now",
         lines: [
           "Between two computers a file waits whole on this computer.",
-          "The largest that can go now is 211 GB: its free space less 1 GiB.",
+          "At most 211 GB can go: this computer's 212 GB free less 1 GiB.",
           "Nothing of it was left in backups.",
         ],
       },
