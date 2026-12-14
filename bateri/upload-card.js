@@ -5,6 +5,7 @@
 //
 //   running   ↑ 2 of 3 · report.pdf  4.1 / 12.6 MB        [Cancel ⌘.]
 //   done      ✓ 3 files
+//   copied    ✓ Copied error.log to ./   (a file of a program on another machine, let go on a shell, in the shell's folder)
 //   failed    Failed — disk full on rasp · 1 of 3 uploaded
 //   cancelled Cancelled — 1 of 3 uploaded, partial file removed
 //
@@ -59,6 +60,9 @@
       const k = current(up);
       return { name: [['↑', 'accent'], [' ' + (n > 1 ? `${k + 1} of ${n} · ` : '') + up.items[k][0], 'fg']], bytes: '  ' + pair(Math.min(up.done, up.total), up.total) };
     }
+    // A copy into the shell's folder (`to`: a file from a program on another machine let go on the terminal) says where it
+    // went, and nothing is typed at the prompt.
+    if (up.stage === 'done' && up.to) return { name: [['✓ Copied ' + (n > 1 ? `${n} files` : up.items[0][0]) + ' to ' + up.to, 'success']] };
     if (up.stage === 'done') return { name: [['✓ ' + (n > 1 ? `${n} files` : up.items[0][0]), 'success']] };
     if (up.stage === 'failed') return { name: [[`Failed — disk full on ${host}`, 'error'], [` · ${arrived(up)} of ${n} uploaded`, 'dim']] };
     return { name: [[n > 1 ? `Cancelled — ${arrived(up)} of ${n} uploaded, partial file removed` : 'Cancelled — partial file removed', 'dim']] };

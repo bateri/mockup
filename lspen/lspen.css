@@ -849,3 +849,75 @@
   background: var(--r3);
   box-shadow: 0 0 0 1px var(--ln);
 }
+
+/* Names carried to another pane: once the pointer has left the view it is the system's arrow, over the carry's card, with
+   the plus of a copy on it where the pane under it copies (another machine, or alt held). */
+.fp-arrow {
+  position: absolute;
+  left: -2px;
+  top: -1.5px;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.35));
+}
+.fp-arrow-plus {
+  position: absolute;
+  left: 9px;
+  top: 14px;
+}
+
+/* A question of the page (the kit's dialog): a scrim over the whole page and a card in the popup's raised ground with a
+   line round it, the title at 14 points, the words dim under it, the answers at its end; the keyboard's answer has the
+   accent's ring. */
+.fp-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: rgb(0 0 0 / 0.25);
+}
+.fp-ask {
+  position: absolute;
+  z-index: 7;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 10px;
+  border: 1px solid var(--ln);
+  background: var(--r2);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.5);
+  line-height: 1.35;
+}
+.fp-ask-t {
+  font-size: 14px;
+  font-weight: 600;
+}
+.fp-ask-m {
+  color: var(--bt-dim);
+}
+.fp-ask-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+.fp-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8.4px;
+  border-radius: 6px;
+  font-weight: 500;
+  background: color-mix(in srgb, var(--bt-fg) 6%, transparent);
+}
+.fp-btn--primary {
+  background: var(--bt-accent);
+  color: var(--bt-on-accent);
+}
+.fp-btn--danger {
+  background: color-mix(in srgb, var(--bt-error) 14%, transparent);
+  color: var(--bt-error);
+}
+.fp-btn.is-focus {
+  outline: 2px solid color-mix(in srgb, var(--bt-accent) 80%, transparent);
+  outline-offset: 1px;
+}

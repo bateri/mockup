@@ -311,27 +311,41 @@ function bar(view, { here = LANTERN, layout }) {
     </div>`;
 }
 
-// The side (src/view/parts/side.lua): the home folder and the usual folders in it, the projects (the git repositories the
-// person was in lately) and the room the disk has. The folder that is open is marked where it is one of them; `over` is
-// the one what is dragged is over.
-function side({ here = LANTERN, over = null } = {}) {
+// The machines the page runs on, as its side says them (src/program/places.luau): the user and the home, the usual folders
+// of the home that are there, the projects (the git repositories the person was in lately) and the disk, the share of it
+// used and the words. A server's page also says the user and the host first at its foot.
+const MAC = {
+  user: "you",
+  home: HOME,
+  places: ["Desktop", "Documents", "Downloads", "Pictures"],
+  projects: ["lantern", "atlas-api", "website", "dotfiles"].map((p) => [p, `${HOME}/code/${p}`]),
+  disk: [57, "212 GB free of 494 GB"],
+};
+const PROD = { host: "prod-eu-1", user: "deploy", home: "/home/deploy", places: [], projects: [], disk: [58, "418 GB free of 984 GB"] };
+const RASP = { host: "rasp", user: "you", home: "/home/you", places: ["Downloads"], projects: [], disk: [55, "1.6 TB free of 3.6 TB"] };
+
+// The side (src/view/parts/side.lua): the home folder and the usual folders in it, the projects and the room the disk has
+// (a section with nothing in it is not drawn). The folder that is open is marked where it is one of them; `over` is the
+// one what is dragged is over.
+function side({ here = LANTERN, over = null, machine = MAC } = {}) {
   const place = (ic, name, path) => {
     const on = path === here;
     return `<span class="fp-pl${on ? " is-on" : ""}${over === name ? " fp-over" : ""}">${ti(ic, 16)}<span class="pn-cut">${esc(name)}</span></span>`;
   };
-  const places = ["Desktop", "Documents", "Downloads", "Pictures"];
-  const projects = ["lantern", "atlas-api", "website", "dotfiles"];
+  const projects = machine.projects.length
+    ? `<div class="fp-h">PROJECTS</div>
+        ${machine.projects.map(([p, path]) => place("git-branch", p, path)).join("")}`
+    : "";
   return `
     <div class="fp-side">
       <div class="fp-places">
         <div class="fp-h">PLACES</div>
-        ${place("home", "you", HOME)}${places.map((p) => place("folder", p, `${HOME}/${p}`)).join("")}
-        <div class="fp-h">PROJECTS</div>
-        ${projects.map((p) => place("git-branch", p, `${HOME}/code/${p}`)).join("")}
+        ${place("home", machine.user, machine.home)}${machine.places.map((p) => place("folder", p, `${machine.home}/${p}`)).join("")}
+        ${projects}
       </div>
       <div class="fp-disk">
-        <div class="fp-disk-bar"><i style="width:57%"></i></div>
-        <div class="fp-disk-w">212 GB free of 494 GB</div>
+        <div class="fp-disk-bar"><i style="width:${machine.disk[0]}%"></i></div>
+        <div class="fp-disk-w">${machine.disk[1]}</div>
       </div>
     </div>`;
 }
@@ -352,7 +366,7 @@ function row(e, cols, { compact = false, cls = "" } = {}) {
 
 // The list: a head whose names sort (by name, up, here) and the columns after the name that its room has: Modified from
 // 380 points, Size from 520, Kind from 660.
-function list(entries, { cursor = null, room, drag = null } = {}) {
+function list(entries, { cursor = null, room, drag = null, marks = [] } = {}) {
   const cols = [
     ["at", "Modified", 380],
     ["size", "Size", 520],
@@ -362,7 +376,7 @@ function list(entries, { cursor = null, room, drag = null } = {}) {
   const rows = entries
     .map((e) => {
       const carried = drag && drag.names.includes(e.name);
-      const cls = `${e.name === cursor ? " is-on" : carried ? " is-marked" : ""}${carried ? " fp-carried" : ""}${drag && drag.over === e.name ? " fp-over" : ""}`;
+      const cls = `${e.name === cursor ? " is-on" : carried || marks.includes(e.name) ? " is-marked" : ""}${carried ? " fp-carried" : ""}${drag && drag.over === e.name ? " fp-over" : ""}`;
       return row(e, cols, { cls });
     })
     .join("");
@@ -431,19 +445,17 @@ function code(path) {
     </div>`;
 }
 
-// The line at the foot (src/view/parts/status.lua): how many names the folder has, how many are marked, what git says of
-// it (in the warning's colour where something changed); and the keys a person starts with. Under 520 points only the
-// count and the commands' key are left.
-function status({ w, items, marked = 0, changed }) {
+// The line at the foot (src/view/parts/status.lua): on a server the user and the host in the info's colour; how many names
+// the folder has, how many are marked, what git says of it (in the warning's colour where something changed; nothing in a
+// folder git does not know); and the keys a person starts with. Under 520 points only the count and the commands' key
+// are left.
+function status({ w, items, marked = 0, changed, git = GIT, remote = null }) {
   const narrow = w < 520;
-  const line = [
-    GIT.branch,
-    GIT.ahead ? `↑${GIT.ahead}` : "",
-    GIT.behind ? `↓${GIT.behind}` : "",
-    changed ? `${changed} changed` : "",
-  ]
-    .filter(Boolean)
-    .join("  ");
+  const line = git
+    ? [git.branch, git.ahead ? `↑${git.ahead}` : "", git.behind ? `↓${git.behind}` : "", changed ? `${changed} changed` : ""]
+        .filter(Boolean)
+        .join("  ")
+    : "";
   const hints = narrow
     ? [["F1", "Commands"]]
     : [
@@ -453,9 +465,9 @@ function status({ w, items, marked = 0, changed }) {
       ];
   return `
     <div class="pn-keys fp-st">
-      <span>${items}</span>
+      ${remote ? `<span class="fp-t-info">${esc(remote)}</span>` : ""}<span>${items}</span>
       ${marked ? `<span class="fp-t-info">${marked} marked</span>` : ""}
-      ${narrow ? "" : `<span class="${changed ? "fp-t-warning" : ""}">${line}</span>`}
+      ${narrow || !git ? "" : `<span class="${changed ? "fp-t-warning" : ""}">${line}</span>`}
       <span class="pn-sp"></span>
       ${hints.map(([k, t]) => `<span>${k}  ${t}</span>`).join("")}
     </div>`;
@@ -592,6 +604,223 @@ function dragCard({ x, y, names, copy }) {
   return `<div class="fp-drag" style="left:${x}px;top:${y}px">${hand}<div class="fp-dc">${stack}<span class="fp-dc-w">${esc(words)}</span>${copy ? `<b class="fp-dc-plus">+</b>` : ""}</div></div>`;
 }
 
+// ── Names that go from one pane to another ──
+// Two panes of one window, side by side: names dragged from one lspen to another (moved on one machine, copied between
+// two), a file let go on a terminal, and files and folders from Finder. Whatever comes of it is said in the pane that
+// takes them, on the line of the drags out, and nowhere else.
+
+// The pointer of the system's drag once it has left the view: the arrow, and the plus of a copy on it, over the carry's card
+// (the card the view's own drag shows, 14 from the pointer). Only what takes a copy, or another machine, shows the plus.
+const ARROW = `<svg class="fp-arrow" viewBox="0 0 20 24" width="20" height="24" aria-hidden="true"><path d="M2 1.5v17.4l4.3-4.2 2.9 6.8 2.8-1.2-2.9-6.6h6z" fill="#000" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+const PLUS = `<svg class="fp-arrow-plus" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#2fb84f" stroke="#fff" stroke-width="1.2"/><path d="M8 4.4v7.2M4.4 8h7.2" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>`;
+function systemDrag({ x, y, first, count, copy }) {
+  const many = count > 1;
+  const stack = many ? `<span class="fp-dc-stack">${icon(first, 15)}</span>` : icon(first, 15);
+  return `<div class="fp-drag" style="left:${x}px;top:${y}px"><div class="fp-dc">${stack}<span class="fp-dc-w">${esc(many ? `${count} items` : first.name)}</span></div>${ARROW}${copy ? PLUS : ""}</div>`;
+}
+
+// A question of the page (the kit's dialog, layers.luau): a scrim over the whole page and a card 420 wide (at most the page
+// less 16 each side) a fifth of the page down (at most 140), the title, the words and the answers at its end. The keyboard
+// starts on the first answer, the primary one, with the ring; Enter answers it, and never the dangerous one.
+function question({ w, h: height, title, words, answers }) {
+  const width = Math.min(420, Math.max(w - 32, 120));
+  const top = Math.max(Math.min(height * 0.18, 140), 16);
+  const buttons = answers
+    .map(([words, tone], i) => `<span class="fp-btn${tone ? ` fp-btn--${tone}` : ""}${i === 0 ? " is-focus" : ""}">${esc(words)}</span>`)
+    .join("");
+  return `<div class="fp-scrim"></div><div class="fp-ask" role="alertdialog" style="left:${(w - width) / 2}px;top:${top}px;width:${width}px"><div class="fp-ask-t">${esc(title)}</div><div class="fp-ask-m">${esc(words)}</div><div class="fp-ask-row">${buttons}</div></div>`;
+}
+
+// The folders of these moments. On this computer: the downloads, three screenshots to go into the project's docs.
+const DOWNLOADS = [
+  { name: "invoices", dir: true, at: "Dec 2" },
+  { name: "checkout-1.png", at: "Today 10:02", size: "212 KB" },
+  { name: "checkout-2.png", at: "Today 10:03", size: "198 KB" },
+  { name: "checkout-3.png", at: "Today 10:04", size: "236 KB" },
+  { name: "inter-4.1.zip", at: "Nov 30", size: "4.8 MB" },
+  { name: "lantern-q4.pdf", at: "Dec 1", size: "1.3 MB" },
+  { name: "notes-call.txt", at: "Yesterday", size: "1.9 KB" },
+];
+const SHOTS = ["checkout-1.png", "checkout-2.png", "checkout-3.png"];
+const without = (entries, names) => entries.filter((e) => !names.includes(e.name));
+// On prod-eu-1: where the shop runs (no git there), its logs and what it serves.
+const SRV = "/srv/lantern";
+const SERVED = [
+  { name: "backups", dir: true, at: "Dec 1" },
+  { name: "logs", dir: true, at: "Today 11:58" },
+  { name: "public", dir: true, at: "Nov 30" },
+  { name: "releases", dir: true, at: "Today 09:40" },
+  { name: "shared", dir: true, at: "Nov 12" },
+  { name: ".env", hidden: true, at: "Nov 12", size: "320 B" },
+  { name: "Caddyfile", at: "Nov 20", size: "318 B" },
+  { name: "compose.yaml", at: "Nov 28", size: "1.4 KB" },
+];
+const LOGS = [
+  { name: "access.log", at: "Today 11:58", size: "18 MB" },
+  { name: "access.log.1.gz", at: "Yesterday", size: "4.1 MB" },
+  { name: "error.log", at: "Today 11:57", size: "412 KB" },
+  { name: "error.log.1.gz", at: "Yesterday", size: "96 KB" },
+  { name: "worker.log", at: "Today 11:40", size: "2.3 MB" },
+];
+const PUBLIC = [
+  { name: "docs", dir: true, at: "Today 12:06" },
+  { name: "fonts", dir: true, at: "Nov 20" },
+  { name: "favicon.svg", at: "Nov 20", size: "1.2 KB" },
+  { name: "index.html", at: "Nov 30", size: "6.4 KB" },
+  { name: "robots.txt", at: "Nov 12", size: "68 B" },
+];
+// On rasp: the shop's database, dumped every night.
+const BACKUPS = [
+  { name: "lantern-db-1208.dump", at: "Dec 8", size: "238 GB" },
+  { name: "lantern-db.dump", at: "Today 04:00", size: "240 GB" },
+  { name: "photos-2025.tar", at: "Nov 3", size: "96 GB" },
+];
+
+// The parts of a pane of these moments: the machine, the folder and its names, where the cursor is, what is marked and
+// what is carried; what the drag is over, the pointer, the line of the drags and a question.
+const MOVE = { machine: MAC, here: `${HOME}/Downloads`, entries: DOWNLOADS, git: null, cursor: "checkout-3.png" };
+const INTO = { machine: MAC, here: `${LANTERN}/docs`, entries: DOCS, changed: 1, cursor: "architecture.png" };
+const COPY = { machine: MAC, here: LANTERN, entries: ROOT, cursor: "docs" };
+const ONTO = { machine: PROD, here: SRV, entries: SERVED, git: null, cursor: "Caddyfile" };
+// Where the pointer is over the folder of the first row (screenshots) and of the third (public).
+const AT_ROW = (row) => ({ x: 300, y: 89 + row * SIZE.row });
+const LEFT_OUT = ["docs/notes/draft.key could not be read on this computer", "docs/build.sock could not be read on this computer"];
+const CARRY = {
+  "carry-over-move": {
+    from: { ...MOVE, drag: { names: SHOTS }, marked: 3 },
+    to: { ...INTO, drag: { names: [], over: "screenshots" }, pointer: { ...AT_ROW(0), first: { name: SHOTS[0] }, count: 3 } },
+  },
+  "carry-moving": {
+    from: { ...MOVE, entries: without(DOWNLOADS, SHOTS.slice(0, 1)), marks: SHOTS.slice(1), marked: 2 },
+    to: { ...INTO, strip: { tone: "info", head: "Moving 3 items", bar: 33, stop: true } },
+  },
+  "carry-asked": {
+    from: { ...MOVE, marks: SHOTS, marked: 3 },
+    to: { ...INTO, ask: { title: "A name is taken", words: "checkout-2.png is there already.", answers: [["Keep both", "primary"], ["Replace", "danger"], ["Skip"]] } },
+  },
+  "carry-moved": {
+    from: { ...MOVE, entries: without(DOWNLOADS, SHOTS), cursor: "inter-4.1.zip" },
+    to: { ...INTO, strip: { tone: "ok", head: "Moved 3 items" } },
+  },
+  "carry-over-copy": {
+    from: { ...COPY, drag: { names: ["docs"] } },
+    to: { ...ONTO, drag: { names: [], over: "public" }, pointer: { ...AT_ROW(2), first: { name: "docs", dir: true }, count: 1, copy: true } },
+  },
+  "carry-copying": { from: COPY, to: { ...ONTO, strip: { tone: "info", head: "Copying docs", bar: 46, stop: true } } },
+  "carry-copied-left-out": { from: COPY, to: { ...ONTO, strip: { tone: "warn", head: "Copied docs — 2 left out", lines: LEFT_OUT } } },
+  "carry-stopped": {
+    from: COPY,
+    to: { ...ONTO, strip: { tone: "warn", head: "Stopped", lines: ["docs was not whole, so nothing of it was left in public."] } },
+  },
+  // The pane the names came from is closed: the one that took them has the tab.
+  "carry-source-closed": {
+    to: {
+      ...ONTO,
+      cursor: "public",
+      preview: folderPreview(byName(SERVED, "public")),
+      strip: { tone: "bad", head: "docs did not come: its pane closed", lines: ["Nothing of it was left in public."] },
+    },
+  },
+  // Between two servers a file waits whole on this computer on its way, so this computer's free room less 1 GiB is the
+  // most that can go (212 GB free here).
+  "carry-too-big": {
+    from: { machine: RASP, here: "/home/you/backups", entries: BACKUPS, git: null, cursor: "lantern-db.dump" },
+    to: {
+      ...ONTO,
+      strip: {
+        tone: "bad",
+        head: "lantern-db.dump is too big to go between computers now",
+        lines: [
+          "Between two computers a file waits whole on this computer.",
+          "The largest that can go now is 211 GB: its free space less 1 GiB.",
+          "Nothing of it was left in backups.",
+        ],
+      },
+    },
+  },
+  // A file of the server let go on a shell of this computer: it is copied into the shell's folder, and bateri's own line
+  // over the terminal says where it went (the terminal's pane is the window's, not the page's).
+  "carry-to-terminal": { from: { ...ONTO, here: `${SRV}/logs`, entries: LOGS, cursor: "error.log" } },
+  // Files from Finder let go on the page: the same line, its bar and its Stop, where the foot had "Adding 2 of 4".
+  "finder-in-strip": {
+    to: { ...COPY, cursor: "README.md", preview: readme(), strip: { tone: "info", head: "Copying 4 items", bar: 58, stop: true } },
+  },
+  // A folder from Finder let go on a page on a server: it goes up whole, and shows in the list once it is all there.
+  "folder-in-server": {
+    to: {
+      ...ONTO,
+      here: `${SRV}/public`,
+      entries: PUBLIC,
+      cursor: "docs",
+      preview: folderPreview(byName(PUBLIC, "docs")),
+      strip: { tone: "info", head: "Copying assets", bar: 38, stop: true },
+    },
+  },
+};
+
+// A pane of these moments, `w` by `h`: the page of 0.1.0 at that size, with what goes on in it.
+function carryPane(o, w, height) {
+  const layout = fit(w);
+  const drag = o.drag ? { names: o.drag.names, over: o.drag.over } : null;
+  return (
+    page({
+      view: "list",
+      layout,
+      here: o.here,
+      machine: o.machine,
+      git: o.git === undefined ? GIT : o.git,
+      body: list(o.entries, { cursor: o.cursor, room: layout.room, drag, marks: o.marks || [] }),
+      preview: o.preview || "",
+      strip: o.strip ? strip(o.strip) : "",
+      items: `${o.entries.length} items`,
+      marked: o.marked || 0,
+      changed: o.changed === undefined ? 6 : o.changed,
+    }) +
+    (o.ask ? question({ w, h: height, ...o.ask }) : "") +
+    (o.pointer ? systemDrag(o.pointer) : "")
+  );
+}
+
+// The window of these moments (stage-pen.js): its tab split in two side by side, or the one pane that is left, in a window
+// that is drawn at its own size in a shot (&pad=16).
+const PAIR = { size: [1232, 732], dir: "~/code/lantern" };
+const TERMINAL = {
+  shell: {
+    path: LANTERN,
+    branch: "main",
+    blocks: [
+      {
+        cmd: "git status -sb",
+        out: [
+          [["## ", "fg"], ["main", "green"], ["...", "fg"], ["origin/main", "red"], [" [ahead 1]", "fg"]],
+          [[" M ", "red"], ["README.md", "fg"]],
+          [[" M ", "red"], ["package.json", "fg"]],
+        ],
+        state: "success",
+        ms: 40,
+      },
+    ],
+    upload: { items: [["error.log", 0.4]], total: 0.4, done: 0.4, stage: "done", said: true, to: "./" },
+  },
+};
+const PANES = {
+  "carry-to-terminal": [{ part: "from", place: "prod-eu-1" }, TERMINAL],
+  "carry-source-closed": [{ part: "to", place: "prod-eu-1" }],
+  "finder-in-strip": [{ part: "to" }],
+  "folder-in-server": [{ part: "to", place: "prod-eu-1" }],
+};
+const panesOf = (name) => {
+  if (PANES[name]) return PANES[name];
+  const server = CARRY[name].from.machine.host;
+  return [{ part: "from", place: server }, { part: "to", place: CARRY[name].to.machine.host }];
+};
+// The keyboard: in the pane the drag began in while it goes, in the pane that took it after.
+const carryMoment = (name) => ({
+  ...PAIR,
+  panes: panesOf(name),
+  focus: panesOf(name).length > 1 && !name.startsWith("carry-over") ? 1 : 0,
+});
+
 export const MOMENTS = {
   // Finder's way: the places, the folder as a list with git's word on each name, the preview of the file chosen.
   list: { size: [1280, 800] },
@@ -620,19 +849,52 @@ export const MOMENTS = {
   // What it came to when a folder had a file in it that could not be read: sent, with what was left out, in the warning
   // tone. It stays, with no need to close it, until the next drag out takes its place.
   "drag-out-done": { size: [1280, 800] },
+  // Three screenshots dragged from the downloads onto the project's docs in the pane beside: the folder that takes them
+  // is marked as for a drop from Finder, the pointer has no plus (a move, on one machine).
+  "carry-over-move": carryMoment("carry-over-move"),
+  // A folder dragged from this computer onto prod-eu-1 beside it: the plus of a copy (between two machines always).
+  "carry-over-copy": carryMoment("carry-over-copy"),
+  // Let go: the line in the pane that takes them, its bar and Stop; what went is gone from the pane it came from.
+  "carry-moving": carryMoment("carry-moving"),
+  // A name is taken where they go: the question first, Keep both with the keyboard.
+  "carry-asked": carryMoment("carry-asked"),
+  // Moved whole: in the success tone, gone by itself after a few seconds.
+  "carry-moved": carryMoment("carry-moved"),
+  // The copy to prod-eu-1 going.
+  "carry-copying": carryMoment("carry-copying"),
+  // Copied, and what could not be read where it came from is named; it stays.
+  "carry-copied-left-out": carryMoment("carry-copied-left-out"),
+  // Stopped: what was not whole is not left.
+  "carry-stopped": carryMoment("carry-stopped"),
+  // The pane the folder came from was closed while it went.
+  "carry-source-closed": carryMoment("carry-source-closed"),
+  // A file larger than can wait on this computer, between two servers.
+  "carry-too-big": carryMoment("carry-too-big"),
+  // A log of prod-eu-1 let go on a shell of this computer: copied into the shell's folder, nothing typed.
+  "carry-to-terminal": carryMoment("carry-to-terminal"),
+  // Files from Finder: the same line as names from a pane.
+  "finder-in-strip": carryMoment("finder-in-strip"),
+  // A folder from Finder let go on the page on prod-eu-1.
+  "folder-in-server": carryMoment("folder-in-server"),
 };
 
 // The page: the bar, the side, the view and the preview as the room has them, the line of the drags out, the line at the foot.
-function page({ view, layout, here = LANTERN, body, preview = "", over = null, strip: line = "", items, marked = 0, changed = 6 }) {
-  const middle = `${layout.sideOn ? side({ here, over }) : ""}<div class="fp-view">${body}</div>${layout.previewOn ? `<div class="fp-prev" style="width:${layout.pv}px">${preview}</div>` : ""}`;
-  return `${bar(view, { here, layout })}<div class="fp-in">${middle}</div>${line}${status({ w: layout.w, items, marked, changed })}`;
+function page({ view, layout, here = LANTERN, body, preview = "", over = null, strip: line = "", items, marked = 0, changed = 6, machine = MAC, git = GIT }) {
+  const middle = `${layout.sideOn ? side({ here, over, machine }) : ""}<div class="fp-view">${body}</div>${layout.previewOn ? `<div class="fp-prev" style="width:${layout.pv}px">${preview}</div>` : ""}`;
+  const remote = machine.host ? `${machine.user}@${machine.host}` : null;
+  return `${bar(view, { here, layout })}<div class="fp-in">${middle}</div>${line}${status({ w: layout.w, items, marked, changed, git, remote })}`;
 }
 
-export function lspen(stage, moment) {
+export function lspen(stage, moment, pane = {}) {
   const [w] = (MOMENTS[moment] || MOMENTS.list).size;
   const all = fit(w);
   let body;
-  if (moment === "narrow" || moment === "tree") {
+  if (CARRY[moment]) {
+    // A pane of a moment of several: its own part at its own size (alone on a page, the part that takes the names).
+    const [mw, mh] = MOMENTS[moment].size;
+    const part = CARRY[moment][pane.part || "to"] || CARRY[moment].from;
+    body = carryPane(part, pane.w || mw, pane.h || mh);
+  } else if (moment === "narrow" || moment === "tree") {
     // The side is switched off: the tree, and the file beside it where there is room.
     const layout = fit(w, { side: false });
     body = page({ view: "tree", layout, body: tree("src/server.ts"), preview: code("src/server.ts"), items: "14 items" });

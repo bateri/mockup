@@ -172,3 +172,17 @@ pen-lspen-drag-copy	@SERVE@/stage.html?pen=lspen&moment=drag-copy&bare=1&w=1280&
 pen-lspen-drag-out	@SERVE@/stage.html?pen=lspen&moment=drag-out&bare=1&w=1280&h=800&shot=1
 pen-lspen-drag-out-sent	@SERVE@/stage.html?pen=lspen&moment=drag-out-sent&bare=1&w=1280&h=800&shot=1
 pen-lspen-drag-out-done	@SERVE@/stage.html?pen=lspen&moment=drag-out-done&bare=1&w=1280&h=800&shot=1
+# lspen: names from one pane to another, in the window (two panes side by side, or the one left), drawn at its own size
+pen-lspen-carry-over-move	@SERVE@/stage.html?pen=lspen&moment=carry-over-move&pad=16&shot=1
+pen-lspen-carry-over-copy	@SERVE@/stage.html?pen=lspen&moment=carry-over-copy&pad=16&shot=1
+pen-lspen-carry-moving	@SERVE@/stage.html?pen=lspen&moment=carry-moving&pad=16&shot=1
+pen-lspen-carry-asked	@SERVE@/stage.html?pen=lspen&moment=carry-asked&pad=16&shot=1
+pen-lspen-carry-moved	@SERVE@/stage.html?pen=lspen&moment=carry-moved&pad=16&shot=1
+pen-lspen-carry-copying	@SERVE@/stage.html?pen=lspen&moment=carry-copying&pad=16&shot=1
+pen-lspen-carry-copied-left-out	@SERVE@/stage.html?pen=lspen&moment=carry-copied-left-out&pad=16&shot=1
+pen-lspen-carry-stopped	@SERVE@/stage.html?pen=lspen&moment=carry-stopped&pad=16&shot=1
+pen-lspen-carry-source-closed	@SERVE@/stage.html?pen=lspen&moment=carry-source-closed&pad=16&shot=1
+pen-lspen-carry-too-big	@SERVE@/stage.html?pen=lspen&moment=carry-too-big&pad=16&shot=1
+pen-lspen-carry-to-terminal	@SERVE@/stage.html?pen=lspen&moment=carry-to-terminal&pad=16&shot=1
+pen-lspen-finder-in-strip	@SERVE@/stage.html?pen=lspen&moment=finder-in-strip&pad=16&shot=1
+pen-lspen-folder-in-server	@SERVE@/stage.html?pen=lspen&moment=folder-in-server&pad=16&shot=1
