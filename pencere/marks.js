@@ -1,7 +1,7 @@
 // The marks the pens carry on a tab and in a pane's title. dockerpen's and textpen's the mockup
-// knows (bateri/icons.js); toppen's four bars, pickpen's three lines, linearpen's ring, ghpen's pull request and browserpen's window are
+// knows (bateri/icons.js); toppen's four bars, pickpen's three lines, linearpen's ring, ghpen's pull request, browserpen's window and lspen's folder are
 // here, at the measures of tools/icon.mjs in their repos (from the 24 box to the 12 one, where it was not drawn in it). Their colours are in the site's
-// stylesheet (--pp-toppen, --pp-pickpen, --pp-linearpen, --pp-ghpen, --pp-browserpen: one for a dark ground, one for a light). sqlpen carries
+// stylesheet (--pp-toppen, --pp-pickpen, --pp-linearpen, --pp-ghpen, --pp-browserpen, --pp-lspen: one for a dark ground, one for a light). sqlpen carries
 // no picture of its own: it wears bateri's database mark.
 // bateri's own scripts set up BM; a page that already has them (the stage) is not given them twice.
 if (!globalThis.BM?.ICONS) {
@@ -37,7 +37,16 @@ const BP = "var(--pp-browserpen, var(--bt-ansi2))";
 BM.ICONS.browserpen = { rects: [[1.45, 2.15, 9.1, 1.8, 0.9, 1], [1.45, 4.75, 9.1, 5.4, 1.2, 0.55]].map(([x, y, w, hh, r, a]) => [x, y, w, hh, r, `color-mix(in srgb, ${BP} ${a * 100}%, transparent)`]) };
 
 // A pen's name, then its mark's name.
-export const MARK = { toppen: "toppen", dockerpen: "dockerpen", sqlpen: "db", textpen: "textpen", pickpen: "pickpen", linearpen: "linearpen", ghpen: "ghpen", browserpen: "browserpen" };
+// lspen's mark: a folder, and the way into it (lspen/tools/icon.mjs: the folder at 0.65 and the chevron whole, both 2.7 wide in the
+// 24-unit box, here halved into the 12-unit one). Its colour is --pp-lspen where a site sets it (#f48f7f on a dark ground,
+// #9e352b on a light one, the icon's own), else the theme's red.
+const LS = "var(--pp-lspen, var(--bt-ansi1))";
+BM.ICONS.lspen = { lines: [
+  ["M1.7 3.6a1.1 1.1 0 0 1 1.1-1.1h1.9l1.1 1.15h3.4a1.1 1.1 0 0 1 1.1 1.1v4.05a1.1 1.1 0 0 1-1.1 1.1h-6.4a1.1 1.1 0 0 1-1.1-1.1z", 1.35, LS, 0.65],
+  ["M5.2 5.2l1.55 1.55-1.55 1.55", 1.35, LS, 1],
+] };
+
+export const MARK = { toppen: "toppen", dockerpen: "dockerpen", sqlpen: "db", textpen: "textpen", pickpen: "pickpen", linearpen: "linearpen", ghpen: "ghpen", browserpen: "browserpen", lspen: "lspen" };
 
 // The same mark as text: put in place when a page is built (the pills and cards of the list page),
 // so it shows without waiting for a script. Its colours are CSS variables (--bt-*, --pp-*): the
