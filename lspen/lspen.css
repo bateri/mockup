@@ -1,13 +1,16 @@
-/* lspen: textpen's sizes where the two draw the same thing (the bar 37, rows 24, a level 16, icons 15, the line of keys
-   25), the same grounds (Raised 1 for the side and the bars, 3 for what is chosen in a switch). */
+/* lspen: the sizes of its page (src/view/lib/kit.lua SIZE: the bar 44, the line at the foot 28, a row of the list 28, the
+   side 208) and of the kit's library in its compact density (a control 22, a row of the tree 22, an icon 13). Everything is
+   on the pane's own ground, parted by the theme's rules: no part has a ground of its own. What is chosen is the editor's
+   selection (half of it in a list that has not the keyboard), what is marked or switched on the accent's. */
 .pn--find {
   font-size: 12.8px;
   --ln: color-mix(in srgb, var(--bt-fg) 18%, var(--bt-bg));
   --r1: color-mix(in srgb, var(--bt-fg) 4%, var(--bt-bg));
   --r2: color-mix(in srgb, var(--bt-fg) 8%, var(--bt-bg));
   --r3: color-mix(in srgb, var(--bt-fg) 12%, var(--bt-bg));
-  --chosen: color-mix(in srgb, var(--bt-fg) 7%, transparent);
-  --cursor: color-mix(in srgb, var(--bt-accent) 22%, transparent);
+  --chosen: var(--bt-selection);
+  --chosen-blurred: color-mix(in srgb, var(--bt-selection) 50%, transparent);
+  --on: color-mix(in srgb, var(--bt-accent) 22%, transparent);
 }
 .fp-i {
   fill: none;
@@ -33,45 +36,52 @@
 .fp-g--error {
   color: var(--bt-error);
 }
-.fp-g--ansi5 {
-  color: var(--bt-ansi5);
-}
 .fp-g--dim {
   color: var(--bt-dim);
 }
-
-/* The bar: back, forward, the path, the search, the views, the preview. */
-.fp-bar {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  height: 37px;
-  box-sizing: border-box;
-  padding: 0 8px;
-  border-bottom: 1px solid var(--ln);
-  background: var(--r1);
-  color: var(--bt-dim);
+.fp-g--quiet {
+  color: var(--bt-quiet);
 }
+/* What git says, in its colour: a change the warning's, a new name the success's; and what is said in the info's. */
+.fp-t-warning {
+  color: var(--bt-warning);
+}
+.fp-t-success {
+  color: var(--bt-success);
+}
+.fp-t-info {
+  color: var(--bt-info);
+}
+
+/* A button of an icon alone: the kit's `icon_button`, 22 a side. A switch that is on has the accent's ground; one that
+   cannot be pressed now is faint. */
 .fp-ib {
   flex: none;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
   color: var(--bt-dim);
 }
-.fp-ib.is-off {
-  color: var(--bt-quiet);
-}
 .fp-ib.is-on {
-  background: color-mix(in srgb, var(--bt-accent) 16%, transparent);
+  background: var(--on);
   color: var(--bt-accent);
 }
-.fp-ib--s {
-  width: 20px;
-  height: 20px;
+.fp-ib.is-off {
+  opacity: 0.45;
+}
+
+/* The bar: back, forward, the enclosing folder, the path, the filter, the four views, the side and the preview. */
+.fp-tb {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--ln);
 }
 .fp-path {
   flex: 1;
@@ -79,461 +89,426 @@
   display: flex;
   align-items: center;
   gap: 2px;
-  margin-left: 4px;
-  white-space: nowrap;
   overflow: hidden;
-  /* A path longer than its room fades at its end (the last 22 pt), and its whole is in the tip. */
-  mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent);
-}
-.fp-where {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 22px;
-  padding: 0 8px;
-  margin-right: 4px;
-  border-radius: 5px;
-  background: var(--r2);
-  color: var(--bt-fg);
-  font-size: 11.8px;
+  white-space: nowrap;
 }
 .fp-seg {
-  padding: 4px 5px;
-  border-radius: 4px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 5px;
   color: var(--bt-dim);
 }
 .fp-seg.is-here {
   color: var(--bt-fg);
-  font-weight: 700;
+  font-weight: 650;
 }
 .fp-sep {
+  flex: none;
+  display: grid;
   color: var(--bt-quiet);
 }
-.fp-search {
+/* The filter: the kit's `input`, its hint in the quiet words and the key at the end of it where the bar has room. */
+.fp-field {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 7px;
-  width: 230px;
-  height: 26px;
+  height: 22px;
   box-sizing: border-box;
-  padding: 0 4px 0 9px;
-  margin-right: 6px;
+  padding: 0 7px;
   border: 1px solid var(--ln);
   border-radius: 6px;
-  background: var(--bt-bg);
+  background: color-mix(in srgb, var(--bt-fg) 5%, transparent);
   color: var(--bt-quiet);
-}
-.fp-search > span {
-  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
 }
 .fp-views {
+  flex: none;
   display: flex;
   gap: 2px;
-  padding: 2px;
-  border-radius: 7px;
-  background: var(--r2);
-}
-.fp-views span {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 22px;
-  border-radius: 5px;
-}
-.fp-views .is-on {
-  background: var(--r3);
-  color: var(--bt-fg);
-}
-.fp-views--one {
-  align-items: center;
-  gap: 2px;
-  height: 26px;
-  box-sizing: border-box;
-  padding: 0 6px 0 7px;
-  color: var(--bt-fg);
 }
 
-/* The views under the bar. */
+/* Under the bar: the side, the view, the preview, each parted from the next by a rule. */
 .fp-in {
   flex: 1;
   min-height: 0;
+  display: flex;
   overflow: hidden;
-  display: grid;
 }
-.fp-in--list {
-  grid-template: minmax(0, 1fr) / 208px minmax(0, 1fr) 420px;
+.fp-view {
+  flex: 1;
+  min-width: 0;
+  display: flex;
 }
-.fp-in--tree {
-  grid-template: minmax(0, 1fr) / 300px minmax(0, 1fr);
-}
-.fp-in--narrow {
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-}
-
-/* The side: places, projects, recent folders, and the computer. */
-.fp-side {
+.fp-prev {
+  flex: none;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 6px 6px 8px;
-  box-sizing: border-box;
-  background: var(--r1);
+  min-height: 0;
+  border-left: 1px solid var(--ln);
+}
+
+/* The side: places and projects under their heads, and the room the disk has at the foot. */
+.fp-side {
+  flex: none;
+  width: 208px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   border-right: 1px solid var(--ln);
+}
+.fp-places {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 .fp-h {
-  padding: 12px 8px 5px;
+  flex: none;
+  padding: 10px 10px 4px;
   font-size: 11px;
-  font-weight: 700;
+  line-height: 14px;
+  font-weight: 650;
   color: var(--bt-quiet);
-}
-.fp-h:first-child {
-  padding-top: 6px;
 }
 .fp-pl {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 26px;
-  padding: 0 8px;
-  border-radius: 6px;
-  color: var(--bt-fg);
-}
-.fp-pl > .fp-i {
-  color: var(--bt-dim);
-}
-.fp-pl.is-on {
-  background: var(--r3);
-}
-.fp-br {
-  margin-left: auto;
-  font-size: 11px;
-  color: var(--bt-quiet);
-  white-space: nowrap;
-}
-.fp-dot {
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.fp-pl .fp-dot.fp-m {
-  color: var(--bt-warning);
-}
-.fp-pl .fp-dot.fp-u {
-  color: var(--bt-success);
-}
-.fp-disk {
-  margin: 0 2px;
-  padding: 10px;
-  border: 1px solid var(--ln);
-  border-radius: 8px;
-  background: var(--bt-bg);
-}
-.fp-disk-t {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--bt-dim);
-}
-.fp-disk-t b {
-  color: var(--bt-fg);
-  font-weight: 600;
-}
-.fp-disk-bar {
-  height: 4px;
-  margin: 9px 0 7px;
-  border-radius: 2px;
-  background: var(--r3);
-  overflow: hidden;
-}
-.fp-disk-bar i {
-  display: block;
-  height: 100%;
-  background: var(--bt-accent);
-}
-.fp-disk-w {
-  font-size: 11px;
-  color: var(--bt-dim);
-}
-
-/* The list: a head that sorts, and a row a name. */
-.fp-list {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  border-right: 1px solid var(--ln);
-}
-.fp-lh,
-.fp-r {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 22px 104px 76px 92px;
-  align-items: center;
-  column-gap: 10px;
-  padding: 0 14px 0 12px;
-}
-.fp-lh {
-  height: 30px;
-  border-bottom: 1px solid var(--ln);
-  font-size: 11.2px;
-  color: var(--bt-quiet);
-}
-.fp-lh .fp-c-name {
-  color: var(--bt-dim);
-}
-.fp-sort {
-  display: inline-grid;
-  transform: rotate(90deg);
-  vertical-align: middle;
-}
-.fp-rows {
-  flex: 1;
-  padding: 4px 6px;
-  overflow: hidden;
-}
-.fp-r {
-  height: 24px;
-  padding: 0 8px 0 6px;
-  border-radius: 5px;
-}
-.fp-r.is-on {
-  background: var(--cursor);
-}
-.fp-c-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.fp-c-git {
-  text-align: center;
-  font-size: 11.2px;
-}
-.fp-c-git .fp-dot {
-  display: inline-block;
-  vertical-align: middle;
-}
-.fp-c-at,
-.fp-c-size,
-.fp-c-kind {
-  font-size: 11.6px;
-  color: var(--bt-dim);
-  white-space: nowrap;
-}
-.fp-c-size {
-  text-align: right;
-}
-.fp-lh .fp-c-size {
-  text-align: right;
-}
-.fp-tag {
-  flex: none;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: var(--r2);
-  font-size: 10.4px;
-  color: var(--bt-quiet);
-}
-
-/* git's word: a change is the warning's colour, a new name the success's, as in textpen's tree. */
-.fp-m .fp-n,
-.fp-m b,
-.fp-m .fp-dot {
-  color: var(--bt-warning);
-}
-.fp-u .fp-n,
-.fp-u b,
-.fp-u .fp-dot {
-  color: var(--bt-success);
-}
-/* A hidden name is dim, an ignored one dimmer: they are there, and they are not what you are working on. */
-.fp-hid .fp-n,
-.fp-hid .fp-g {
-  opacity: 0.62;
-}
-.fp-ign .fp-n,
-.fp-ign .fp-g,
-.fp-ign .fp-c-at,
-.fp-ign .fp-c-size,
-.fp-ign .fp-c-kind {
-  opacity: 0.42;
-}
-
-/* The tree: textpen's rows. */
-.fp-tree {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background: var(--r1);
-  border-right: 1px solid var(--ln);
-}
-.fp-in--narrow .fp-tree {
-  border-right: 0;
-}
-.fp-proj {
   flex: none;
   display: flex;
   align-items: center;
   gap: 8px;
   height: 28px;
-  padding: 0 12px;
-  font-size: 11.8px;
-  white-space: nowrap;
-  color: var(--bt-quiet);
+  margin: 0 6px;
+  padding: 0 8px;
+  border-radius: 6px;
 }
-.fp-proj b {
-  font-weight: 700;
+.fp-pl > .fp-i {
   color: var(--bt-dim);
 }
-.fp-proj span {
-  display: inline-flex;
+.fp-pl.is-on {
+  background: color-mix(in srgb, var(--bt-accent) 18%, transparent);
+  font-weight: 650;
+}
+.fp-pl.is-on > .fp-i,
+.fp-pl.fp-over > .fp-i {
+  color: var(--bt-accent);
+}
+.fp-disk {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px 12px;
+}
+.fp-disk-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--bt-fg) 10%, transparent);
+  overflow: hidden;
+}
+.fp-disk-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--bt-accent);
+}
+.fp-disk-w {
+  font-size: 11.5px;
+  line-height: 15px;
+  color: var(--bt-dim);
+}
+
+/* The list: a head whose names sort, and a row a name (28 high, 4 in from the sides). */
+.fp-list {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.fp-lh {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--ln);
+  font-size: 12px;
+  color: var(--bt-dim);
+}
+.fp-c-ic {
+  flex: none;
+  width: 16px;
+}
+.fp-lh .fp-c-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
   align-items: center;
   gap: 4px;
+  padding: 0 6px;
+  font-weight: 500;
+}
+.fp-lh .fp-c-name.is-sort {
+  color: var(--bt-fg);
+  font-weight: 650;
+}
+.fp-lh .fp-c-name .fp-i {
+  color: var(--bt-dim);
+}
+.fp-rows {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 0;
+  overflow: hidden;
+}
+.fp-r {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  margin: 0 4px;
+  padding: 0 14px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.fp-r.is-on {
+  background: var(--chosen);
+}
+.fp-r.is-marked {
+  background: var(--on);
+}
+.fp-r .fp-n {
+  flex: 1;
+}
+.fp-hid .fp-n {
+  color: var(--bt-dim);
+}
+.fp-ign .fp-n {
+  color: var(--bt-quiet);
+}
+.fp-tag {
+  flex: none;
+  font-size: 11px;
+  color: var(--bt-quiet);
+}
+.fp-c-git {
+  flex: none;
+  width: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fp-c-git b {
+  font-size: 12px;
+  font-weight: 650;
+}
+.fp-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: currentColor;
+}
+.fp-c-at,
+.fp-c-size,
+.fp-c-kind {
+  flex: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--bt-dim);
+}
+.fp-c-at {
+  width: 112px;
+}
+.fp-c-size {
+  width: 72px;
+  text-align: right;
+}
+.fp-c-kind {
+  width: 120px;
+}
+.fp-more {
+  flex: none;
+  display: grid;
+  color: var(--bt-quiet);
+}
+
+/* Columns: 230 points each, the open folder last and as wide as the rest; the cursor of a column before it is the half
+   of the selection that a list without the keyboard has. */
+.fp-cols {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.fp-col {
+  flex: none;
+  width: 230px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--ln);
+  overflow: hidden;
+}
+.fp-col.is-open {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  border-right: 0;
+}
+.fp-col:not(.is-open) .fp-r.is-on {
+  background: var(--chosen-blurred);
+}
+
+/* The tree: the kit's, its rows 22 high, a level 12 in with its guide, the arrow's cell 16. */
+.fp-tree {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 .fp-trows {
   flex: 1;
-  padding-top: 4px;
+  min-height: 0;
+  padding: 4px 0;
   overflow: hidden;
 }
 .fp-t {
-  position: relative;
-  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 5px;
-  height: 24px;
-  padding: 0 10px 0 calc(4px + var(--d) * 16px);
-  background: repeating-linear-gradient(
-      90deg,
-      transparent 0 11px,
-      color-mix(in srgb, var(--ln) 70%, transparent) 11px 12px
-    )
-    0 0 / calc(var(--d) * 16px) 100% no-repeat;
+  height: 22px;
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: 4px;
+  white-space: nowrap;
 }
 .fp-t.is-on {
-  background-color: var(--cursor);
+  background: var(--chosen);
 }
-.fp-t.is-on .fp-n {
-  font-weight: 700;
+.fp-lv {
+  flex: none;
+  align-self: stretch;
+  width: 12px;
+  background: linear-gradient(color-mix(in srgb, var(--ln) 60%, transparent), color-mix(in srgb, var(--ln) 60%, transparent)) 7.5px 0 / 1px 100% no-repeat;
 }
 .fp-arr {
+  flex: none;
   display: grid;
   place-items: center;
-  width: 14px;
+  width: 16px;
+  height: 16px;
+  color: var(--bt-dim);
+}
+.fp-t .fp-g {
+  margin-right: 6px;
+}
+.fp-t .fp-n {
+  flex: 1;
+}
+.fp-hint {
   flex: none;
+  margin-left: 6px;
+  font-size: 11.5px;
   color: var(--bt-quiet);
 }
-.fp-arr.is-open {
-  transform: rotate(90deg);
-}
-.fp-t b {
-  margin-left: auto;
-  font-size: 11.2px;
-}
-.fp-t .fp-dot {
-  margin-left: auto;
-  margin-right: 2px;
+.fp-badge {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 18px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  font-size: 10.5px;
+  font-weight: 600;
 }
 
-/* The preview: what the file is, the verb, and the file. */
+/* The preview: its head (the icon, the name, and a line of what it is), a rule, and the file on the same ground. */
 .fp-pv {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  min-height: 0;
 }
 .fp-ph {
   flex: none;
-  padding: 12px 16px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px 10px;
   border-bottom: 1px solid var(--ln);
 }
 .fp-pt {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  min-width: 0;
 }
 .fp-pt b {
-  font-weight: 700;
+  flex: 1;
+  font-weight: 650;
 }
-.fp-btn {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 26px;
-  padding: 0 6px 0 9px;
-  border: 1px solid var(--ln);
-  border-radius: 6px;
-  background: var(--r2);
+.fp-meta {
   font-size: 12px;
-}
-.fp-btn kbd {
-  margin-left: 2px;
-}
-.fp-meta,
-.fp-last {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  font-size: 11.6px;
+  line-height: 15px;
   color: var(--bt-dim);
-  white-space: nowrap;
+  white-space: pre;
 }
-.fp-meta > i,
-.fp-last > i {
+/* Words where there is nothing to draw: a folder, a file that is not text. */
+.fp-words {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px;
+  color: var(--bt-dim);
+}
+.fp-words em {
+  font-size: 12px;
   color: var(--bt-quiet);
 }
-.fp-last {
-  margin-top: 5px;
-}
-.fp-last b {
-  font-weight: 400;
-}
-.fp-last.fp-m b {
-  color: var(--bt-warning);
-}
 
-/* Markdown, as the kit's rich text draws it. */
+/* Markdown, as the kit's rich text draws it, in the system's face. */
 .fp-md {
   flex: 1;
   overflow: hidden;
-  padding: 6px 22px;
+  padding: 4px 14px 0;
   font-family: "Inter", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   font-size: 13.5px;
   line-height: 1.55;
 }
 .fp-md h1 {
-  margin: 14px 0 6px;
-  font-size: 22px;
+  margin: 12px 0 6px;
+  font-size: 21px;
   line-height: 1.2;
 }
 .fp-md h2 {
-  margin: 18px 0 6px;
-  font-size: 15.5px;
+  margin: 16px 0 6px;
+  font-size: 18px;
+  line-height: 1.25;
 }
 .fp-md p {
   margin: 6px 0;
-  color: color-mix(in srgb, var(--bt-fg) 88%, var(--bt-bg));
 }
 .fp-md pre {
   margin: 8px 0;
   padding: 10px 12px;
   border-radius: 6px;
-  background: var(--r2);
-  font-family:
-    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  background: var(--r1);
+  font-family: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
   font-size: 12px;
   line-height: 1.6;
 }
 .fp-md code {
   padding: 1px 4px;
   border-radius: 4px;
-  background: var(--r2);
-  font-family:
-    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  background: var(--r1);
+  font-family: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
   font-size: 11.8px;
 }
 .fp-md ul {
@@ -544,11 +519,11 @@
   margin: 3px 0;
 }
 
-/* Code, as textpen draws it: the number, git's bar, the line. */
+/* Code, in an editor that cannot be written in: the numbers of the lines, and the lines. */
 .fp-code {
   flex: 1;
   overflow: hidden;
-  padding: 10px 0;
+  padding: 4px 0;
 }
 .fp-l {
   display: flex;
@@ -559,22 +534,10 @@
 .fp-ln {
   flex: none;
   width: 44px;
-  padding-right: 12px;
+  padding-right: 14px;
   box-sizing: border-box;
   text-align: right;
   color: var(--bt-quiet);
-}
-.fp-mk {
-  flex: none;
-  width: 3px;
-  height: 100%;
-  margin-right: 14px;
-}
-.fp-mk--m {
-  background: var(--bt-accent);
-}
-.fp-mk--a {
-  background: var(--bt-success);
 }
 .fp-tx {
   min-width: 0;
@@ -607,68 +570,36 @@
   font-style: italic;
 }
 
-/* The line of keys: the branch, the keys of the page, how many items. */
-.pn--find .pn-keys {
-  gap: 4px;
-  height: 25px;
-  box-sizing: border-box;
-  padding: 0 7.7px 0 8px;
-  background: var(--r1);
-  font-size: 11.7px;
-}
-.pn--find .pn-keys > span {
-  margin-right: 8px;
-}
-.fp-brk {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--bt-dim);
-}
-.fp-brk > i {
-  color: var(--bt-quiet);
-}
-.fp-chg {
-  color: var(--bt-warning);
-}
-.fp-count {
-  color: var(--bt-quiet);
-}
-
-/* A picture, whole in its room, on a ground of squares that shows where it ends. */
+/* A picture, whole in its room, 12 in from its edges. */
 .fp-pic {
   flex: 1;
   min-height: 0;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: repeating-conic-gradient(var(--r1) 0 25%, var(--bt-bg) 0 50%) 0
-    0 / 16px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
 }
-.fp-pic-in {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  border-radius: 4px;
-  overflow: hidden;
-  box-shadow: 0 0 0 1px var(--ln);
-}
-.fp-pic-in svg {
+.fp-pic svg {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  max-height: 100%;
 }
 
-/* A page of a PDF: the sheet whole in the width, the way to the others under it. */
+/* A page of a PDF, whole in its room, and the way to the others under it. */
 .fp-pdf {
   flex: 1;
   min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
   overflow: hidden;
-  padding: 18px 22px 0;
-  background: var(--r1);
 }
 .fp-sheet {
   position: relative;
   box-sizing: border-box;
+  width: 100%;
   aspect-ratio: 1 / 1.294;
   padding: 34px 36px;
   background: #fff;
@@ -676,7 +607,6 @@
   font-family: "Inter", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   font-size: 10.5px;
   line-height: 1.55;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
 }
 .fp-sheet-k {
   font-size: 17px;
@@ -697,8 +627,7 @@
   padding: 8px 10px;
   border-radius: 3px;
   background: #f3f4f6;
-  font-family:
-    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  font-family: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
   font-size: 9.5px;
   white-space: pre;
 }
@@ -723,148 +652,85 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  height: 38px;
-  border-top: 1px solid var(--ln);
-  background: var(--r1);
-  color: var(--bt-dim);
+  height: 36px;
   font-size: 12px;
-}
-.fp-pages b {
-  color: var(--bt-fg);
-  font-weight: 600;
+  color: var(--bt-dim);
 }
 
-/* Columns: a column for each folder of the path, side by side; the path's names are marked, the cursor's chosen. */
-.fp-cols {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  min-width: 0;
-  border-right: 1px solid var(--ln);
-}
-.fp-col {
-  min-width: 0;
-  padding: 6px;
-  border-right: 1px solid var(--ln);
-  overflow: hidden;
-}
-.fp-col:last-child {
-  border-right: 0;
-}
-.fp-cr {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  height: 24px;
-  padding: 0 6px 0 8px;
-  border-radius: 5px;
-}
-.fp-cr.is-path {
-  background: var(--r2);
-}
-.fp-cr.is-on {
-  background: var(--cursor);
-}
-.fp-cr b {
-  margin-left: auto;
-  font-size: 11.2px;
-}
-.fp-cr .fp-dot {
-  margin-left: auto;
-}
-.fp-more {
-  display: grid;
-  margin-left: 4px;
-  color: var(--bt-quiet);
-}
-.fp-cr b + .fp-more,
-.fp-cr .fp-dot + .fp-more {
-  margin-left: 6px;
-}
-.fp-cr .pn-cut + .fp-more {
-  margin-left: auto;
-}
-
-/* Icons: tiles that wrap with the width; a picture where there is one, else the kind, large. */
+/* Icons: tiles 104 square, 8 apart and 8 in, as many in a line as the width holds; the kind's icon (36) or a small picture
+   of the file (64 by 52, whole) over the name and git's letter. */
 .fp-tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
-  align-content: start;
-  gap: 6px;
+  flex: 1;
   min-width: 0;
-  padding: 14px;
-  border-right: 1px solid var(--ln);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 104px);
+  grid-auto-rows: 104px;
+  align-content: start;
+  gap: 8px;
+  padding: 8px;
   overflow: hidden;
 }
 .fp-tile {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 8px 6px 9px;
-  border-radius: 8px;
   min-width: 0;
+  padding: 8px 6px 4px;
+  border-radius: 6px;
 }
 .fp-tile.is-on {
-  background: var(--cursor);
+  background: var(--chosen);
 }
 .fp-thumb {
-  display: grid;
-  place-items: center;
-  width: 92px;
-  height: 72px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 52px;
 }
-.fp-thumb svg {
-  max-width: 92px;
-  max-height: 72px;
-  border-radius: 3px;
-  box-shadow: 0 0 0 1px var(--ln);
-}
-.fp-thumb--page svg {
-  height: 72px;
-  width: auto;
-}
-.fp-thumb--kind {
-  border-radius: 10px;
-}
-.fp-thumb--kind svg {
-  box-shadow: none;
-}
-.fp-thumb--kind .fp-i {
-  stroke-width: 1.4;
+.fp-thumb > svg {
+  width: 64px;
+  height: 52px;
 }
 .fp-tn {
-  max-width: 100%;
-  margin-top: 4px;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
   font-size: 12px;
-  line-height: 1.3;
-  /* A name breaks where it has a dash or a space; one that does not fit in two lines fades at its end. */
-  overflow-wrap: normal;
-  word-break: normal;
 }
-.fp-tm {
-  font-size: 10.8px;
-  color: var(--bt-quiet);
-}
-.fp-tg {
-  position: absolute;
-  top: 8px;
-  right: 10px;
+.fp-tn b {
+  flex: none;
   font-size: 11px;
-}
-.fp-tile.fp-u .fp-tg,
-.fp-tile.fp-u .fp-n {
-  color: var(--bt-success);
+  font-weight: 650;
 }
 
-/* A drag in the view: the names carried are faint where they were, the folder under the pointer that takes them has
-   the accent's ring, and the card goes with the pointer. */
+/* The line at the foot: the count, what is marked and what git says on the left, the keys a person starts with on the
+   right, each a word in the dim colour. */
+.pn--find .fp-st {
+  height: 28px;
+  gap: 14px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+.pn--find .fp-st > span {
+  white-space: pre;
+}
+
+/* A drag in the view: the names carried are faint where they were, the folder under the pointer that takes them is
+   marked (a row of the list as the kit marks one, the selection and a ring of the accent; a place of the side as the page
+   marks it, the accent's ground and a thicker ring), and the card goes with the pointer. */
 .fp-r.fp-carried {
   opacity: 0.45;
 }
-.fp-r.fp-over,
+.fp-r.fp-over {
+  background: var(--chosen);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bt-accent) 80%, transparent);
+}
 .fp-pl.fp-over {
   background: color-mix(in srgb, var(--bt-accent) 18%, transparent);
   box-shadow: inset 0 0 0 1.5px var(--bt-accent);
@@ -922,11 +788,12 @@
   line-height: 1;
 }
 
-/* The one line the drags out come to, above the line of keys: the bar and Stop while they go, the result and a close
+/* The one line the drags out come to, above the line at the foot: the bar and Stop while they go, the result and a close
    after. The tone is the line's own colour (the theme's accent, success, warning or error), with a check or a mark
    before the words where the drags are over. */
 .fp-out {
   --tone: var(--bt-accent);
+  flex: none;
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -964,18 +831,19 @@
   color: var(--bt-dim);
   font-size: 11.7px;
 }
-.fp-bar {
+.fp-out-bar {
   height: 4px;
   border-radius: 2px;
   background: var(--r3);
   overflow: hidden;
 }
-.fp-bar > i {
+.fp-out-bar > i {
   display: block;
   height: 100%;
   background: var(--tone);
 }
-.fp-btn {
+.fp-out-btn {
+  flex: none;
   padding: 3px 12px;
   border-radius: 6px;
   background: var(--r3);

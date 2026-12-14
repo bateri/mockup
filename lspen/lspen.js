@@ -1,36 +1,30 @@
-// lspen, a file browser in the pane: one frame (the path, the search, the views, the preview and the keys) and three
-// views of a folder in it: a list (Finder's), columns, and a tree (an IDE's project panel). The folder is textpen's sample
-// project, and every name, time and size here is made up.
-import { h, kbd, esc } from "../pencere/kit.js";
+// lspen, a file browser in the pane: one frame (the bar with the path, the filter, the views and the two switches; the
+// places at the side; the preview; the line at the foot) and four views of a folder in it: a list (Finder's), columns,
+// a tree (an IDE's project panel) and icons. What is drawn, at which width, is what lspen's page (src/view/) draws; the
+// folder is textpen's sample project, and every name, time and size here is made up.
+import { h, esc } from "../pencere/kit.js";
 import { paint, FILES } from "../textpen/textpen.js";
 
-// Tabler's outline icons on a 24 grid, as textpen draws them.
+// lspen's own icons (src/assets/icons: Tabler's outline icons on a 24 grid, MIT).
 const PATHS = {
-  back: ["M15 6l-6 6l6 6"],
-  forward: ["M9 6l6 6l-6 6"],
-  search: ["M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0", "M21 21l-6 -6"],
-  list: [
-    "M9 6l11 0",
-    "M9 12l11 0",
-    "M9 18l11 0",
-    "M5 6l0 .01",
-    "M5 12l0 .01",
-    "M5 18l0 .01",
-  ],
+  "arrow-left": ["M15 6l-6 6l6 6"],
+  "arrow-right": ["M9 6l6 6l-6 6"],
+  "chevron-up": ["M6 15l6 -6l6 6"],
+  "chevron-right": ["M9 6l6 6l-6 6"],
+  "chevron-down": ["M6 9l6 6l6 -6"],
+  list: ["M9 6l11 0", "M9 12l11 0", "M9 18l11 0", "M5 6l0 .01", "M5 12l0 .01", "M5 18l0 .01"],
   columns: [
     "M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z",
     "M9.5 4v16",
     "M14.5 4v16",
   ],
-  tree: [
-    "M9 6h11",
-    "M12 12h8",
-    "M15 18h5",
-    "M5 6v.01",
-    "M8 12v.01",
-    "M11 18v.01",
+  "list-tree": ["M9 6h11", "M12 12h8", "M15 18h5", "M5 6v.01", "M8 12v.01", "M11 18v.01"],
+  "layout-grid": ["M4 4h6v6h-6z", "M14 4h6v6h-6z", "M4 14h6v6h-6z", "M14 14h6v6h-6z"],
+  "layout-sidebar-left": [
+    "M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z",
+    "M9 4v16",
   ],
-  preview: [
+  "layout-sidebar-right": [
     "M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z",
     "M14 4l0 16",
   ],
@@ -39,29 +33,8 @@ const PATHS = {
     "M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7",
     "M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6",
   ],
-  desktop: [
-    "M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1z",
-    "M7 20h10",
-    "M9 16v4",
-    "M15 16v4",
-  ],
-  download: [
-    "M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2",
-    "M7 11l5 5l5 -5",
-    "M12 4l0 12",
-  ],
-  docs: [
-    "M14 3v4a1 1 0 0 0 1 1h4",
-    "M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z",
-    "M9 9l1 0",
-    "M9 13l6 0",
-    "M9 17l6 0",
-  ],
-  laptop: [
-    "M3 19l18 0",
-    "M5 7a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z",
-  ],
-  branch: [
+  folder: ["M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2"],
+  "git-branch": [
     "M5 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
     "M5 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
     "M15 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
@@ -69,33 +42,69 @@ const PATHS = {
     "M9 18h6a2 2 0 0 0 2 -2v-5",
     "M14 14l3 -3l3 3",
   ],
-  clock: ["M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0", "M12 7v5l3 3"],
-  folder: [
-    "M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2",
-  ],
-  "folder-open": [
-    "M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2",
-  ],
   file: [
     "M14 3v4a1 1 0 0 0 1 1h4",
     "M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z",
   ],
-  ts: [
+  "file-text": [
+    "M14 3v4a1 1 0 0 0 1 1h4",
+    "M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2",
+    "M9 9l1 0",
+    "M9 13l6 0",
+    "M9 17l6 0",
+  ],
+  "brand-typescript": [
     "M15 17.5c.32 .32 .754 .5 1.207 .5h.543c.69 0 1.25 -.56 1.25 -1.25v-.25a1.5 1.5 0 0 0 -1.5 -1.5a1.5 1.5 0 0 1 -1.5 -1.5v-.25c0 -.69 .56 -1.25 1.25 -1.25h.543c.453 0 .887 .18 1.207 .5",
     "M9 12h4",
     "M11 12v6",
     "M21 19v-14a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2 -2",
   ],
-  md: [
+  markdown: [
     "M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10",
     "M7 15v-6l2 2l2 -2v6",
     "M14 13l2 2l2 -2m-2 2v-6",
   ],
   json: [
-    "M7 4a2 2 0 0 0 -2 2v3a2 3 0 0 1 -2 3a2 3 0 0 1 2 3v3a2 2 0 0 0 2 2",
-    "M17 4a2 2 0 0 1 2 2v3a2 3 0 0 0 2 3a2 3 0 0 0 -2 3v3a2 2 0 0 1 -2 2",
+    "M20 16v-8l3 8v-8",
+    "M15 8a2 2 0 0 1 2 2v4a2 2 0 1 1 -4 0v-4a2 2 0 0 1 2 -2",
+    "M1 8h3v6.5a1.5 1.5 0 0 1 -3 0v-.5",
+    "M7 15a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-2a1 1 0 0 0 -1 -1h-1a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1h1a1 1 0 0 1 1 1",
   ],
-  yaml: [
+  "brand-npm": [
+    "M1 8h22v7h-12v2h-4v-2h-6l0 -7",
+    "M7 8v7",
+    "M14 8v7",
+    "M17 11v4",
+    "M4 11v4",
+    "M11 11v1",
+    "M20 11v4",
+  ],
+  lock: [
+    "M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6",
+    "M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0",
+    "M8 11v-4a4 4 0 1 1 8 0v4",
+  ],
+  "brand-docker": [
+    "M22 12.54c-1.804 -.345 -2.701 -1.08 -3.523 -2.94c-.487 .696 -1.102 1.568 -.92 2.4c.028 .238 -.32 1 -.557 1h-14c0 5.208 3.164 7 6.196 7c4.124 .022 7.828 -1.376 9.854 -5c1.146 -.101 2.296 -1.505 2.95 -2.46",
+    "M5 10h3v3h-3l0 -3",
+    "M8 10h3v3h-3l0 -3",
+    "M11 10h3v3h-3l0 -3",
+    "M8 7h3v3h-3l0 -3",
+    "M11 7h3v3h-3l0 -3",
+    "M11 4h3v3h-3l0 -3",
+    "M4.571 18c1.5 0 2.047 -.074 2.958 -.78",
+    "M10 16l0 .01",
+  ],
+  "brand-git": [
+    "M15 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
+    "M11 8a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
+    "M11 16a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
+    "M12 15v-6",
+    "M15 11l-2 -2",
+    "M11 7l-1.9 -1.9",
+    "M13.446 2.6l7.955 7.954a2.045 2.045 0 0 1 0 2.892l-7.955 7.955a2.045 2.045 0 0 1 -2.892 0l-7.955 -7.955a2.045 2.045 0 0 1 0 -2.892l7.955 -7.955a2.045 2.045 0 0 1 2.892 0",
+  ],
+  "file-settings": [
     "M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
     "M12 10.5v1.5",
     "M12 16v1.5",
@@ -106,49 +115,13 @@ const PATHS = {
     "M14 3v4a1 1 0 0 0 1 1h4",
     "M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2",
   ],
-  docker: [
-    "M22 12.54c-1.804 -.345 -2.701 -1.08 -3.523 -2.94c-.487 .696 -1.102 1.568 -.92 2.4c.028 .238 -.32 1 -.557 1h-14c0 5.208 3.164 7 6.196 7c4.124 .022 7.828 -1.376 9.854 -5c1.146 -.101 2.296 -1.505 2.95 -2.46",
-    "M5 10h3v3h-3l0 -3",
-    "M8 10h3v3h-3l0 -3",
-    "M11 10h3v3h-3l0 -3",
-    "M8 7h3v3h-3l0 -3",
-    "M11 7h3v3h-3l0 -3",
-    "M11 4h3v3h-3l0 -3",
-  ],
-  key: [
-    "M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0z",
-    "M15 9h.01",
-  ],
-  git: [
-    "M16 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
-    "M11 8a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
-    "M11 16a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
-    "M12 15v-6",
-    "M15 11l-2 -2",
-    "M11 7l-1.9 -1.9",
-    "M13.446 2.6l7.955 7.954a2.045 2.045 0 0 1 0 2.892l-7.955 7.955a2.045 2.045 0 0 1 -2.892 0l-7.955 -7.955a2.045 2.045 0 0 1 0 -2.892l7.955 -7.955a2.045 2.045 0 0 1 2.892 0z",
-  ],
-  py: [
-    "M12 9h-7a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h3",
-    "M12 15h7a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-3",
-    "M8 9v-4a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v5a2 2 0 0 1 -2 2h-4a2 2 0 0 0 -2 2v5a2 2 0 0 0 2 2h4a2 2 0 0 0 2 -2v-4",
-  ],
   photo: [
     "M15 8h.01",
-    "M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12z",
+    "M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12",
     "M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5",
     "M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3",
   ],
-  terminal: [
-    "M8 9l3 3l-3 3",
-    "M13 15l3 0",
-    "M3 6a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -12",
-  ],
-  edit: [
-    "M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4",
-    "M13.5 6.5l4 4",
-  ],
-  pdf: [
+  "file-type-pdf": [
     "M14 3v4a1 1 0 0 0 1 1h4",
     "M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4",
     "M5 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6",
@@ -156,7 +129,7 @@ const PATHS = {
     "M20 15h-3v6",
     "M11 15v6h1a2 2 0 0 0 2 -2v-2a2 2 0 0 0 -2 -2h-1",
   ],
-  down: ["M6 9l6 6l6 -6"],
+  // The kit's own marks, for the line of the drags out.
   close: ["M18 6l-12 12", "M6 6l12 12"],
   check: ["M5 12l5 5l10 -10"],
   warning: [
@@ -164,62 +137,72 @@ const PATHS = {
     "M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z",
     "M12 16h.01",
   ],
-  icons: ["M4 4h6v6h-6z", "M14 4h6v6h-6z", "M4 14h6v6h-6z", "M14 14h6v6h-6z"],
-  sidebar: [
-    "M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z",
-    "M9 4v16",
-  ],
-  help: [
-    "M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0",
-    "M12 16v.01",
-    "M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483",
-  ],
 };
-const ti = (name, size = 15) =>
+const ti = (name, size = 16) =>
   `<svg class="fp-i" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${PATHS[name].map((d) => `<path d="${d}"/>`).join("")}</svg>`;
 
-// A file's kind: its icon, the colour of the icon (textpen's), and the words of the Kind column.
-const KINDS = {
-  ts: ["ts", "info", "TypeScript"],
-  md: ["md", "accent", "Markdown"],
-  json: ["json", "warning", "JSON"],
-  yaml: ["yaml", "error", "YAML"],
-  docker: ["docker", "info", "Dockerfile"],
-  env: ["key", "warning", "Environment"],
-  git: ["git", "error", "Git"],
-  py: ["py", "warning", "Python"],
-  png: ["photo", "ansi5", "PNG image"],
-  pdf: ["pdf", "error", "PDF document"],
-  jpg: ["photo", "ansi5", "JPEG image"],
-  svg: ["photo", "ansi5", "SVG image"],
-  txt: ["file", "dim", "Plain text"],
-};
-const kindOf = (name) => {
-  if (name === "Dockerfile") return "docker";
-  if (name === ".env") return "env";
-  if (name === ".gitignore") return "git";
-  return name.split(".").pop();
-};
-const icon = (e, open = false, size = 15) =>
-  e.dir
-    ? `<i class="fp-g fp-g--accent">${ti(open ? "folder-open" : "folder", size)}</i>`
-    : `<i class="fp-g fp-g--${(KINDS[kindOf(e.name)] || [])[1] || "dim"}">${ti((KINDS[kindOf(e.name)] || ["file"])[0], size)}</i>`;
+// The page's sizes (src/view/lib/kit.lua SIZE), points: the bar, the line at the foot, a row of the list, the side, and
+// the room the list keeps at the least (the preview goes first where it is short, then the side).
+const SIZE = { bar: 44, status: 28, row: 28, side: 208, list: 380, previewLeast: 320 };
 
-// The project's root, as the list shows it: hidden names first as the system sorts them, folders before files. git is what
-// git says of it (M changed, U new, an ignored name is drawn faint), dot a folder that has a change inside.
+// What the page shows in a pane `w` wide (src/view/page.lua shown, preview_width): the side and the preview where the
+// person kept them on and the room holds them, the preview 40% of what the side leaves (320 to 520), and the view the rest.
+function fit(w, { side = true, preview = true } = {}) {
+  const previewOn = preview && w >= SIZE.list + SIZE.previewLeast + (side ? SIZE.side : 0);
+  const sideOn = side && w >= SIZE.list + SIZE.side;
+  const pv = previewOn
+    ? Math.max(SIZE.previewLeast, Math.min(Math.floor((w - (sideOn ? SIZE.side : 0)) * 0.4), 520))
+    : 0;
+  return { w, sideOn, previewOn, pv, room: w - (sideOn ? SIZE.side : 0) - pv };
+}
+
+// A file's kind (src/view/lib/kinds.lua): its icon and the role it is drawn in, by its name and else by its extension.
+const BY_NAME = {
+  dockerfile: ["brand-docker", "info"],
+  ".gitignore": ["brand-git", "error"],
+  "package.json": ["brand-npm", "error"],
+  "package-lock.json": ["lock", "dim"],
+};
+const BY_EXT = {
+  ts: ["brand-typescript", "info"],
+  json: ["json", "warning"],
+  md: ["markdown", "accent"],
+  yaml: ["file-settings", "error"],
+  yml: ["file-settings", "error"],
+  png: ["photo", "accent"],
+  jpg: ["photo", "accent"],
+  svg: ["photo", "warning"],
+  pdf: ["file-type-pdf", "error"],
+  txt: ["file-text", "dim"],
+};
+const ext = (name) => (/^.+\.([^.]+)$/.exec(name) || [, ""])[1].toLowerCase();
+const kindOf = (e) => {
+  if (e.dir) return ["folder", "accent"];
+  const name = e.name.toLowerCase();
+  if (name.startsWith(".env")) return ["file-settings", "warning"];
+  return BY_NAME[name] || BY_EXT[ext(name)] || ["file", "dim"];
+};
+// The words of the Kind column: "Folder", "Markdown", "PNG image", and "Document" for a name with no extension.
+const WORDS = { ts: "TypeScript", json: "JSON", md: "Markdown", yaml: "YAML", png: "PNG image", jpg: "JPEG image", svg: "SVG image", pdf: "PDF document", txt: "Plain text" };
+const kindWords = (e) => (e.dir ? "Folder" : WORDS[ext(e.name)] || (ext(e.name) ? `${ext(e.name).toUpperCase()} file` : "Document"));
+// The icon of a name in the colour of its kind; an ignored name's is quiet.
+const icon = (e, size = 16) => {
+  const [name, tone] = kindOf(e);
+  return `<i class="fp-g fp-g--${e.ignored ? "quiet" : tone}">${ti(name, size)}</i>`;
+};
+// What git says of a name in a colour (kinds.GIT_COLOR): a change the warning's, a name git does not know the success's.
+const TONE = { M: "warning", U: "success" };
+
+// The project's root, as the list shows it, the hidden names shown: folders first, then the names in the order of their
+// letters. `git` is git's letter of a name, `inside` the strongest letter of what changed in a folder (a dot), `ignored`
+// a name git ignores. A folder has no size of its own.
 const ROOT = [
-  { name: ".github", dir: true, hidden: true, at: "Nov 28", size: "2 items" },
-  { name: "docs", dir: true, at: "Nov 30", size: "3 items" },
-  {
-    name: "node_modules",
-    dir: true,
-    ignored: true,
-    at: "Today 09:12",
-    size: "412 items",
-  },
-  { name: "notes", dir: true, at: "Nov 21", size: "6 items" },
-  { name: "src", dir: true, dot: "m", at: "2 min ago", size: "4 items" },
-  { name: "worker", dir: true, at: "Yesterday", size: "3 items" },
+  { name: ".github", dir: true, hidden: true, at: "Nov 28" },
+  { name: "docs", dir: true, inside: "U", at: "Nov 30" },
+  { name: "node_modules", dir: true, ignored: true, at: "Today 09:12" },
+  { name: "notes", dir: true, at: "Nov 21" },
+  { name: "src", dir: true, inside: "M", at: "2 min ago" },
+  { name: "worker", dir: true, at: "Yesterday" },
   { name: ".env", hidden: true, ignored: true, at: "Nov 12", size: "214 B" },
   { name: ".gitignore", hidden: true, at: "Nov 12", size: "48 B" },
   { name: "config.yaml", at: "Nov 28", size: "612 B" },
@@ -230,30 +213,17 @@ const ROOT = [
   { name: "tsconfig.json", at: "Nov 12", size: "402 B" },
 ];
 
-// The same project as the tree shows it: [depth, entry, open].
-const TREE = [
-  [0, { name: ".github", dir: true, hidden: true }, false],
-  [0, { name: "docs", dir: true }, false],
-  [0, { name: "node_modules", dir: true, ignored: true }, false],
-  [0, { name: "notes", dir: true }, false],
-  [0, { name: "src", dir: true, dot: "m" }, true],
-  [1, { name: "lib", dir: true, dot: "m" }, true],
-  [2, { name: "format.ts", git: "M" }],
-  [2, { name: "orders.ts" }],
-  [1, { name: "routes", dir: true, dot: "u" }, true],
-  [2, { name: "products.ts", git: "U" }],
-  [2, { name: "refunds.ts" }],
-  [1, { name: "server.ts", git: "M", path: "src/server.ts" }],
-  [0, { name: "worker", dir: true }, false],
-  [0, { name: ".env", hidden: true, ignored: true }],
-  [0, { name: ".gitignore", hidden: true }],
-  [0, { name: "config.yaml" }],
-  [0, { name: "Dockerfile" }],
-  [0, { name: "package-lock.json" }],
-  [0, { name: "package.json", git: "M" }],
-  [0, { name: "README.md", git: "M" }],
-  [0, { name: "tsconfig.json" }],
-];
+// What git says of the folder at the foot of the page: the branch, how far it is ahead of its upstream, and how many names
+// changed in the folder that is open and under it (`git status -- .`): in the project, format.ts, server.ts, products.ts,
+// package.json, README.md and a new screenshot of the docs; one in docs, one in src/lib.
+const GIT = { branch: "main", ahead: 1, behind: 0 };
+
+const HOME = "/Users/you";
+const LANTERN = `${HOME}/code/lantern`;
+
+// A size in bytes as the page says it (src/view/lib/format.lua size).
+const size = (bytes) =>
+  bytes < 1000 ? `${bytes} B` : bytes < 10000 ? `${(bytes / 1000).toFixed(1)} KB` : `${Math.round(bytes / 1000)} KB`;
 
 const SERVER_TS = `import { createServer } from "node:http";
 
@@ -274,122 +244,158 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT);`;
-const SERVER_MARKS = { 3: "m", 6: "a", 7: "a" };
+const TEXTS = { "src/server.ts": SERVER_TS, "src/lib/format.ts": FILES["src/lib/format.ts"].text };
+const bytes = (path) => size((TEXTS[path] || (FILES[path] || {}).text || "").length);
 
-const gitCls = (e) =>
-  e.git === "M" || e.dot === "m"
-    ? " fp-m"
-    : e.git === "U" || e.dot === "u"
-      ? " fp-u"
-      : "";
-const faint = (e) => (e.ignored ? " fp-ign" : e.hidden ? " fp-hid" : "");
+// The same project as the tree shows it: [depth, entry, open]. A file says its size, git's letter is a badge, and a folder
+// says nothing of what changed in it.
+const TREE = [
+  [0, { name: ".github", dir: true }, false],
+  [0, { name: "docs", dir: true }, false],
+  [0, { name: "node_modules", dir: true }, false],
+  [0, { name: "notes", dir: true }, false],
+  [0, { name: "src", dir: true }, true],
+  [1, { name: "lib", dir: true }, true],
+  [2, { name: "format.ts", git: "M", size: bytes("src/lib/format.ts") }],
+  [2, { name: "orders.ts", size: bytes("src/lib/orders.ts") }],
+  [1, { name: "routes", dir: true }, true],
+  [2, { name: "products.ts", git: "U", size: bytes("src/routes/products.ts") }],
+  [2, { name: "refunds.ts", size: bytes("src/routes/refunds.ts") }],
+  [1, { name: "server.ts", git: "M", size: bytes("src/server.ts"), path: "src/server.ts" }],
+  [0, { name: "worker", dir: true }, false],
+  ...ROOT.filter((e) => !e.dir).map((e) => [0, { name: e.name, git: e.git, size: e.size }]),
+];
 
-// The bar over every view: back and forward, where the folder is (the machine first), the search, the views, the preview.
-function bar(
-  view,
-  { narrow = false, path = ["code", "lantern"], side = true } = {},
-) {
-  // The four views, in the one order the bar, the commands (F1) and the help say them. No keys yet: a key is printed
-  // once it has been pressed in a real pane.
-  const views = [
-    ["list", "List"],
-    ["columns", "Columns"],
-    ["tree", "Tree"],
-    ["icons", "Icons"],
+// An icon button of the kit (`u:icon_button`, compact: 22 a side): its tip is its label and its key; `on` is a switch that
+// is on (the accent), `off` one that cannot be pressed now (faint).
+const ib = (name, tip, { on = false, off = false } = {}) =>
+  `<span class="fp-ib${on ? " is-on" : ""}${off ? " is-off" : ""}" title="${esc(tip)}">${ti(name, 13)}</span>`;
+
+// The bar over every view (src/view/parts/bar.lua): back, forward and the enclosing folder; the path from the root as
+// far as its room holds it, the last part bold; the filter; the four views in their one order (one button in a pane under
+// 640); the switches of the side and the preview, on where they are shown.
+function bar(view, { here = LANTERN, layout }) {
+  const narrow = layout.w < 640;
+  const filterW = narrow ? 150 : 190;
+  const parts = [{ name: "Root", len: 1 }, ...here.split("/").filter(Boolean).map((p) => ({ name: p, len: p.length }))];
+  // As many of the last parts as the room holds: about 7 points a letter, and the padding and the arrow.
+  const room = Math.max(layout.w - (narrow ? 0 : 150) - 3 * 30 - filterW - 2 * 30 - 120, 80);
+  let first = parts.length - 1;
+  for (let i = parts.length - 1, used = 0; i >= 0; i--) {
+    const take = parts[i].len * 7 + 26;
+    if (used + take > room && i < parts.length - 1) break;
+    used += take;
+    first = i;
+  }
+  const path = parts
+    .slice(first)
+    .map((p, i, all) => `<span class="fp-seg${i === all.length - 1 ? " is-here" : ""}">${esc(p.name)}</span>`)
+    .join(`<i class="fp-sep">${ti("chevron-right", 12)}</i>`);
+  const VIEWS = [
+    ["list", "List", "list"],
+    ["columns", "Columns", "columns"],
+    ["tree", "Tree", "list-tree"],
+    ["icons", "Icons", "layout-grid"],
   ];
-  const crumbs = path
-    .map(
-      (p, i) =>
-        `<span class="fp-sep">/</span><span class="fp-seg${i === path.length - 1 ? " is-here" : ""}">${esc(p)}</span>`,
-    )
-    .join("");
+  const current = VIEWS.find(([k]) => k === view);
+  const views = narrow
+    ? ib(current[2], `View: ${current[1]}`)
+    : VIEWS.map(([k, t, i]) => ib(i, `${t} view`, { on: k === view })).join("");
   return `
-    <div class="fp-bar">
-      <span class="fp-ib" title="Back ⌘←">${ti("back")}</span><span class="fp-ib is-off" title="Forward ⌘→">${ti("forward")}</span>
-      <span class="fp-ib${side ? " is-on" : ""}" title="Side ⌘B">${ti("sidebar")}</span>
-      <div class="fp-path">
-        <span class="fp-where" title="This Computer">${ti("laptop", 14)}${narrow ? "" : "<span>This Computer</span>"}</span>
-        <span class="fp-seg">~</span>${crumbs}
-      </div>
-      ${narrow ? `<span class="fp-ib" title="Filter by name ⌘F">${ti("search")}</span>` : `<span class="fp-search">${ti("search", 14)}<span>Filter by name</span>${kbd("⌘", "F")}</span>`}
-      ${
-        // In a narrow pane the four are one button in the same place: the view it is in, and a menu of the four.
-        narrow
-          ? `<span class="fp-views fp-views--one" title="View: ${views.find(([k]) => k === view)[1]}">${ti(view)}${ti("down", 12)}</span>`
-          : `<div class="fp-views">${views.map(([k, t]) => `<span class="${k === view ? "is-on" : ""}" title="${t}">${ti(k)}</span>`).join("")}</div>`
-      }
-      ${narrow ? "" : `<span class="fp-ib is-on" title="Preview ⇧⌘V">${ti("preview")}</span>`}
+    <div class="fp-tb">
+      ${ib("arrow-left", "Back ⌘←")}${ib("arrow-right", "Forward ⌘→", { off: true })}${ib("chevron-up", "Enclosing folder ⌘↑")}
+      <div class="fp-path">${path}</div>
+      <div class="fp-field" style="width:${filterW}px"><span>${narrow ? "Filter this folder" : "Filter this folder ⌘F"}</span></div>
+      <div class="fp-views">${views}</div>
+      ${ib("layout-sidebar-left", "Places ⌘B", { on: layout.sideOn })}${ib("layout-sidebar-right", "Preview ⇧⌘V", { on: layout.previewOn })}
     </div>`;
 }
 
-// The places down the side of the list and the columns: where a person goes most, the projects (folders with git), and
-// the computer the pen is on.
-function side(over = null) {
-  const place = (ic, name, on = false) =>
-    `<span class="fp-pl${on ? " is-on" : ""}${over === name ? " fp-over" : ""}">${ti(ic, 15)}<span class="pn-cut">${name}</span></span>`;
-  const project = (name, dot, on = false) =>
-    `<span class="fp-pl${on ? " is-on" : ""}"><i class="fp-g fp-g--accent">${ti(on ? "folder-open" : "folder", 15)}</i><span class="pn-cut">${name}</span>${dot ? `<em class="fp-dot fp-${dot}"></em>` : ""}</span>`;
+// The side (src/view/parts/side.lua): the home folder and the usual folders in it, the projects (the git repositories the
+// person was in lately) and the room the disk has. The folder that is open is marked where it is one of them; `over` is
+// the one what is dragged is over.
+function side({ here = LANTERN, over = null } = {}) {
+  const place = (ic, name, path) => {
+    const on = path === here;
+    return `<span class="fp-pl${on ? " is-on" : ""}${over === name ? " fp-over" : ""}">${ti(ic, 16)}<span class="pn-cut">${esc(name)}</span></span>`;
+  };
+  const places = ["Desktop", "Documents", "Downloads", "Pictures"];
+  const projects = ["lantern", "atlas-api", "website", "dotfiles"];
   return `
     <div class="fp-side">
-      <div class="fp-h">Places</div>
-      ${place("home", "you")}${place("desktop", "Desktop")}${place("download", "Downloads")}${place("docs", "Documents")}
-      <div class="fp-h">Projects</div>
-      ${project("lantern", "m", true)}${project("atlas-api", "")}${project("website", "u")}${project("dotfiles", "")}
-      <div class="fp-h">Recent</div>
-      ${place("clock", "lantern/src/routes")}${place("clock", "Downloads/invoices")}
-      <span class="pn-sp"></span>
+      <div class="fp-places">
+        <div class="fp-h">PLACES</div>
+        ${place("home", "you", HOME)}${places.map((p) => place("folder", p, `${HOME}/${p}`)).join("")}
+        <div class="fp-h">PROJECTS</div>
+        ${projects.map((p) => place("git-branch", p, `${HOME}/code/${p}`)).join("")}
+      </div>
       <div class="fp-disk">
-        <div class="fp-disk-t">${ti("laptop", 14)}<b>This Computer</b></div>
         <div class="fp-disk-bar"><i style="width:57%"></i></div>
         <div class="fp-disk-w">212 GB free of 494 GB</div>
       </div>
     </div>`;
 }
 
-// The list: Finder's columns and git's word on each name.
-function list(entries, sel, drag = null) {
-  const head = `<div class="fp-lh"><span class="fp-c-name">Name <i class="fp-sort">${ti("forward", 11)}</i></span><span class="fp-c-git"></span><span class="fp-c-at">Modified</span><span class="fp-c-size">Size</span><span class="fp-c-kind">Kind</span></div>`;
+// git's letter of a name, or the dot of a folder that has a change inside.
+const gitCell = (e) =>
+  `<span class="fp-c-git">${e.git ? `<b class="fp-t-${TONE[e.git]}">${e.git}</b>` : e.inside ? `<em class="fp-dot fp-t-${TONE[e.inside]}"></em>` : ""}</span>`;
+
+// A row of the list or of a column (src/view/parts/list.lua row_of): the kind's icon, the name (a hidden one dim, an
+// ignored one quiet with the word after it), git's letter, and the columns the room has (a column has none, and a
+// folder in it says it goes on with an arrow).
+function row(e, cols, { compact = false, cls = "" } = {}) {
+  const cells = cols
+    .map(([k]) => `<span class="fp-c-${k}">${k === "at" ? e.at : k === "size" ? (e.dir ? "" : e.size) : kindWords(e)}</span>`)
+    .join("");
+  return `<div class="fp-r${cls}${e.ignored ? " fp-ign" : e.hidden ? " fp-hid" : ""}">${icon(e)}<span class="pn-cut fp-n">${esc(e.name)}</span>${e.ignored ? `<span class="fp-tag">ignored</span>` : ""}${gitCell(e)}${compact && e.dir ? `<i class="fp-more">${ti("chevron-right", 12)}</i>` : ""}${cells}</div>`;
+}
+
+// The list: a head whose names sort (by name, up, here) and the columns after the name that its room has: Modified from
+// 380 points, Size from 520, Kind from 660.
+function list(entries, { cursor = null, room, drag = null } = {}) {
+  const cols = [
+    ["at", "Modified", 380],
+    ["size", "Size", 520],
+    ["kind", "Kind", 660],
+  ].filter(([, , need]) => room >= need);
+  const head = `<div class="fp-lh"><span class="fp-c-ic"></span><span class="fp-c-name is-sort">Name${ti("chevron-up", 12)}</span><span class="fp-c-git"></span>${cols.map(([k, t]) => `<span class="fp-c-${k}">${t}</span>`).join("")}</div>`;
   const rows = entries
     .map((e) => {
-      const kind = e.dir
-        ? "Folder"
-        : (KINDS[kindOf(e.name)] || [, , "File"])[2];
       const carried = drag && drag.names.includes(e.name);
-      const over = drag && drag.over === e.name;
-      return `<div class="fp-r${e.name === sel || carried ? " is-on" : ""}${carried ? " fp-carried" : ""}${over ? " fp-over" : ""}${faint(e)}${gitCls(e)}">
-      <span class="fp-c-name">${icon(e)}<span class="pn-cut fp-n">${esc(e.name)}</span>${e.ignored ? `<em class="fp-tag">ignored</em>` : ""}</span>
-      <span class="fp-c-git">${e.git ? `<b>${e.git}</b>` : e.dot ? `<em class="fp-dot"></em>` : ""}</span>
-      <span class="fp-c-at">${e.at}</span><span class="fp-c-size">${e.size}</span><span class="fp-c-kind">${kind}</span>
-    </div>`;
+      const cls = `${e.name === cursor ? " is-on" : carried ? " is-marked" : ""}${carried ? " fp-carried" : ""}${drag && drag.over === e.name ? " fp-over" : ""}`;
+      return row(e, cols, { cls });
     })
     .join("");
   return `<div class="fp-list">${head}<div class="fp-rows">${rows}</div></div>`;
 }
 
-// The tree: textpen's rows (24 high, 16 a level, the guides), the project's name and git's word over it.
+// The tree (the kit's `u:tree`, compact: rows 22 high, a level 12 in with its guide, the arrow, the icon in the colour of
+// its kind and the name in its own); a file says its size, and git's letter is a badge in its tone.
 function tree(sel) {
   const rows = TREE.map(([d, e, open]) => {
     const on = (e.path || e.name) === sel;
-    return `<span class="fp-t${on ? " is-on" : ""}${faint(e)}${gitCls(e)}" style="--d:${d}">${e.dir ? `<i class="fp-arr${open ? " is-open" : ""}">${ti("forward", 11)}</i>` : `<i class="fp-arr"></i>`}${icon(e, open)}<span class="pn-cut fp-n">${esc(e.name)}</span>${e.git ? `<b>${e.git}</b>` : e.dot ? `<em class="fp-dot"></em>` : ""}</span>`;
+    const guides = Array.from({ length: d }, () => `<i class="fp-lv"></i>`).join("");
+    const arrow = e.dir ? ti(open ? "chevron-down" : "chevron-right", 12) : "";
+    return `<span class="fp-t${on ? " is-on" : ""}">${guides}<i class="fp-arr">${arrow}</i>${icon(e, 12)}<span class="pn-cut fp-n">${esc(e.name)}</span>${e.size ? `<span class="fp-hint">${e.size}</span>` : ""}${e.git ? `<b class="fp-badge fp-t-${TONE[e.git]}">${e.git}</b>` : ""}</span>`;
   }).join("");
   return `<div class="fp-tree"><div class="fp-trows">${rows}</div></div>`;
 }
 
-// The preview of the file the cursor is on: what it is, the one verb, and the file itself.
-function previewHead(e, meta, last) {
-  const parts = (xs) => xs.map((x) => `<span>${x}</span>`).join(`<i>·</i>`);
+// The preview's head (src/view/parts/preview.lua head, meta): the icon and the name, and under them the size, the pages
+// of a PDF or the size of a picture, when it changed, and its mode and owner.
+function previewHead(e, meta) {
+  const parts = [...(e.dir ? [] : [e.size]), ...meta, `Modified ${e.at}`, ...(e.dir ? [] : ["0644 you"])];
   return `
     <div class="fp-ph">
-      <div class="fp-pt${gitCls(e)}">${icon(e, false, 18)}<b class="pn-cut fp-n">${esc(e.name)}</b><span class="pn-sp"></span><span class="fp-btn">${ti("edit", 14)}Open in textpen ${kbd("⌘", "E")}</span></div>
-      <div class="fp-meta">${parts(meta)}</div>
-      ${last ? `<div class="fp-last${gitCls(e)}">${ti("branch", 12)}${parts(last)}</div>` : ""}
+      <div class="fp-pt">${icon({ name: e.name, dir: e.dir }, 18)}<b class="pn-cut">${esc(e.name)}</b></div>
+      <div class="fp-meta pn-cut">${parts.join("  ·  ")}</div>
     </div>`;
 }
 
 function readme() {
   return `
     <div class="fp-pv">
-      ${previewHead({ name: "README.md", git: "M" }, ["2.4 KB", "modified 5 min ago", "-rw-r--r-- you"], ["<b>3 lines changed</b>", "last commit 2588a16, 2 hours ago"])}
+      ${previewHead({ name: "README.md", size: "2.4 KB", at: "5 min ago" }, [])}
       <div class="fp-md">
         <h1>lantern</h1>
         <p>A small shop API: products, orders and refunds, in TypeScript on Node.</p>
@@ -403,53 +409,72 @@ npm run dev</pre>
     </div>`;
 }
 
-function code(path = "src/server.ts", lines = null) {
-  const file =
-    path === "src/server.ts"
-      ? { text: SERVER_TS, marks: SERVER_MARKS, git: "M" }
-      : FILES[path];
-  const text = file.text.replace(/\n$/, "").split("\n");
-  const marks = file.marks || {};
-  const body = text
-    .map(
-      (l, i) =>
-        `<div class="fp-l"><span class="fp-ln">${i + 1}</span><span class="fp-mk${marks[i + 1] ? ` fp-mk--${marks[i + 1]}` : ""}"></span><span class="fp-tx">${paint(l, "ts") || " "}</span></div>`,
-    )
-    .join("");
-  const name = path.split("/").pop();
-  const changed = Object.keys(marks).length;
+// A folder the cursor is on: what it is, and no more until it is opened.
+function folderPreview(e) {
   return `
     <div class="fp-pv">
-      ${previewHead({ name, git: file.git }, [path, `${(file.text.length / 1).toFixed(0)} B`, `${text.length} lines`, "modified 2 min ago"], changed ? [`<b>${changed} line${changed === 1 ? "" : "s"} changed</b>`, "last commit 2588a16, 2 hours ago"] : ["last commit 2588a16, 2 hours ago"])}
+      ${previewHead({ name: e.name, dir: true, at: e.at }, [])}
+      <div class="fp-words"><span>Folder</span><em>Open it to see what is in it</em></div>
+    </div>`;
+}
+
+// Text and code in an editor that cannot be written in, coloured by its language: the numbers of the lines and the lines.
+function code(path) {
+  const text = TEXTS[path].replace(/\n$/, "").split("\n");
+  const body = text
+    .map((l, i) => `<div class="fp-l"><span class="fp-ln">${i + 1}</span><span class="fp-tx">${paint(l, "ts") || " "}</span></div>`)
+    .join("");
+  return `
+    <div class="fp-pv">
+      ${previewHead({ name: path.split("/").pop(), size: bytes(path), at: "2 min ago" }, [])}
       <div class="fp-code">${body}</div>
     </div>`;
 }
 
-function keys({ narrow = false, items = "14 items" } = {}) {
-  // The keys the page answers in this set; the field's ⌘F is in the field, the preview's ⌘E on its button.
+// The line at the foot (src/view/parts/status.lua): how many names the folder has, how many are marked, what git says of
+// it (in the warning's colour where something changed); and the keys a person starts with. Under 520 points only the
+// count and the commands' key are left.
+function status({ w, items, marked = 0, changed }) {
+  const narrow = w < 520;
+  const line = [
+    GIT.branch,
+    GIT.ahead ? `↑${GIT.ahead}` : "",
+    GIT.behind ? `↓${GIT.behind}` : "",
+    changed ? `${changed} changed` : "",
+  ]
+    .filter(Boolean)
+    .join("  ");
   const hints = narrow
-    ? `<span>${kbd("F1")}commands</span>`
-    : `<span>${kbd("⌘", "J")}terminal here</span><span>${kbd("F1")}commands</span>`;
+    ? [["F1", "Commands"]]
+    : [
+        ["Enter", "Open"],
+        ["F1", "Commands"],
+        ["⌘?", "Keys"],
+      ];
   return `
-    <div class="pn-keys">
-      <span class="fp-brk">${ti("branch", 13)}<span>main ↑1</span>${narrow ? "" : `<i>·</i><span class="fp-chg">4 changed</span>`}</span>
-      ${hints}
+    <div class="pn-keys fp-st">
+      <span>${items}</span>
+      ${marked ? `<span class="fp-t-info">${marked} marked</span>` : ""}
+      ${narrow ? "" : `<span class="${changed ? "fp-t-warning" : ""}">${line}</span>`}
       <span class="pn-sp"></span>
-      ${narrow ? "" : `<span class="fp-count">${items}</span>`}
-      <span class="fp-ib fp-ib--s" title="Keys ⌘?">${ti("help", 14)}</span>
+      ${hints.map(([k, t]) => `<span>${k}  ${t}</span>`).join("")}
     </div>`;
 }
 
-// The project's docs: a picture and a PDF, both made up.
+// The project's docs: pictures, a PDF and notes, all made up. A picture or a PDF has a small picture of itself in the tiles.
 const DOCS = [
-  { name: "screenshots", dir: true, at: "Nov 30", size: "8 items" },
-  { name: "api-guide.pdf", at: "Nov 30", size: "1.2 MB" },
-  { name: "architecture.png", at: "Nov 30", size: "184 KB" },
+  { name: "screenshots", dir: true, at: "Nov 30" },
+  { name: "api-guide.pdf", at: "Nov 30", size: "1.2 MB", thumb: "pdf" },
+  { name: "architecture.png", at: "Nov 30", size: "184 KB", thumb: "diagram" },
+  { name: "checkout-flow.png", git: "U", at: "Today 11:40", size: "96 KB", thumb: "flow" },
+  { name: "cover.jpg", at: "Nov 28", size: "412 KB", thumb: "cover" },
+  { name: "logo.svg", at: "Nov 21", size: "2.1 KB", thumb: "logo" },
+  { name: "notes.txt", at: "Nov 21", size: "640 B" },
   { name: "release-notes.md", at: "Nov 28", size: "3.1 KB" },
 ];
+const byName = (list, name) => list.find((e) => e.name === name);
 
-// A picture is drawn whole in the room it has (the kit's `fit("contain")`), on a ground that shows where it ends. One past
-// what a view takes (8 MiB, 4096 points a side) is shown through a smaller copy the program makes (`image.thumbnail`).
+// A picture is drawn whole in the room it has (the kit's `fit("contain")`), on the preview's own ground.
 function diagram() {
   const box = (x, y, w, label, sub) =>
     `<g><rect x="${x}" y="${y}" width="${w}" height="64" rx="10" fill="#f4f6fa" stroke="#9aa7bd" stroke-width="2"/><text x="${x + w / 2}" y="${y + 30}" text-anchor="middle" font-size="19" font-weight="600" fill="#1f2937">${label}</text><text x="${x + w / 2}" y="${y + 50}" text-anchor="middle" font-size="13" fill="#5b6576">${sub}</text></g>`;
@@ -471,18 +496,17 @@ function diagram() {
 function picture() {
   return `
     <div class="fp-pv">
-      ${previewHead({ name: "architecture.png" }, ["1600 × 1000", "184 KB", "modified Nov 30"], ["last commit 7c1e0b2, Nov 30"])}
-      <div class="fp-pic"><div class="fp-pic-in">${diagram()}</div></div>
+      ${previewHead(byName(DOCS, "architecture.png"), ["1600 × 1000"])}
+      <div class="fp-pic">${diagram()}</div>
     </div>`;
 }
 
-// A page of a PDF, as the kit draws one (\`image(name):page(n)\`): the page whole in the width, the others a step away.
+// A page of a PDF, as the kit draws one (`image(name):page(n)`): the page whole in its room, the way to the others under it.
 function pdf() {
-  const line = (w, cls = "") =>
-    `<i class="fp-pl-l${cls}" style="width:${w}%"></i>`;
+  const line = (w) => `<i class="fp-pl-l" style="width:${w}%"></i>`;
   return `
     <div class="fp-pv">
-      ${previewHead({ name: "api-guide.pdf" }, ["14 pages", "1.2 MB", "modified Nov 30"], ["last commit 7c1e0b2, Nov 30"])}
+      ${previewHead(byName(DOCS, "api-guide.pdf"), ["14 pages"])}
       <div class="fp-pdf">
         <div class="fp-sheet">
           <div class="fp-sheet-k">2  Orders</div>
@@ -497,39 +521,29 @@ function pdf() {
           <div class="fp-sheet-n">2</div>
         </div>
       </div>
-      <div class="fp-pages"><span class="fp-ib">${ti("back")}</span><span>Page <b>2</b> of 14</span><span class="fp-ib">${ti("forward")}</span></div>
+      <div class="fp-pages">${ib("arrow-left", "Previous page ⇧⌘↑")}<span>Page 2 of 14</span>${ib("arrow-right", "Next page ⇧⌘↓")}</div>
     </div>`;
 }
 
-// Columns: each folder of the path a column, the one the cursor is in last; a file chosen is in the preview.
-function columns() {
-  const col = (entries, open, cursor = false) =>
-    `<div class="fp-col">${entries
-      .map((e) => {
-        const on = e.name === open;
-        return `<div class="fp-cr${on ? (cursor ? " is-on" : " is-path") : ""}${faint(e)}${gitCls(e)}">${icon(e, on && e.dir)}<span class="pn-cut fp-n">${esc(e.name)}</span>${e.git ? `<b>${e.git}</b>` : e.dot ? `<em class="fp-dot"></em>` : ""}${e.dir ? `<i class="fp-more">${ti("forward", 11)}</i>` : ""}</div>`;
-      })
-      .join("")}</div>`;
-  const src = [
-    { name: "lib", dir: true, dot: "m" },
-    { name: "routes", dir: true, dot: "u" },
-    { name: "server.ts", git: "M" },
-  ];
+// Columns (src/view/parts/columns.lua): the folders on the way to the open one, 230 points each, as many as the room
+// holds with the open folder last (it takes the rest, and the keyboard). A column before it is read with no word of git's
+// and has its cursor on the folder the way goes through.
+function columns(room) {
+  const src = [{ name: "lib", dir: true }, { name: "routes", dir: true }, { name: "server.ts" }];
   const lib = [{ name: "format.ts", git: "M" }, { name: "orders.ts" }];
-  return `<div class="fp-cols">${col(ROOT, "src")}${col(src, "lib")}${col(lib, "format.ts", true)}</div>`;
+  const way = [
+    [ROOT.map(({ name, dir, hidden }) => ({ name, dir, hidden })), "src"],
+    [src, "lib"],
+  ];
+  const fits = Math.max(Math.floor(room / 230), 1) - 1;
+  const before = fits > 0 ? way.slice(-fits) : [];
+  const col = (entries, cursor, open) =>
+    `<div class="fp-col${open ? " is-open" : ""}"><div class="fp-rows">${entries.map((e) => row(e, [], { compact: true, cls: e.name === cursor ? " is-on" : "" })).join("")}</div></div>`;
+  return `<div class="fp-cols">${before.map(([e, c]) => col(e, c, false)).join("")}${col(lib, "format.ts", true)}</div>`;
 }
 
-// Icons: a tile for each name, the picture of what it is where there is one (a picture, a page of a PDF), else its kind.
-const SHOTS = [
-  { name: "screenshots", dir: true, meta: "8 items" },
-  { name: "api-guide.pdf", meta: "14 pages", thumb: "pdf" },
-  { name: "architecture.png", meta: "1600 × 1000", thumb: "diagram" },
-  { name: "checkout-flow.png", git: "U", meta: "1280 × 800", thumb: "flow" },
-  { name: "cover.jpg", meta: "2400 × 1260", thumb: "cover" },
-  { name: "logo.svg", meta: "2.1 KB", thumb: "logo" },
-  { name: "release-notes.md", meta: "3.1 KB" },
-  { name: "notes.txt", meta: "640 B" },
-];
+// Icons (src/view/parts/tiles.lua): a tile 104 points square for each name, the kind's icon or a small picture of the
+// file (a picture, a page of a PDF) over the name and git's letter.
 const THUMBS = {
   diagram,
   pdf: () =>
@@ -542,12 +556,10 @@ const THUMBS = {
     `<svg viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="#1d2433"/><rect x="34" y="14" width="12" height="6" rx="2" fill="#d9b063"/><rect x="26" y="22" width="28" height="38" rx="8" fill="none" stroke="#d9b063" stroke-width="4"/><circle cx="40" cy="41" r="7" fill="#f3d48a"/><rect x="30" y="62" width="20" height="5" rx="2" fill="#d9b063"/></svg>`,
 };
 function icons(sel) {
-  const tiles = SHOTS.map((e) => {
-    const thumb = THUMBS[e.thumb];
-    const art = thumb
-      ? `<div class="fp-thumb${e.thumb === "pdf" ? " fp-thumb--page" : ""}">${thumb()}</div>`
-      : `<div class="fp-thumb fp-thumb--kind">${icon(e, false, 44)}</div>`;
-    return `<div class="fp-tile${e.name === sel ? " is-on" : ""}${gitCls(e)}">${art}${e.git ? `<b class="fp-tg">${e.git}</b>` : ""}<span class="fp-tn fp-n">${esc(e.name)}</span><em class="fp-tm">${e.meta}</em></div>`;
+  const tiles = DOCS.map((e) => {
+    const art = e.thumb ? `<div class="fp-thumb">${THUMBS[e.thumb]()}</div>` : `<div class="fp-thumb">${icon(e, 36)}</div>`;
+    const git = e.git ? `<b class="fp-t-${TONE[e.git]}">${e.git}</b>` : "";
+    return `<div class="fp-tile${e.name === sel ? " is-on" : ""}">${art}<span class="fp-tn"><span class="pn-cut">${esc(e.name)}</span>${git}</span></div>`;
   }).join("");
   return `<div class="fp-tiles">${tiles}</div>`;
 }
@@ -558,13 +570,13 @@ function icons(sel) {
 // failed, stopped) is in the warning or error tone with a mark, stays until the next drag out takes its place, and has
 // the cross for whoever wants it gone. The bar is the accent's, the tone is a word of the theme's.
 function strip({ tone, head, lines = [], bar = null, stop = false }) {
-  const progress = bar === null ? "" : `<div class="fp-bar" role="progress"><i style="width:${bar}%"></i></div>`;
+  const progress = bar === null ? "" : `<div class="fp-out-bar" role="progressbar"><i style="width:${bar}%"></i></div>`;
   const list = lines.map((l) => `<span class="fp-out-l">${esc(l)}</span>`).join("");
   const mark = tone === "ok" ? ti("check", 14) : tone === "info" ? "" : ti("warning", 14);
   const lead = mark === "" ? "" : `<span class="fp-out-i">${mark}</span>`;
   const action = stop
-    ? `<span class="fp-btn">Stop</span>`
-    : `<span class="fp-ib fp-ib--s" title="Close">${ti("close", 14)}</span>`;
+    ? `<span class="fp-out-btn">Stop</span>`
+    : `<span class="fp-ib" title="Close">${ti("close", 13)}</span>`;
   return `<div class="fp-out fp-out--${tone}">${lead}<div class="fp-out-w"><span class="fp-out-h">${esc(head)}</span>${progress}${list}</div>${action}</div>`;
 }
 
@@ -575,9 +587,7 @@ function dragCard({ x, y, names, copy }) {
   const many = names.length > 1;
   const first = { name: names[0] };
   const words = many ? `${names.length} items` : names[0];
-  const stack = many
-    ? `<span class="fp-dc-stack">${icon(first, false, 15)}</span>`
-    : icon(first, false, 15);
+  const stack = many ? `<span class="fp-dc-stack">${icon(first, 15)}</span>` : icon(first, 15);
   const hand = `<svg class="fp-hand" viewBox="0 0 24 24" width="22" height="22"><path d="M8 13v-6a1.5 1.5 0 0 1 3 0v5M11 11.5v-6a1.5 1.5 0 0 1 3 0v6M14 11.5v-4a1.5 1.5 0 0 1 3 0v6.5a6 6 0 0 1 -6 6h-1.2a6 6 0 0 1 -4.9 -2.6l-2.6 -3.9a1.6 1.6 0 0 1 2.5 -2l1.2 1.4v-3.4a1.5 1.5 0 0 1 3 0" fill="var(--bt-bg)" stroke="var(--bt-fg)" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
   return `<div class="fp-drag" style="left:${x}px;top:${y}px">${hand}<div class="fp-dc">${stack}<span class="fp-dc-w">${esc(words)}</span>${copy ? `<b class="fp-dc-plus">+</b>` : ""}</div></div>`;
 }
@@ -585,15 +595,15 @@ function dragCard({ x, y, names, copy }) {
 export const MOMENTS = {
   // Finder's way: the places, the folder as a list with git's word on each name, the preview of the file chosen.
   list: { size: [1280, 800] },
-  // An IDE's way: the project as a tree, and the file chosen beside it.
+  // An IDE's way: the project as a tree, and the file chosen beside it (the side switched off).
   tree: { size: [1280, 800] },
-  // The tree alone in a narrow pane, beside an editor or a shell.
+  // The tree alone in a narrow pane, beside an editor or a shell: no room for the side or the preview.
   narrow: { size: [340, 800] },
   // A picture chosen in the list: drawn whole beside it.
   image: { size: [1280, 800] },
   // A PDF chosen in the list: its pages, one at a time.
   pdf: { size: [1280, 800] },
-  // Columns: the path as columns, the file chosen in the preview.
+  // Columns: the way to the open folder as columns, the file chosen in the preview.
   columns: { size: [1280, 800] },
   // Icons: a tile for each name, a picture where there is one.
   icons: { size: [1280, 800] },
@@ -612,32 +622,74 @@ export const MOMENTS = {
   "drag-out-done": { size: [1280, 800] },
 };
 
+// The page: the bar, the side, the view and the preview as the room has them, the line of the drags out, the line at the foot.
+function page({ view, layout, here = LANTERN, body, preview = "", over = null, strip: line = "", items, marked = 0, changed = 6 }) {
+  const middle = `${layout.sideOn ? side({ here, over }) : ""}<div class="fp-view">${body}</div>${layout.previewOn ? `<div class="fp-prev" style="width:${layout.pv}px">${preview}</div>` : ""}`;
+  return `${bar(view, { here, layout })}<div class="fp-in">${middle}</div>${line}${status({ w: layout.w, items, marked, changed })}`;
+}
+
 export function lspen(stage, moment) {
+  const [w] = (MOMENTS[moment] || MOMENTS.list).size;
+  const all = fit(w);
   let body;
-  if (moment === "narrow")
-    body = `${bar("tree", { narrow: true, side: false })}<div class="fp-in fp-in--narrow">${tree("src/server.ts")}</div>${keys({ narrow: true })}`;
-  else if (moment === "tree")
-    body = `${bar("tree", { side: false })}<div class="fp-in fp-in--tree">${tree("src/server.ts")}${code()}</div>${keys({ items: "src · 4 items" })}`;
-  else if (moment === "drag" || moment === "drag-copy") {
+  if (moment === "narrow" || moment === "tree") {
+    // The side is switched off: the tree, and the file beside it where there is room.
+    const layout = fit(w, { side: false });
+    body = page({ view: "tree", layout, body: tree("src/server.ts"), preview: code("src/server.ts"), items: "14 items" });
+  } else if (moment === "drag" || moment === "drag-copy") {
     const copy = moment === "drag-copy";
-    const drag = {
-      names: ["package.json", "README.md"],
-      over: copy ? null : "docs",
-    };
-    body = `${bar("list")}<div class="fp-in fp-in--list">${side(copy ? "Documents" : null)}${list(ROOT, null, drag)}${readme()}</div>${keys()}${dragCard(copy ? { x: 104, y: 146, names: drag.names, copy } : { x: 330, y: 182, names: drag.names, copy })}`;
-  } else if (moment === "drag-out") {
-    body = `${bar("list")}<div class="fp-in fp-in--list">${side()}${list(ROOT, null)}${readme()}</div>${strip({ tone: "info", head: "Sending 3 items", bar: 62, stop: true })}${keys({ items: "14 items" })}`;
-  } else if (moment === "drag-out-sent") {
-    body = `${bar("list")}<div class="fp-in fp-in--list">${side()}${list(ROOT, null)}${readme()}</div>${strip({ tone: "ok", head: "Sent docs" })}${keys()}`;
-  } else if (moment === "drag-out-done") {
-    body = `${bar("list")}<div class="fp-in fp-in--list">${side()}${list(ROOT, null)}${readme()}</div>${strip({ tone: "warn", head: "Sent docs \u2014 2 left out", lines: ["docs/notes/draft.key could not be read", "docs/build.sock is not a file or a folder"] })}${keys()}`;
+    const drag = { names: ["package.json", "README.md"], over: copy ? null : "docs" };
+    body =
+      page({
+        view: "list",
+        layout: all,
+        body: list(ROOT, { cursor: "README.md", room: all.room, drag }),
+        preview: readme(),
+        over: copy ? "Documents" : null,
+        items: "14 items",
+        marked: 2,
+      }) + dragCard(copy ? { x: 104, y: 143, names: drag.names, copy } : { x: 330, y: 118, names: drag.names, copy });
+  } else if (moment.startsWith("drag-out")) {
+    // The folder that was dragged out is the one the cursor is on: the preview says what it is.
+    const line = {
+      "drag-out": { tone: "info", head: "Sending 3 items", bar: 62, stop: true },
+      "drag-out-sent": { tone: "ok", head: "Sent docs" },
+      "drag-out-done": {
+        tone: "warn",
+        head: "Sent docs — 2 left out",
+        lines: ["docs/notes/draft.key could not be read", "docs/build.sock is not a file or a folder"],
+      },
+    }[moment];
+    body = page({
+      view: "list",
+      layout: all,
+      body: list(ROOT, { cursor: "docs", room: all.room }),
+      preview: folderPreview(byName(ROOT, "docs")),
+      strip: strip(line),
+      items: "14 items",
+    });
   } else if (moment === "columns")
-    body = `${bar("columns", { path: ["code", "lantern", "src", "lib"] })}<div class="fp-in fp-in--list">${side()}${columns()}${code("src/lib/format.ts")}</div>${keys({ items: "2 items" })}`;
+    body = page({
+      view: "columns",
+      layout: all,
+      here: `${LANTERN}/src/lib`,
+      body: columns(all.room),
+      preview: code("src/lib/format.ts"),
+      items: "2 items",
+      changed: 1,
+    });
   else if (moment === "icons")
-    body = `${bar("icons", { path: ["code", "lantern", "docs"] })}<div class="fp-in fp-in--list">${side()}${icons("architecture.png")}${picture()}</div>${keys({ items: "8 items" })}`;
+    body = page({ view: "icons", layout: all, here: `${LANTERN}/docs`, body: icons("architecture.png"), preview: picture(), items: "8 items", changed: 1 });
   else if (moment === "image" || moment === "pdf")
-    body = `${bar("list", { path: ["code", "lantern", "docs"] })}<div class="fp-in fp-in--list">${side()}${list(DOCS, moment === "image" ? "architecture.png" : "api-guide.pdf")}${moment === "image" ? picture() : pdf()}</div>${keys({ items: "4 items" })}`;
-  else
-    body = `${bar("list")}<div class="fp-in fp-in--list">${side()}${list(ROOT, "README.md")}${readme()}</div>${keys()}`;
+    body = page({
+      view: "list",
+      layout: all,
+      here: `${LANTERN}/docs`,
+      body: list(DOCS, { cursor: moment === "image" ? "architecture.png" : "api-guide.pdf", room: all.room }),
+      preview: moment === "image" ? picture() : pdf(),
+      items: "8 items",
+      changed: 1,
+    });
+  else body = page({ view: "list", layout: all, body: list(ROOT, { cursor: "README.md", room: all.room }), preview: readme(), items: "14 items" });
   return h(`<div class="pn pn--find">${body}</div>`);
 }
