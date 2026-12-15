@@ -37,12 +37,12 @@ const BP = "var(--pp-browserpen, var(--bt-ansi2))";
 BM.ICONS.browserpen = { rects: [[1.45, 2.15, 9.1, 1.8, 0.9, 1], [1.45, 4.75, 9.1, 5.4, 1.2, 0.55]].map(([x, y, w, hh, r, a]) => [x, y, w, hh, r, `color-mix(in srgb, ${BP} ${a * 100}%, transparent)`]) };
 
 // A pen's name, then its mark's name.
-// lspen's mark: a folder, and the way into it (lspen/tools/icon.mjs: the folder at 0.65 and the chevron whole, both 2.7 wide in the
+// lspen's mark: a folder, and the way into it (lspen/tools/icon.mjs: the folder and the chevron both whole, both 2.7 wide in the
 // 24-unit box, here halved into the 12-unit one). Its colour is --pp-lspen where a site sets it (#f48f7f on a dark ground,
 // #9e352b on a light one, the icon's own), else the theme's red.
 const LS = "var(--pp-lspen, var(--bt-ansi1))";
 BM.ICONS.lspen = { lines: [
-  ["M1.7 3.6a1.1 1.1 0 0 1 1.1-1.1h1.9l1.1 1.15h3.4a1.1 1.1 0 0 1 1.1 1.1v4.05a1.1 1.1 0 0 1-1.1 1.1h-6.4a1.1 1.1 0 0 1-1.1-1.1z", 1.35, LS, 0.65],
+  ["M1.7 3.6a1.1 1.1 0 0 1 1.1-1.1h1.9l1.1 1.15h3.4a1.1 1.1 0 0 1 1.1 1.1v4.05a1.1 1.1 0 0 1-1.1 1.1h-6.4a1.1 1.1 0 0 1-1.1-1.1z", 1.35, LS, 1],
   ["M5.2 5.2l1.55 1.55-1.55 1.55", 1.35, LS, 1],
 ] };
 
