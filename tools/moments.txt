@@ -74,6 +74,22 @@ sq-mix	stage.html?variant=bateri/server-question&sq=mix&shot=1
 sq-mix-setup	stage.html?variant=bateri/server-question&sq=mix-setup&shot=1
 sq-today	stage.html?variant=bateri/server-question&sq=today&shot=1
 sq-today-mix	stage.html?variant=bateri/server-question&sq=today-mix&shot=1
+# Variant: completion-list (what Tab offers, and pending text)
+cl-files	stage.html?variant=bateri/completion-list&cl=files&shot=1
+cl-filter	stage.html?variant=bateri/completion-list&cl=filter&shot=1
+cl-git	stage.html?variant=bateri/completion-list&cl=git&shot=1
+cl-options	stage.html?variant=bateri/completion-list&cl=options&shot=1
+cl-branches	stage.html?variant=bateri/completion-list&cl=branches&shot=1
+cl-many	stage.html?variant=bateri/completion-list&cl=many&shot=1
+cl-none	stage.html?variant=bateri/completion-list&cl=none&shot=1
+cl-plain	stage.html?variant=bateri/completion-list&cl=plain&shot=1
+cl-foot	stage.html?variant=bateri/completion-list&cl=foot&shot=1
+cl-narrow	stage.html?variant=bateri/completion-list&cl=narrow&shot=1
+cl-dead	stage.html?variant=bateri/completion-list&cl=dead&shot=1
+cl-middle	stage.html?variant=bateri/completion-list&cl=middle&shot=1
+cl-ime	stage.html?variant=bateri/completion-list&cl=ime&shot=1
+cl-plaindead	stage.html?variant=bateri/completion-list&cl=plaindead&shot=1
+cl-git-light	stage.html?variant=bateri/completion-list&cl=git&theme=bateri-light&shot=1
 # Variant: ghpen
 gp-prs	@SERVE@/stage.html?pen=ghpen&gp=prs&shot=1
 gp-reviews	@SERVE@/stage.html?pen=ghpen&gp=reviews&shot=1
