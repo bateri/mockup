@@ -243,7 +243,8 @@
       const word = h('div', `position:absolute;left:${TEXT_X - C.INSET}px;top:0;height:${r.h}px;line-height:${r.h}px;font:400 ${C.WORD}px/${r.h}px ${BM.MONO};white-space:pre`);
       const hit = new Set(marks);
       letters.forEach((ch, k) => {
-        if (cut && k === lead) word.appendChild(h('span', `color:${T.dim}`, null, ['…']));
+        // letters found in the part cut out: the ellipsis carries their color
+        if (cut && k === lead) word.appendChild(h('span', `color:${marks.some(m => m >= lead && m < tail) ? T.accent : T.dim}`, null, ['…']));
         if (cut && k >= lead && k < tail) return;
         if (hit.has(k)) word.appendChild(h('span', `color:${T.accent};font-weight:600`, null, [ch]));
         else if (word.lastChild && word.lastChild.nodeType === 3) word.lastChild.data += ch;
