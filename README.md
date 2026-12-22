@@ -15,7 +15,7 @@ Everything in it is made up: the people, machines, projects and agents' words in
 - Pane zoom (Zoom Pane): the button left of Close in every pane's header and ⌥⌘.; fixed panes fill the splits' area, a floating pane fills the tab, the others are pushed out (`bateri/zoom.js`).
 - The programs card for a new server (`bateri/apps-card.js`).
 - The first connection to a server: the question in the dock after ssh's login (`Plain ssh` / `Set Up`), the setup's progress and its end (`bateri/server-setup.js`).
-- Uploads: the card at the pane's lower right (what is going, how much has gone, Cancel ⌘.), the tab's fill, the end and the error; the dock's upload row is not drawn (`bateri/upload-card.js`).
+- Uploads: the card at the pane's lower right (what is going, how much has gone, Cancel ⌘.), the tab's fill (a program's own percentage fills it too: a tab's `work`), the end and the error; the dock's upload row is not drawn (`bateri/upload-card.js`).
 - The Settings window: eleven pages, the theme gallery, Keyboard and Apps (`settings.html`).
 - Show All Tabs, the tab card, the command palette, the search panel, selection, the scrollbar, the right-click menus.
 - 28 themes.

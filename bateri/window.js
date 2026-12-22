@@ -270,14 +270,16 @@
       return remote ? { host: remote.host, tone: BM.remoteTone(remote.mark) } : null;
     }
     // A tab's name where it stands: the shell's in the title's ink and the place a step quieter, a server's
-    // name in the colour the dock gives it. A row that does not write the server's name keeps it in its tip.
+    // name in the colour the dock gives it; a program's view (`who`) the program and, quieter, what it shows. A
+    // row that does not write the server's name keeps it in its tip.
     speakTitle(span, t, title, strong) {
       const text = String(title), remote = this.remoteOf(t);
       const tip = span.closest('[title]');
       if (remote && tip && !text.includes(remote.host)) tip.title = `${text} · ${remote.host}`;
-      if (!text.startsWith(SHELL + ' ')) return;
-      span.textContent = SHELL;
-      span.appendChild(h('span', `font-weight:${Math.min(K.TITLE_ON, K.TITLE_OFF)};color:${remote ? remote.tone : strong ? T.dim : T.quiet}`, null, [text.slice(SHELL.length)]));
+      const who = t.who || SHELL;
+      if (!text.startsWith(who + ' ')) return;
+      span.textContent = who;
+      span.appendChild(h('span', `font-weight:${Math.min(K.TITLE_ON, K.TITLE_OFF)};color:${remote && !t.who ? remote.tone : strong ? T.dim : T.quiet}`, null, [text.slice(who.length)]));
     }
     agentInd(t, a) {
       // a finish and a failure show until the tab is looked at (tabs::passage: 0.6 s after)

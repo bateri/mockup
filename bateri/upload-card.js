@@ -126,23 +126,29 @@
     return up.el;
   }
 
-  // ── the tab's fill (tab_bar.rs: a holder rounded to the chip, the fill's edge straight) ──
+  // ── the tab's fill (tab_bar.rs: a holder rounded to the chip, the fill's edge straight; the way still to go
+  // in the hover's tone, none on the selected tab). A program's own work fills it too: `work` of a tab is the
+  // percent its program says (OSC 7501 progress, Label::fill), a transfer of bateri's own before it ──
   function paintTabs(w) {
     for (const t of w.tabs) {
-      const up = w.panesList(t).map(p => p.term && p.term.upload).find(Boolean);
-      const chip = (w.rows && w.rows.get('t:' + t.id)) || (w.root && w.root.querySelector(`.tchip[data-id="${t.id}"]`));
+      const sends = w.panesList(t).map(p => p.term && p.term.upload).find(u => u && !u.tabGone);
+      const up = sends || (t.work > 0 ? { stage: 'up', done: t.work, total: 100, tabShown: t.work / 100 } : null);
+      // the bar's chip where the tabs are in the title row: the column's rows stay behind it
+      const chip = (w.root && w.root.querySelector(`.tchip[data-id="${t.id}"]`)) || (w.rows && w.rows.get('t:' + t.id));
       if (!chip) continue;
       let holder = chip.querySelector(':scope > .uptabfill');
-      if (!up || up.tabGone) { if (holder) holder.remove(); continue; }
+      if (!up) { if (holder) holder.remove(); continue; }
       chip.style.isolation = 'isolate';
       if (!holder) {
         holder = h('div', 'position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:-1;pointer-events:none', { class: 'uptabfill' });
         holder.appendChild(h('div', `position:absolute;left:0;top:0;bottom:0;width:${(up.tabShown || 0) * 100}%;transition:width ${FILL.FLOW}ms linear`));
+        holder.appendChild(h('div', `position:absolute;right:0;top:0;bottom:0;background:var(--bt-hover);transition:width ${FILL.FLOW}ms linear`));
         chip.insertBefore(holder, chip.firstChild);
       }
       const share = up.stage === 'done' ? 1 : up.done / up.total;
       up.tabShown = share;
       holder.firstChild.style.width = (share * 100).toFixed(2) + '%';
+      holder.lastChild.style.width = t.id === w.o.sel ? '0' : (100 - share * 100).toFixed(2) + '%';
       holder.firstChild.style.background = fillInk(up.stage === 'failed' ? T.error : T.accent);
       if (up.stage !== 'up' && !up.tabEnding) {
         up.tabEnding = Date.now();
