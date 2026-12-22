@@ -34,7 +34,7 @@
 
   // ---------- defaults: the template's values (docs/SETTINGS.md) ----------
   const DEF = {
-    'terminal.confirm_close': 'running', 'terminal.restore_windows': 'all', 'terminal.keep_running': 'crash',
+    'terminal.confirm_close': 'running',
     'terminal.scrollback': 10000, 'clipboard.osc52': true,
     'appearance.theme': 'system', 'appearance.light_theme': 'bateri-light', 'appearance.dark_theme': 'bateri',
     'appearance.minimum_contrast': 3, 'terminal.scrollbar': 'system', 'appearance.content_edge': 'fade',
@@ -158,8 +158,6 @@
   };
 
   // ---------- choices ----------
-  const RESTORE = [['all', 'Windows and scrollback'], ['layout', 'Windows only'], ['off', 'Nothing']];
-  const KEEP = [['update', 'Only during updates'], ['crash', 'Also after a crash'], ['quit', 'Also after quitting']];
   const CONFIRM = [['never', 'Never'], ['running', 'Only when a program is running'], ['always', 'Always']];
   const SCROLLBAR = [['system', 'Follow System Settings'], ['auto', 'When scrolling'], ['always', 'Always'], ['never', 'Never']];
   const CONTRAST = [[1, 'Off'], [3, 'Standard (3:1)'], [4.5, 'Strong (4.5:1)'], [7, 'Strongest (7:1)']];
@@ -225,7 +223,6 @@
 
   // ---------- page rows (the proposed window) ----------
   // A row: k (file key), label, type, opts, desc(fixed or fn of the value), off(fn → reason), hidden(fn), warn(fn).
-  const keepNote = v => v === 'quit' ? 'Programs keep running after you quit; open bateri to return to them, ⌥⌘Q ends them. Restarting the computer ends them.' : 'Restarting the computer ends them.';
   const levelNote = v => ({
     off: 'The bateri command does nothing.',
     own: 'They see and change only this computer’s panes.',
@@ -269,10 +266,7 @@
   const PAGES = [
     { id: 'general', title: 'General', icon: '<circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/>',
       groups: [
-        { title: 'Quitting and reopening', rows: [
-          { k: 'terminal.restore_windows', label: 'Reopen after quitting', type: 'popup', opts: RESTORE,
-            desc: v => ({ all: 'Windows, tabs and splits come back with what each pane showed. Scrollback is saved as plain text on disk.', layout: 'Windows, tabs and splits come back. Nothing you saw is written to disk.', off: 'bateri opens with a new window and deletes what was saved.' })[v] },
-          { k: 'terminal.keep_running', label: 'Keep programs running', type: 'popup', opts: KEEP, desc: keepNote },
+        { title: 'Closing', rows: [
           { k: 'terminal.confirm_close', label: 'Ask before closing', type: 'popup', opts: CONFIRM,
             desc: v => ({ running: 'Asks while a program other than the shell runs, and names it.', always: 'Asks even at an empty prompt.', never: null })[v] },
         ] },
@@ -937,7 +931,7 @@
         h('button', { onclick: () => runScenario(null) }, h('b', {}, 'Start over'), h('span', {}, 'Every value goes back to its default.'))),
       h('h2', {}, 'Pages'),
       h('table', { class: 'map' }, [
-        ['General', 'quitting and reopening, scrollback'], ['Appearance', 'theme gallery, contrast, window'], ['Font', 'font, size, its options'],
+        ['General', 'closing, scrollback'], ['Appearance', 'theme gallery, contrast, window'], ['Font', 'font, size, its options'],
         ['Tabs and Panes', 'tabs, split tabs, capsules'], ['Cursor', ''], ['Motion', 'typing, scrolling'], ['Shell', 'the dock and the bateri command'],
         ['Keyboard', 'every command, in menu order'], ['Servers', 'ssh, previews, downloads'], ['Agents', 'Claude Code’s last reply'], ['Apps', 'followed programs'],
       ].map(([a, b]) => h('tr', {}, h('td', {}, a), h('td', {}, b)))),

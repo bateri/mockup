@@ -83,8 +83,8 @@
     { title: 'Scroll Bar', k: 'terminal.scrollbar', choices: [['system', 'System'], ['auto', 'Auto'], ['always', 'Always'], ['never', 'Never']], dflt: 'system' },
     { title: 'Where Text Meets the Tab Bar', k: 'appearance.content_edge', choices: [['fade', 'Fade'], ['cut', 'Cut'], ['line', 'Line']], dflt: 'fade' },
     { title: 'Minimum Contrast', value: '3.0' }, { title: 'Resize a Whole Cell at a Time', on: false },
-    { title: 'Scrollback', value: '10000' }, { title: 'Ask Before Closing', on: true }, { title: 'Reopen After Quitting', on: true },
-    { title: 'Keep Programs Running', value: 'Update' }, { title: 'Let Programs Copy to the Clipboard', on: true },
+    { title: 'Scrollback', value: '10000' }, { title: 'Ask Before Closing', on: true },
+    { title: 'Let Programs Copy to the Clipboard', on: true },
     { title: 'Shell Integration', value: 'Dock', sub: 'new shells only' }, { title: 'Listening Ports', k: 'shell.ports', toggle: true },
     { title: 'Python Environment', k: 'shell.python_env', toggle: true }, { title: 'Node Version', k: 'shell.node_version', toggle: true },
     { title: 'Set Up Shell Integration on Servers', on: true }, { title: 'Server Load', value: 'Alerts' }, { title: 'Claude Code Integration', k: 'agents.claude_integration', toggle: true, sub: 'new Claude Code sessions only' }
