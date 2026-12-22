@@ -267,7 +267,7 @@
       const pane = this.panesList(t)[this.paneFocusOf(t)];
       if (pane.a) return null;
       const { remote } = BM.term.of(pane, t);
-      return remote ? { host: remote.host, tone: BM.remoteTone(remote.mark) } : null;
+      return remote ? { host: remote.host, tone: BM.remoteTone(remote.mark), marked: !!remote.mark } : null;
     }
     // A tab's name where it stands: the shell's in the title's ink and the place a step quieter, a server's
     // name in the colour the dock gives it; a program's view (`who`) the program and, quieter, what it shows. A
@@ -1273,9 +1273,11 @@
         lead.appendChild(wrap);
       }
       // A server, on a tile that is not its own: a dot on the lower corner, the upper one being what the tab
-      // asks of the user.
-      const remote = ic !== 'server' && this.remoteOf(t);
-      if (remote) tile.appendChild(h('span', `position:absolute;left:17px;top:13px;width:5px;height:5px;border-radius:50%;background:${remote.tone};box-shadow:0 0 0 1.25px ${this.halo}`));
+      // asks of the user. On its own mark only for a marked server whose name the title does not say
+      // (Label::server_dot).
+      const remote = this.remoteOf(t);
+      const named = remote && !t.who && String(this.titleOf(t)).includes(remote.host);
+      if (remote && (ic !== 'server' || (remote.marked && !named))) tile.appendChild(h('span', `position:absolute;left:17px;top:13px;width:5px;height:5px;border-radius:50%;background:${remote.tone};box-shadow:0 0 0 1.25px ${this.halo}`));
       if (ind === 'ring') this.paintRun(t, lead, rot);
       return lead;
     }
