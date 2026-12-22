@@ -1,13 +1,13 @@
 // sqlpen, the SQL client, drawn with real elements after sqlpen/docs/grid.png: the tables at the
 // left, the editor above, the result below. Run runs the statement under the caret; one press on a
 // table opens its columns and two show its rows; a column's name in the result sorts by it. The
-// database is opened read-only, which the READ ONLY pill in the heading says. The tables and rows are sample
-// data.
+// database is opened read-only, which the READ ONLY pill in the heading says. The heading begins with the
+// database: the pen's name is the terminal's to say, in the tab and the title above. The tables and rows are
+// sample data.
 import { h, ICON, kbd, acts } from "../pencere/kit.js";
 
 // The pen's own icons (sqlpen/src/assets/icons: Lucide's, 24 wide, drawn at the size the page asks).
 const LU = {
-  "database": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M3 5V19A9 3 0 0 0 21 19V5\"/><path d=\"M3 12A9 3 0 0 0 21 12\"/>",
   "layers": "<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>",
   "play": "<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>",
   "table": "<path d=\"M12 3v18\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M3 15h18\"/>",
@@ -21,29 +21,19 @@ const lu = (name, size = 14) =>
   `<svg class="sq-i" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${LU[name]}</svg>`;
 
 const k = (s) => `<i class="sq-kw">${s}</i>`,
-  f = (s) => `<i class="sq-fn">${s}</i>`,
-  c = (s) => `<i class="sq-cm">${s}</i>`;
+  f = (s) => `<i class="sq-fn">${s}</i>`;
 const CODE = [
-  [c("-- sqlpen · demo · SQLite 3.50.2"), 1],
-  [
-    c(
-      "-- ⌘Enter runs the statement under the caret (or what is selected) · ⌘E shows how it would run",
-    ),
-    1,
-  ],
-  [c("-- Tab completes a word: tables, columns, keywords"), 1],
-  ["", 1],
-  [
-    `${k("select")} c.country, ${f("count")}(*) ${k("as")} orders, ${f("round")}(${f("sum")}(o.total), <i class="sq-num">2</i>) ${k("as")} revenue`,
-  ],
-  [`${k("from")} orders o`],
-  [`${k("join")} customers c ${k("on")} c.id = o.customer_id`],
-  [`${k("where")} o.status &lt;&gt; <i class="sq-str">'refunded'</i>`],
-  [`${k("group by")} c.country`],
-  [`${k("order by")} revenue ${k("desc")};`],
-  [""],
-  [`${k("select")} * ${k("from")} revenue_by_month;`],
-  [""],
+  `${k("select")} c.country, ${f("count")}(*) ${k("as")} orders, ${f("round")}(${f("sum")}(o.total), <i class="sq-num">2</i>) ${k("as")} revenue`,
+  `${k("from")} orders o`,
+  `${k("join")} customers c ${k("on")} c.id = o.customer_id`,
+  `${k("where")} o.status &lt;&gt; <i class="sq-str">'refunded'</i>`,
+  `${k("group by")} c.country`,
+  `${k("order by")} revenue ${k("desc")};`,
+  "",
+  `${k("select")} * ${k("from")} revenue_by_month;`,
+  "",
+  `${k("select")} id, at, kind, payload ${k("from")} events ${k("order by")} at ${k("desc limit")} <i class="sq-num">200</i>;`,
+  "",
 ];
 const TABLES = [
   ["customers", "2k"],
@@ -115,15 +105,14 @@ export function sqlpen(stage, moment) {
   const el = h(`
   <div class="pn pn--sql">
     <div class="sq-bar">
-      <span class="sq-db">${lu("database", 16)}</span><strong class="sq-name">sqlpen</strong><strong>demo</strong><span class="pn-dim sq-opt">in memory</span>
-      <span class="sq-pill sq-pill--info sq-opt2">SQLite 3.50.2</span><span class="sq-pill sq-pill--warn">READ ONLY</span>
+      <strong>demo</strong><span class="sq-pill sq-pill--warn">READ ONLY</span><span class="pn-dim sq-opt">in memory · SQLite 3.50.2</span>
       <span class="pn-sp"></span>
-      <span class="sq-btn sq-opt">${lu("layers")}<b>Explain</b><i>⌘E</i></span>
+      <span class="sq-btn">${lu("layers")}<b>Explain</b><i>⌘E</i></span>
       <button type="button" class="sq-btn sq-btn--go" data-act="run">${lu("play")}<b>Run</b><i>⌘ Enter</i></button>
     </div>
     <div class="sq-in">
       <div class="sq-tables">
-        <div class="sq-th"><strong>Tables</strong><span class="pn-dim">5 · 1 views</span></div>
+        <div class="sq-th"><strong>Tables</strong><span class="pn-dim">5 · 1 view</span></div>
         ${TABLES.map(([n, count]) =>
           n === "products"
             ? `<button type="button" class="sq-t" data-act="table" aria-expanded="false"><span class="sq-tw">${lu("chevron-right", 12)}</span>${lu("table")}<span>${n}</span><span class="pn-dim pn-r">${count}</span></button><div class="sq-cols" data-cols hidden>${PRODUCTS.cols.map(([name, kind], i) => `<span>${name}<i class="pn-dim">${kind}${i ? "" : " · key"}</i></span>`).join("")}</div>`
@@ -132,7 +121,7 @@ export function sqlpen(stage, moment) {
         <span class="sq-t sq-view"><span class="sq-tw">${lu("chevron-right", 12)}</span>${lu("eye")}<span>revenue_by_month</span></span>
       </div>
       <div class="sq-work">
-        <div class="sq-code">${CODE.map(([line, opt], i) => `<div class="${i === 0 ? "is-at" : ""}${opt ? " sq-opt" : ""}"><span class="sq-ln">${i + 1}</span><span class="sq-fold">${i === 0 ? "▾" : ""}</span><span>${i === 0 ? `<i class="sq-caret"></i>` : ""}${line}</span></div>`).join("")}</div>
+        <div class="sq-code">${CODE.map((line, i) => `<div class="${i === 0 ? "is-at" : ""}"><span class="sq-ln">${i + 1}</span><span class="sq-fold">${i === 0 ? "▾" : ""}</span><span>${i === 0 ? `<i class="sq-caret"></i>` : ""}${line}</span></div>`).join("")}</div>
         <div class="sq-split"></div>
         <div class="sq-rh">
           <strong>Results</strong><span class="sq-pill sq-pill--ok" data-count></span><span class="pn-dim" data-ms></span><span class="pn-quiet pn-cut sq-opt" data-said></span>
@@ -142,8 +131,8 @@ export function sqlpen(stage, moment) {
       </div>
     </div>
     <div class="pn-keys">
-      <span><i class="sq-k">⌘Enter</i>run</span><span><i class="sq-k">Tab</i>complete</span><span><i class="sq-k">⌘E</i>plan</span><span class="sq-opt"><i class="sq-k sq-k--sh"><span class="sq-sh">⇧</span>⌘E</i>plan, run</span><span class="sq-opt"><i class="sq-k">⌘.</i>stop</span>
-      <span class="pn-sp"></span><span>Ln 1, Col 1</span><span>SQLite</span>
+      <span><i class="sq-k">Tab</i>complete</span>
+      <span class="pn-sp"></span><span>Ln 1, Col 1</span>
     </div>
   </div>`);
 

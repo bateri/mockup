@@ -28,22 +28,14 @@
   border-bottom: 1px solid var(--ln);
   white-space: nowrap;
 }
-.sq-db {
-  display: grid;
-  color: var(--bt-accent);
-}
 .sq-bar strong {
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 700;
 }
-/* The picture sets the database's name and its place a pixel and a half lower than the line boxes do. */
-.sq-bar strong:not(.sq-name),
-.sq-bar .pn-dim.sq-opt {
+/* The picture sets the database's place a pixel lower than the line boxes do. */
+.sq-bar .pn-dim {
   position: relative;
   top: 1px;
-}
-.sq-bar .sq-name {
-  font-size: 13.5px;
-  font-weight: 800;
 }
 .sq-pill {
   display: inline-flex;
@@ -57,10 +49,6 @@
 }
 .sq-bar .sq-pill {
   padding-top: 2px;
-}
-.sq-pill--info {
-  color: var(--bt-ansi6);
-  background: color-mix(in srgb, var(--bt-ansi6) 16%, transparent);
 }
 .sq-pill--warn {
   color: var(--bt-warning);
@@ -121,6 +109,9 @@
 .sq-btn--go {
   background: var(--bt-accent);
   color: var(--bt-bg);
+  /* As wide as Stop, which stands in its place while a statement runs (SIZE.act). */
+  min-width: 116px;
+  justify-content: center;
   padding: 0 9.1px 0 10.2px;
 }
 .sq-btn--go b {
@@ -163,15 +154,6 @@
   gap: 4px;
 }
 /* The status line's keys are plain text (no cap): the key in the dim ink, its word in the quiet one (measured in the picture). */
-/* ⇧⌘E: in the picture the three signs stand at 0.25, 0.26 and 0.49 of a pixel to the left of where the browser puts them (⇧ the same Menlo glyph, same ink: 2208 against 2118), the words after them where they were. */
-.sq-sh {
-  display: inline-block;
-  transform: translateX(-0.25px);
-}
-.pn--sql .pn-keys .sq-k--sh {
-  letter-spacing: -0.25px;
-  margin-right: 0.75px;
-}
 .pn--sql .pn-keys .sq-k {
   font-style: normal;
   color: var(--bt-dim);
@@ -320,10 +302,6 @@
 }
 .sq-num {
   color: var(--bt-warning);
-}
-.pn .sq-cm {
-  color: var(--bt-dim);
-  font-style: italic;
 }
 .sq-code > div > span:last-child {
   position: relative;
@@ -507,7 +485,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .sq-tables,
-  .sq-opt2,
   .sq-rh .sq-btn {
     display: none;
   }

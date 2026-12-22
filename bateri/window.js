@@ -1497,14 +1497,16 @@
       const tools = q.tools || [];
       const toolsW = tools.length ? tools.length * K.TW + (tools.length - 1) * 2 : 0;
       const rest = Math.max(0, w - x0 - end), busy = Math.max(0, w - x0 - toolsW - K.GAP_ICON - end);
-      const box = h('div', `position:absolute;left:${x0}px;top:${G - 0.5}px;height:${K.TH}px;width:${rest}px;padding-left:2px;box-sizing:border-box;display:flex;align-items:center;overflow:hidden`, { class: 'ptbox', title: v ? [v.place, v.program, v.title].filter(Boolean).join('  ') : p.title });
+      // a view's title that is the program's name in other letters is not written after it (view_strip::strip)
+      const vtitle = v && v.title && v.program && v.title.toLowerCase() === v.program.toLowerCase() ? '' : v && v.title;
+      const box = h('div', `position:absolute;left:${x0}px;top:${G - 0.5}px;height:${K.TH}px;width:${rest}px;padding-left:2px;box-sizing:border-box;display:flex;align-items:center;overflow:hidden`, { class: 'ptbox', title: v ? [v.place, v.program, vtitle].filter(Boolean).join('  ') : p.title });
       box.style.setProperty('--busy', busy + 'px');
       const weight = q.focused ? 600 : 500;
       let textW = 2;
       if (v) {
         // the place in the info role, the program in the title's ink, the view's title dim, an en and a
         // thin space between them (WORD_GAP), so a fade cuts the title first
-        const words = [[v.place, T.info, 400, 12], [v.program, ink, weight, K.TITLE], [v.title, T.dim, 400, 12]].filter(w => w[0]);
+        const words = [[v.place, T.info, 400, 12], [v.program, ink, weight, K.TITLE], [vtitle, T.dim, 400, 12]].filter(w => w[0]);
         words.forEach((wd, k) => {
           const text = (k ? '\u2002\u2009' : '') + wd[0];
           box.appendChild(h('span', `flex:none;font-size:${wd[3]}px;font-weight:${wd[2]};color:${wd[1]}`, null, [text]));
